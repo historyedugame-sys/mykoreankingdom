@@ -269,10 +269,10 @@ body.mgon canvas{touch-action:none}
 </style>
 </head>
 <body>
-<script>(function(){var app=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;if(!app)return;   // 앱(홈 화면)으로 실행할 때만: 휴대폰 실행 화면이 사라진 뒤에도 똑같은 화면을 1.5초 더 보여 줌
+<script>(function(){var app=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;if(!app)return;   // 앱(홈 화면)으로 실행할 때만: 휴대폰 실행 화면이 사라진 뒤에도 똑같은 화면을 3.5초 더 보여 줌
  document.write('<div id="splash"><img src="splash.png" alt="나의 나라"></div>');
  var t0=performance.now(),done=false;function hide(){if(done)return;done=true;var el=document.getElementById("splash");if(!el)return;el.classList.add("out");setTimeout(function(){el.remove()},600)}
- window.addEventListener("load",function(){setTimeout(hide,Math.max(0,1500-(performance.now()-t0)))});   // 게임 화면이 준비된 때부터 1.5초
+ window.addEventListener("load",function(){setTimeout(hide,Math.max(0,3500-(performance.now()-t0)))});   // 게임 화면이 준비된 때부터 3.5초
  document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest("#splash"))hide()},true);   // 화면을 누르면 바로 넘어감
 })();</script>
 <div class="wrap">
