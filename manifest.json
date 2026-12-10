@@ -1,0 +1,17 @@
+{
+  "name": "나의 나라",
+  "short_name": "나의 나라",
+  "description": "역사 심리 RPG 게임 - 부여, 고구려, 옥저·동예, 삼한 가운데 나와 어울리는 나라 찾기",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14110d",
+  "theme_color": "#14110d",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
