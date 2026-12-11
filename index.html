@@ -66,10 +66,11 @@ ol.log b,ol.log i.pt,.evp .src,.pick .btn{-webkit-text-stroke:.5px var(--bc);pai
 .abtn small{font:400 17px "Do Hyeon",system-ui;opacity:.85}.abtn small[hidden]{display:none}
 .keys{display:none;color:var(--sub);font-size:14px;text-align:center;margin:10px 0 0}
 @media (hover:hover) and (pointer:fine){.pad{display:none}.keys{display:block}}
-@media (max-height:800px) and (hover:none),(max-height:800px) and (pointer:coarse){.msg .txt{font-size:16px;line-height:1.5}.pad{margin-top:8px}footer{margin-top:6px}}   /* 화면이 낮은 휴대폰(갤럭시 360×780, 아이폰 SE 등): 본문 글자를 조금 줄여 넘치지 않게 */
+@media (max-height:800px) and (hover:none),(max-height:800px) and (pointer:coarse){.pad{margin-top:8px}footer{margin-top:6px}}   /* 화면이 낮은 휴대폰: 아래 여백 조금 줄임 */
 @media not ((hover:hover) and (pointer:fine)){   /* 스마트폰: 이름·귀면문·선택지 크게, 선택지는 모두 위아래로 */
  .hud .place{font-size:clamp(17px,5.2vw,20px);white-space:nowrap}   /* 좁은 휴대폰에서도 마을 이름은 한 줄로 */
- .msg{padding:9px 13px 11px}.msg .who{font-size:22px;margin-bottom:0}.msg .who small{font-size:15px}
+ .msg{padding:9px 13px 11px}.msg .who{font-size:22px;font-size:clamp(22px,calc(22px + (100svh - 780px) / 45),26px);margin-bottom:0}.msg .who small{font-size:15px;font-size:clamp(15px,calc(15px + (100svh - 780px) / 90),17px)}
+ .msg .txt{font-size:clamp(16px,calc(17.5px + (100svh - 780px) / 38),22px)}   /* 화면 높이에 맞춰 본문·이름 크기 자동 조절 (SE 16px · 갤럭시 S 17.5 · 아이폰 19.2 · 울트라 21.1 · 프로맥스 21.5) */
  .msg.idle .emb{height:min(150px,calc(100% - 20px));max-height:150px}
  #ans{grid-template-columns:1fr!important;gap:8px;margin-top:8px}#ans .btn,#ans.long .btn{font-size:clamp(18px,5vw,21px);min-height:46px;padding:6px 10px;line-height:1.25}
 }
@@ -221,6 +222,8 @@ ol.log i.pt{font:400 13px "Do Hyeon";font-style:normal;color:#14110d;padding:0 6
 /* 게임 소개: 책처럼 펼쳐 보는 안내서 (PC 2쪽 / 스마트폰 1쪽) */
 .hbtns{display:flex;gap:6px;align-items:center}#guideBtn{font-size:16px}.hback .ico{display:inline-block;font-size:15px;line-height:1;margin-right:4px;vertical-align:-1px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}   /* 소리·게임 소개: 글자·아이콘 크기 맞춤 */
 .hback.same{width:90px;padding:4px 4px;font-size:16px;justify-content:center;text-align:center}.hback[hidden]{display:none}
+#snd{padding:4px 10px}#snd .ico{margin-right:0;font-size:19px;vertical-align:-2px}.hback:disabled{opacity:.45;cursor:default}
+@media not ((hover:hover) and (pointer:fine)){.hbtns{gap:5px}#hback{width:auto;padding:4px 9px}#guideBtn{padding:4px 9px}#guideBtn .lg{display:none}}   /* 휴대폰: ‘뒤로 · 방법 · 🔊’ 세 개가 한 줄에 */
 
 .book{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;background:rgba(8,8,14,.9)}
 .book.on{display:flex}
@@ -334,7 +337,7 @@ body.mgon canvas{touch-action:none}
 <div class="wrap">
  <div class="hud">
   <div class="place" id="place">나의 나라<small id="step">심리테스트 RPG</small></div>
-  <div class="hbtns"><button type="button" class="hback same" id="hback" hidden><span class="ico">⬅️</span>뒤로</button><button type="button" class="hback snd same" id="snd" hidden aria-pressed="true"><span class="ico">🎵</span>소리 켬</button><button type="button" class="hback" id="resetBtn" hidden><span class="ico">🔄</span>초기화</button><button type="button" class="hback" id="guideBtn"><span class="ico">📖</span>게임 방법</button></div>
+  <div class="hbtns"><button type="button" class="hback same" id="hback" hidden><span class="ico">⬅️</span>뒤로</button><button type="button" class="hback" id="resetBtn" hidden><span class="ico">🔄</span>초기화</button><button type="button" class="hback" id="guideBtn"><span class="ico">📖</span><span class="lg">게임 </span>방법</button><button type="button" class="hback snd" id="snd" hidden aria-pressed="true" aria-label="소리 켜짐" title="소리 켜짐"><span class="ico">🔊</span></button></div>
  </div>
  <div class="stage" id="stage">
   <canvas id="cv" width="720" height="528" aria-label="게임 화면"></canvas>
@@ -672,9 +675,9 @@ const STORY = {
   yesLabel:'네. 흰색 옷을 즐겨 입어요.',noLabel:'아니오. 다른 색의 옷을 더 좋아해요.',
   // dress : 대화가 끝나면 ask 문구로 갈아입을지 묻고, ‘갈아입는다’를 고르면 옷차림이 바뀜 (boy 소년 / girl 소녀)
   yes:{score:['C'],say:'어머! 우리 마을 사람들과 취향이 비슷하시네요. 역시 흰옷만큼 단정하고 아름다운 옷도 없지요!',
-   dress:{boy:{ask:'고비가 새하얀 옷 한 벌을 건네주었습니다. 갈아입을까요?',top:'#f6f3ea',bottom:'#e6e0cf'},girl:{ask:'고비가 새하얀 저고리와 치마를 건네주었습니다. 갈아입을까요?',top:'#f6f3ea',bottom:'#efe9da',skirtPattern:null,sash:'#d8cfb8'}}},
+   dress:{boy:{ask:'고비가 새하얀 옷 한 벌을 건네주었습니다. 갈아입을까요?',top:'#f6f3ea',bottom:'#e6e0cf',robe:false,dots:null},girl:{ask:'고비가 새하얀 저고리와 치마를 건네주었습니다. 갈아입을까요?',top:'#f6f3ea',bottom:'#efe9da',skirtPattern:null,sash:'#d8cfb8'}}},
   no:{score:['B'],say:'그렇군요! 알록달록한 빛깔의 옷도 나름의 매력이 있지요.',
-   dress:{boy:{ask:'고비가 검은 옷 한 벌을 건네주었습니다. 갈아입을까요?',top:'#26252a',bottom:'#1c1b20'},girl:{ask:'고비가 알록달록한 색동 주름치마를 건네주었습니다. 갈아입을까요?',skirtPattern:'saekdong',sash:'#c0392b'}}}},
+   dress:{boy:{ask:'고비가 금실로 수를 놓은 붉은 비단옷 한 벌을 건네주었습니다. 갈아입을까요?',top:'#a8232a',bottom:'#8f1d24',robe:true,dots:'#f2c94c'},girl:{ask:'고비가 검은 저고리와 알록달록한 색동 주름치마를 건네주었습니다. 갈아입을까요?',top:'#26252a',skirtPattern:'saekdong',sash:'#c0392b'}}}},
  q12:{area:'신성한 회의장',theme:'assembly',cell:[4,3],npc:{name:'옥구',role:'어르신',look:'judge'},
   talk:['어서 오게, 젊은이. 마침 우리 마을의 앞날을 두고 모두의 지혜를 모으던 참이었다네.','‘부여’, ‘고구려’, ‘옥저’와 ‘동예’, ‘삼한’... 저들도 처음에는 작은 세력에서 출발했지만 어느덧 크게 성장하여 한 나라를 일구었지. 언젠가 우리 마을에도 저들처럼 성장할 기회가 찾아오지 않겠는가?','그 기회가 당장 내일 찾아올 수도 있고 까마득한 미래인 2,000년 뒤에 찾아올 수도 있겠지. 우리는 그날을 대비하여 더 나은 세상을 만들기 위한 초석을 마련하고자 하네.'],
   q:'그래서 젊은이의 생각을 듣고 싶군. 더 나은 세상을 만들기 위해 우리 사회에 가장 필요한 가치는 무엇이라고 생각하는가?',
@@ -1428,12 +1431,12 @@ function person(X,Y,dir,step,L){
  if(L.skirt){const a=step===1?0:1,b=step===2?0:1;if(dir===1||dir===2){o(6,14-a,2,1+a,'#2a1d14');o(8,14-b,2,1+b,'#2a1d14')}else{o(5,14-a,2,1+a,'#2a1d14');o(9,14-b,2,1+b,'#2a1d14')}}
  else if(dir===1||dir===2){o(6,11,2,l1,L.bottom);o(8,11,2,l2,L.bottom);o(6,11+l1,2,1,'#2a1d14');o(8,11+l2,2,1,'#2a1d14')}
  else{o(5,11,2,l1,L.bottom);o(9,11,2,l2,L.bottom);o(5,11+l1,2,1,'#2a1d14');o(9,11+l2,2,1,'#2a1d14')}
- o(4,7,8,4,L.top);o(4,10,8,1,'rgba(0,0,0,.25)');if(L.dots){for(const[dx,dy]of[[5,8],[8,7],[10,9],[6,10]])o(dx,dy,1,1,L.dots)}if(L.collar&&dir===0){o(5,7,1,1,L.collar);o(10,7,1,1,L.collar);o(6,8,1,1,L.collar);o(9,8,1,1,L.collar)}if(L.lapel&&dir!==3){if(dir===0){o(6,7,1,3,L.lapel);o(9,7,1,3,L.lapel);o(7,9,2,1,L.lapel)}else o(dir===1?5:10,7,1,3,L.lapel)}if(L.hem)o(4,10,8,1,L.hem)   // 점무늬 옷 / 흰 동정 / 고급 옷깃·단
+ o(4,7,8,4,L.top);o(4,10,8,1,'rgba(0,0,0,.25)');if(L.dots){for(const[dx,dy]of[[5,8],[8,7],[10,9],[6,10]])o(dx,dy,1,1,L.dots)}if(L.collar&&dir===0){o(5,7,1,1,L.collar);o(10,7,1,1,L.collar);o(6,8,1,1,L.collar);o(9,8,1,1,L.collar)}if(L.lapel&&dir!==3){if(dir===0){o(6,7,1,3,L.lapel);o(9,7,1,3,L.lapel);o(7,9,2,1,L.lapel)}else o(dir===1?5:10,7,1,3,L.lapel)}if(L.hem)o(4,10,8,1,L.hem);if(L.robe&&!L.skirt){o(4,10,8,3,L.top);if(dir===0)o(7,11,2,2,'rgba(0,0,0,.2)');else if(dir!==3)o(dir===2?5:10,11,1,2,'rgba(0,0,0,.2)');for(const[dx,dy]of[[5,12],[10,11],[8,12]])o(dx,dy,1,1,L.dots||'#f2c94c');o(4,10,8,1,'#1c1b20')}   // 검은 허리띠   // 비단옷: 무릎까지 내려오는 붉은 도포 자락 + 금실 수 / 점무늬 옷 / 흰 동정 / 고급 옷깃·단
  if(L.armor){const dk=L.armorD,gd=L.armorG,a1=gd?'#c9a24a':dk?'#44474e':'#7d838c',a2=gd?'#8a6a20':dk?'#2a2c31':'#5d636b',a3=gd?'#f2d77a':dk?'#626670':'#a3a9b1';o(4,7,8,4,a1);o(4,8,8,1,a2);o(4,10,8,1,a2);for(const x of[5,7,9,11])o(x,7,1,3,a3);o(3,7,1,2,a2);o(12,7,1,2,a2);o(4,11,8,1,'#8a5426')}   // 비늘 갑옷if(L.trim){o(4,7,8,1,L.trim);o(4,10,8,1,L.trim);if(dir===0){o(7,8,2,2,L.trim)}}   // 귀족: 짐승 가죽 장식
  if(L.skirt){const sw2=step?1:0;
   if(dir===1||dir===2){o(4,10,8,1,L.bottom);o(3,11,10,3,L.bottom);o(3+(dir===2?sw2:0),14,10-sw2,1,L.bottom);for(const x of[5,8,11])o(x,11,1,4,'rgba(0,0,0,.22)')}
-  else{o(4,10,8,1,L.bottom);o(3,11,10,2,L.bottom);o(2,13,12,2,L.bottom);for(const x of[4,6,8,10,12])o(x,12,1,3,'rgba(0,0,0,.2)');o(2,14,12,1,'rgba(0,0,0,.18)')}
-  if(L.skirtPattern==='saekdong'){const C=['#c0392b','#f1c40f','#2e6fbf','#2f9e5b','#f6f3ea'],side=dir===1||dir===2,rows=side?[[11,3,13],[12,3,13],[13,3,13]]:[[11,3,13],[12,3,13],[13,2,14],[14,2,14]];for(const[y,a,b2]of rows)for(let x=a;x<b2;x++)o(x,y,1,1,C[Math.floor((x-2)/2)%5]);if(!side)o(2,14,12,1,'rgba(0,0,0,.15)')}
+  else{o(4,10,8,1,L.bottom);o(3,11,10,2,L.bottom);o(2,13,12,2,L.bottom);for(const x of[4,6,8,10,12])o(x,12,1,3,'rgba(0,0,0,.2)')}   // 치마 맨 아래 음영 줄은 뺌 (모든 인물)
+  if(L.skirtPattern==='saekdong'){const C=['#c0392b','#f1c40f','#2e6fbf','#2f9e5b','#f6f3ea'],side=dir===1||dir===2,rows=[[11,3,13],[12,3,13],[13,2,14],[14,2,14]];if(side){const sw3=step?1:0;o(4,10,8,1,'#c0392b');o(3,11,10,3,'#c0392b');o(3+(dir===2?sw3:0),14,10-sw3,1,'#c0392b')}else for(const[y,a,b2]of rows)for(let x=a;x<b2;x++)o(x,y,1,1,C[Math.floor((x-2)/2)%5])}   // 옆모습은 붉은색 하나로, 음영 없음
   o(4,10,8,1,L.sash||'#d8c27a')}
  if(L.style==='braid'&&dir===3){o(7,6,2,6,L.hair);o(7,11,2,1,'#d33')}
  const sw=step?(step===1?1:-1):0;
@@ -1859,7 +1862,7 @@ if(mode==='play'&&lastTalk){lastTalk.seenKey=npcKey(lastTalk);lastTalk=null}
  if(P.swing>0)P.swing--;
  stepShots();
  if(!fadeDir)stepRoam();
- const hb=$('hback'),hide=!((mode==='title'&&!$('st2').hidden&&!rolled)||mode==='room');if(hb.hidden!==hide)hb.hidden=hide;hb.disabled=rolling||!!fadeDir;const sb=$('snd'),sh=mode==='title'||mode==='room';if(sb.hidden!==sh)sb.hidden=sh;const rb=$('resetBtn'),rh=!(mode==='title'&&$('st2').hidden);if(rb.hidden!==rh)rb.hidden=rh;   // 초기화: 메인 화면에서만
+ const inGame=(mode==='play'||mode==='talk')&&!document.body.classList.contains('mgon'),hb=$('hback'),hide=!((mode==='title'&&!$('st2').hidden&&!rolled)||mode==='room'||inGame);if(hb.hidden!==hide)hb.hidden=hide;hb.disabled=rolling||!!fadeDir||(inGame&&mode!=='play');const sb=$('snd'),sh=mode==='title'||mode==='room';if(sb.hidden!==sh)sb.hidden=sh;const rb=$('resetBtn'),rh=!(mode==='title'&&$('st2').hidden);if(rb.hidden!==rh)rb.hidden=rh;   // 초기화: 메인 화면에서만
  if(mode==='room'){stepRoom();return}
  if(fadeDir){fade+=fadeDir*.08;if(fade>=1&&fadeDir>0){fade=1;fadeDir=-1;fadeCb&&fadeCb();fadeCb=null}else if(fade<=0&&fadeDir<0){fade=0;fadeDir=0}}
  stepNpc();stepMobs();stepFerry();
@@ -2876,7 +2879,7 @@ const BGM=(()=>{
 })();
 function setSound(v){soundOn=v;try{localStorage.setItem('ongo-nara-sound',v?'on':'off')}catch(_){}
  if(mgain)mgain.gain.setTargetAtTime(v?1:0,actx.currentTime,.05);
- const b=$('snd');b.setAttribute('aria-pressed',v);b.innerHTML=`<span class="ico">🎵</span>${v?'소리 켬':'소리 끔'}`}
+ const b=$('snd');b.setAttribute('aria-pressed',v);b.setAttribute('aria-label',v?'소리 켜짐':'소리 꺼짐');b.title=v?'소리 켜짐 (누르면 끔)':'소리 꺼짐 (누르면 켬)';b.innerHTML=`<span class="ico">${v?'🔊':'🔇'}</span>`}   // 소리: 스피커 아이콘만
 document.addEventListener('visibilitychange',()=>{if(!actx)return;if(document.hidden)actx.suspend();else actx.resume()});
 function bigDrum(t,v=1){const c=actx,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(48,t+.35);g.gain.setValueAtTime(.9*v,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g).connect(master());o.start(t);o.stop(t+.65);knock(t,.6*v,180)}   // 진고: 둥— 하고 울리는 큰북 소리
 function knock(t,vol,pitch){
@@ -2970,12 +2973,12 @@ $('go').onclick=()=>{if(rolled&&!rolling){$('title').classList.remove('naming');
 $('cont').onclick=()=>{try{sfxClick()}catch(_){}resume()};$('resetBtn').onclick=()=>{if(mode==='title')resetAll()};contBtn();natBtns();
 /* ===== 장롱 속 치장 아이템 · 미션 ===== */
 const ITEMS=[{id:'crown',nm:'불꽃무늬 금관',slot:'hat',v:'goldcrown'},{id:'sword',nm:'철제 환두대도',slot:'weapon',v:'sword'},{id:'helm',nm:'철제 투구',slot:'hat',v:'ironhelm'},{id:'white',nm:'흰옷',slot:'cloth'},
- {id:'saekdong',nm:'색동주름치마',slot:'cloth',girlOnly:true},{id:'black',nm:'검은 옷',slot:'cloth'},{id:'bow',nm:'동예의 단궁',slot:'weapon',v:'bow'},{id:'beads',nm:'구슬 목걸이',slot:'beads',v:'gok'}];
-const CLOTH={white:{boy:{top:'#f6f3ea',bottom:'#e6e0cf'},girl:{top:'#f6f3ea',bottom:'#efe9da',skirtPattern:null,sash:'#d8cfb8'}},black:{boy:{top:'#26252a',bottom:'#1c1b20'},girl:{top:'#26252a',bottom:'#1c1b20'}},saekdong:{girl:{skirtPattern:'saekdong',sash:'#c0392b'}}};
-function dressItem(dr){return dr.hat==='goldcrown'?'crown':dr.hat==='ironhelm'?'helm':dr.weapon==='sword'?'sword':dr.skirtPattern==='saekdong'?'saekdong':dr.top==='#26252a'?'black':dr.top==='#f6f3ea'?'white':null}
+ {id:'saekdong',nm:'색동주름치마',slot:'cloth',girlOnly:true},{id:'black',nm:'비단옷',slot:'cloth',boyOnly:true},{id:'bow',nm:'동예의 단궁',slot:'weapon',v:'bow'},{id:'beads',nm:'구슬 목걸이',slot:'beads',v:'gok'}];
+const CLOTH={white:{boy:{top:'#f6f3ea',bottom:'#e6e0cf'},girl:{top:'#f6f3ea',bottom:'#efe9da',skirtPattern:null,sash:'#d8cfb8'}},black:{boy:{top:'#a8232a',bottom:'#8f1d24',robe:true,dots:'#f2c94c'}},saekdong:{girl:{top:'#26252a',skirtPattern:'saekdong',sash:'#c0392b'}}};
+function dressItem(dr){return dr.hat==='goldcrown'?'crown':dr.hat==='ironhelm'?'helm':dr.weapon==='sword'?'sword':dr.skirtPattern==='saekdong'?'saekdong':dr.robe?'black':dr.top==='#f6f3ea'?'white':null}
 function gotItem(id){if(!id)return;if(!PROG.closet.includes(id)){PROG.closet.push(id);(QUEST.fresh=QUEST.fresh||[]).push(id);saveProg()}}   // 이번 판에 처음 얻은 것은 fresh에 표시 (도적 고개에서 빼앗기면 장롱에서 빠짐)
 function loseItems(){const L=heroLook,ids=[];if(L.weapon==='sword')ids.push('sword');if(L.weapon==='bow')ids.push('bow');if(L.hat==='ironhelm')ids.push('helm');if(L.hat==='goldcrown')ids.push('crown');
- if(L.skirtPattern==='saekdong')ids.push('saekdong');else if(L.top==='#26252a')ids.push('black');else if(L.top==='#f6f3ea')ids.push('white');
+ if(L.skirtPattern==='saekdong')ids.push('saekdong');else if(L.robe||L.top==='#a8232a')ids.push('black');else if(L.top==='#f6f3ea')ids.push('white');
  const fr=QUEST.fresh||[];for(const id of ids)if(fr.includes(id)){PROG.closet=PROG.closet.filter(x=>x!==id);QUEST.fresh=fr.filter(x=>x!==id)}saveProg()}
 const MISSIONS=[
  ['wear','오늘 뭐 입지?','치장 아이템 8가지 ‘모두’ 수집하기'],['iron','철기 문화의 보급','‘철제 환두대도’와 ‘철제 투구’ 모두 수집하기'],
@@ -3006,12 +3009,12 @@ function roomLook(){const g=ROOM.girl,L={...(g?ROOM_LOOK.girl:ROOM_LOOK.boy)},W=
  for(const it of ITEMS){if(W[it.slot]!==it.id)continue;if(it.slot==='cloth')Object.assign(L,CLOTH[it.id][g?'girl':'boy']||{});else L[it.slot]=it.v}return L}
 function rpOpen(kind){const P2=$('rpanel'),B=$('rpB');B.textContent='';held=null;ROOM.panel=kind;P2.classList.add('on');
  if(kind==='closet'){$('rpH').textContent='치장 아이템 입어 보기';
-  const gs=document.createElement('div');gs.className='rpg';for(const[g,nm]of[[false,'소년'],[true,'소녀']]){const b=document.createElement('button');b.type='button';b.className='rpbtn'+(ROOM.girl===g?' sel':'');b.textContent=nm;b.onclick=()=>{ROOM.girl=g;if(!g&&ROOM.wear.cloth==='saekdong')ROOM.wear.cloth=null;rpOpen('closet')};gs.append(b)}B.append(gs);
+  const gs=document.createElement('div');gs.className='rpg';for(const[g,nm]of[[false,'소년'],[true,'소녀']]){const b=document.createElement('button');b.type='button';b.className='rpbtn'+(ROOM.girl===g?' sel':'');b.textContent=nm;b.onclick=()=>{ROOM.girl=g;if(!g&&ROOM.wear.cloth==='saekdong')ROOM.wear.cloth=null;if(g&&ROOM.wear.cloth==='black')ROOM.wear.cloth=null;rpOpen('closet')};gs.append(b)}B.append(gs);
   const grid=document.createElement('div');grid.className='rpgrid';
-  for(const it of ITEMS){const own=PROG.closet.includes(it.id),b=document.createElement('button');b.type='button';const on=ROOM.wear[it.slot]===it.id,no=it.girlOnly&&!ROOM.girl;
-   b.className='rpbtn'+(on?' sel':'');b.disabled=!own||no;b.textContent=(own?'':'🔒 ')+it.nm;const sm=document.createElement('small');sm.textContent=!own?'아직 얻지 못했어요':no?'소녀만 입을 수 있어요':on?'입는 중 (누르면 벗기)':'누르면 입기';b.append(sm);
+  for(const it of ITEMS){const own=PROG.closet.includes(it.id),b=document.createElement('button');b.type='button';const on=ROOM.wear[it.slot]===it.id,no=(it.girlOnly&&!ROOM.girl)||(it.boyOnly&&ROOM.girl);
+   b.className='rpbtn'+(on?' sel':'');b.disabled=!own||no;b.textContent=(own?'':'🔒 ')+it.nm;const sm=document.createElement('small');sm.textContent=!own?'아직 얻지 못했어요':no?(it.boyOnly?'소년만 입을 수 있어요':'소녀만 입을 수 있어요'):on?'입는 중 (누르면 벗기)':'누르면 입기';b.append(sm);
    b.onclick=()=>{ROOM.wear[it.slot]=on?null:it.id;rpOpen('closet')};grid.append(b)}
-  B.append(grid);const n=document.createElement('p');n.className='rpn';n.textContent=`모은 치장 아이템 ${PROG.closet.length} / ${ITEMS.length}`;B.append(n)}
+  B.append(grid);const n=document.createElement('p');n.className='rpn';n.textContent=`수집한 치장 아이템 ${PROG.closet.length} / ${ITEMS.length}`;B.append(n)}
  else{checkMissions();const n=MISSIONS.filter(m=>PROG.ach[m[0]]).length;$('rpH').textContent=`미션 달성 ${n} / ${MISSIONS.length}`;
   const ul=document.createElement('ul');ul.className='rplist';for(const[id,nm,ds]of MISSIONS){const li=document.createElement('li'),ok=!!PROG.ach[id];li.className=ok?'ok':'';
    const b=document.createElement('b');b.textContent=(ok?'🏅 ':'⬜ ')+nm;const sm=document.createElement('small');sm.textContent=ok?ds:'🔒 미션을 달성하면 설명이 공개됩니다.';li.append(b,sm);ul.append(li)}B.append(ul)}
@@ -3049,7 +3052,7 @@ function enterRoom(){try{sfxClick()}catch(_){}clearInterval(typing);queue=[];cur
  $('place').firstChild.textContent='나의 집';$('step').textContent='아담한 초가집';
  $('who').textContent='안내';$('more').hidden=true}
 function stepRoom(){const w=10*ROOM_S;if(ROOM.panel){ROOM.walk=0;return}
- {const z=roomZone();if(z!==ROOM.zone){ROOM.zone=z;$('who').textContent='안내';$('txt').textContent=z==='closet'?'장롱 앞이에요. [행동]을 누르면 장롱을 열어 지금까지 모은 치장 아이템을 입어 볼 수 있어요.':z==='table'?'탁자 앞이에요. [행동]을 누르면 미션 달성 현황을 볼 수 있어요.':'◀ ▶ 좌우로 걷기 · ▲ 뒤돌기 · ▼ 앞보기\n장롱이나 탁자 앞에서 [행동]을 눌러 보세요. · [뒤로] 메인 화면'}}
+ {const z=roomZone();if(z!==ROOM.zone){ROOM.zone=z;$('who').textContent='안내';$('txt').textContent='방향키를 눌러 내 캐릭터를 이동시키거나 바라보는 방향을 바꿀 수 있습니다.\n장롱이나 탁상 앞에서 행동 버튼을 누르면 치장 아이템을 착용하거나 자신의 미션 달성 현황을 확인할 수 있습니다.'}}
  if(held==='left'){ROOM.dir=1;ROOM.x=Math.max(6,ROOM.x-.6);ROOM.walk++}
  else if(held==='right'){ROOM.dir=2;ROOM.x=Math.min(240-6-w-6,ROOM.x+.6);ROOM.walk++}
  else{if(held==='up')ROOM.dir=3;else if(held==='down')ROOM.dir=0;ROOM.walk=0}}
@@ -3071,6 +3074,10 @@ function goBack(){
  if(mode==='room'){if(ROOM.panel){rpClose();return}toTitle();return}   // 방 안 → 메인 화면
  if(mode==='title'){if(!$('st2').hidden)toTitle();return}
  if(mode==='result')return;
+ if(mode==='play'&&!document.body.classList.contains('mgon')){held=null;   // 마을·나라 → 메인 화면 (확인)
+  say('안내','메인 화면으로 돌아갈까요?\n마지막으로 도착한 마을부터 이어서 진행할 수 있습니다.',{q:true,choice:{yesLabel:'메인 화면으로',noLabel:'계속하기',
+   onYes:()=>{setIdle();mode='fade';fadeDir=1;fadeCb=()=>toTitle()},onNo:()=>{setIdle();queue=[];mode='play'}}});return}
+ if(mode!=='title')return;
  clearInterval(typing);queue=[];cur=null;held=null;$('ans').classList.remove('on');$('more').hidden=true;
  if(!hist.length){
   mode='fade';fadeDir=1;fadeCb=()=>{toTitle('다시 주인공을 골라 보세요.');$('title').classList.add('naming');$('st1').hidden=true;$('st2').hidden=false;pickGender(heroGirl)};return}
