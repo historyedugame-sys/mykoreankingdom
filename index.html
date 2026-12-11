@@ -307,7 +307,7 @@ body.mgon canvas{touch-action:none}
 <div class="wrap">
  <div class="hud">
   <div class="place" id="place">나의 나라<small id="step">심리테스트 RPG</small></div>
-  <div class="hbtns"><button type="button" class="hback same" id="hback" hidden><span class="ico">⬅️</span>뒤로</button><button type="button" class="hback snd same" id="snd" hidden aria-pressed="true"><span class="ico">🎵</span>소리 켬</button><button type="button" class="hback" id="guideBtn"><span class="ico">📖</span>게임 방법</button></div>
+  <div class="hbtns"><button type="button" class="hback same" id="hback" hidden><span class="ico">⬅️</span>뒤로</button><button type="button" class="hback snd same" id="snd" hidden aria-pressed="true"><span class="ico">🎵</span>소리 켬</button><button type="button" class="hback" id="resetBtn" hidden><span class="ico">🔄</span>초기화</button><button type="button" class="hback" id="guideBtn"><span class="ico">📖</span>게임 방법</button></div>
  </div>
  <div class="stage" id="stage">
   <canvas id="cv" width="720" height="528" aria-label="게임 화면"></canvas>
@@ -1824,14 +1824,15 @@ if(mode==='play'&&lastTalk){lastTalk.seenKey=npcKey(lastTalk);lastTalk=null}
  if(P.swing>0)P.swing--;
  stepShots();
  if(!fadeDir)stepRoam();
- const hb=$('hback'),hide=!(mode==='title'&&!$('st2').hidden&&!rolled);if(hb.hidden!==hide)hb.hidden=hide;hb.disabled=rolling||!!fadeDir;const sb=$('snd'),sh=mode==='title';if(sb.hidden!==sh)sb.hidden=sh;
+ const hb=$('hback'),hide=!(mode==='title'&&!$('st2').hidden&&!rolled);if(hb.hidden!==hide)hb.hidden=hide;hb.disabled=rolling||!!fadeDir;const sb=$('snd'),sh=mode==='title';if(sb.hidden!==sh)sb.hidden=sh;const rb=$('resetBtn'),rh=!(mode==='title'&&$('st2').hidden);if(rb.hidden!==rh)rb.hidden=rh;   // 초기화: 메인 화면에서만
  if(fadeDir){fade+=fadeDir*.08;if(fade>=1&&fadeDir>0){fade=1;fadeDir=-1;fadeCb&&fadeCb();fadeCb=null}else if(fade<=0&&fadeDir<0){fade=0;fadeDir=0}}
  stepNpc();stepMobs();stepFerry();
  {const hd=heroDrum();   // 진고 앞에 서면 배경음이 테크노로 바뀌고 박자에 맞춰 신명 나게 북을 침
   if(hd&&!DRUMBGM){DRUMBGM={prev:BGM.name,last:-1,hitT:-99};try{BGM.play('Atechno')}catch(_){}}
   else if(!hd&&DRUMBGM){try{if(DRUMBGM.prev&&BGM.name==='Atechno')BGM.play(DRUMBGM.prev)}catch(_){}DRUMBGM=null}
   if(hd){let b=null;try{b=BGM.name==='Atechno'?BGM.beat():null}catch(_){}
-   if(b!=null&&b>=0){const st=Math.floor(b*3);if(st!==DRUMBGM.last){DRUMBGM.last=st;if([0,2,3,5,6,8,9,11].includes(st%12)){DRUMBGM.hitT=frame;DRUMBGM.acc=st%3===0;try{bigDrum(actx.currentTime+.01,st%3===0?1:.55)}catch(_){}}}}}}
+   if(b!=null&&b>=0){const st=Math.floor(b*3);if(st!==DRUMBGM.last){DRUMBGM.last=st;if([0,2,3,5,6,8,9,11].includes(st%12)){try{bigDrum(actx.currentTime+.01,st%3===0?1:.55)}catch(_){}}}
+    let hb=null;try{hb=BGM.heard()}catch(_){}const vs=hb!=null&&hb>=0?Math.floor(hb*3):-1;if(vs>=0&&vs!==DRUMBGM.lastV){DRUMBGM.lastV=vs;if([0,2,3,5,6,8,9,11].includes(vs%12)){DRUMBGM.hitT=frame;DRUMBGM.acc=vs%3===0}}}}}   // 북채 그림은 귀에 들리는 북소리에 맞춤
  if(area&&area.th.bells&&mode==='play'){area.bellT=(area.bellT||200)-1;if(area.bellT<=0){jingle();area.bellT=240+Math.floor(Math.random()*300)}}   // 소도: 이따금 방울 소리
  if(mode==='arrive'&&area.arrive){const A2=area.arrive;A2.t++;if(A2.t===150){try{knock(actx.currentTime+.01,.5,600)}catch(_){}}if(A2.t>=175){area.arrive=null;mode='play';arriveMsg()}return}   // 배를 타고 들어와 선착장에 닿음
  if(PRE&&['duel','smith','bubble','arch'].includes(mode)){stepPre();return}
@@ -1964,9 +1965,9 @@ function startRhythm(ext){
  $('ans').classList.remove('on');$('pick').classList.remove('on');$('more').hidden=true;$('smeltbar').classList.add('on');$('sbtn').textContent='망치질';
  $('who').textContent='덩이쇠 제련';$('txt').textContent='• 위에서 떨어지는 불씨가 모루 위의 금빛 고리에 닿는 순간을 노려 망치질을 하세요.\n• 70%가 넘는 수치로 망치질에 성공하면 제물로 바칠 덩이쇠를 획득할 수 있습니다.\n• 컴퓨터로 플레이하는 경우: 스페이스바 사용\n• 스마트폰으로 플레이하는 경우: ‘망치질’ 버튼 사용';
  mgOn('smith');preWait('smeltbar',()=>{try{ac();BGM.play(RH.song);RH.audio=true}catch(_){}},'모루 위에 망치질을 하는 동안 박자(?)를 즐깁니다.')}
-function rhNow(){const R=RH;if(R.audio){try{const b=BGM.beat();if(b!=null&&BGM.name===R.song)return b}catch(_){}}return R.t/60/(R.e8*3)-.35}
+function rhNow(){const R=RH;if(R.audio){try{const b=BGM.heard();if(b!=null&&BGM.name===R.song)return b}catch(_){}}return R.t/120/(R.e8*3)-.35}   // 귀에 들리는 박으로 판정·그리기 (소리가 없을 때는 1초 120번 기준)
 function clang(t,vol,hi){const c=actx;for(const[f,k]of[[hi?1180:960,1],[hi?2950:2410,.5],[hi?4330:3560,.3]]){const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(vol*k,t);g.gain.exponentialRampToValueAtTime(.001,t+(hi?.5:.35));o.connect(g).connect(master());o.start(t);o.stop(t+.55)}knock(t,vol*.8,1800)}
-function rhythmHit(){const R=RH;if(!R||R.end)return;R.swing=12;const now=rhNow();let best=null,bd=99;for(const n of R.notes){if(n.hit)continue;const d=Math.abs(now-n.b);if(d<bd){bd=d;best=n}}
+function rhythmHit(){const R=RH;if(!R||R.end)return;R.swing=12;const now=rhNow();let best=null,bd=99;for(const n of R.notes){if(n.hit)continue;const d=Math.abs(now-n.b);if(d<=.3){best=n;bd=d;break}}   // 판정 구간 안의 가장 이른 불씨부터
  if(best&&bd<=.3){const pf=bd<=.13;best.hit=pf?2:1;R.hits++;if(pf)R.perf++;R.combo++;R.best=Math.max(R.best,R.combo);R.judge=pf?'완벽!':'좋아!';R.jT=26;R.spark=14;R.glow=10;try{clang(actx.currentTime+.005,pf?.32:.24,pf)}catch(_){}}
  else{R.judge='헛방!';R.jT=18;R.combo=0;try{knock(actx.currentTime+.01,.4,420)}catch(_){}}}
 function stepRhythm(){const R=RH;if(!R)return;R.t++;if(R.jT)R.jT--;if(R.swing)R.swing--;if(R.spark)R.spark--;if(R.glow)R.glow--;
@@ -2134,7 +2135,7 @@ function drawShots(){if(!P.shots)return;for(const a of P.shots){const x=Math.rou
  else{r(x,a.dy>0?y-8:y,1,8,'#8a6a40');r(x,a.dy>0?y:y-1,1,1,'#c0c4ca');r(x-1,a.dy>0?y-9:y+7,1,2,'#f6f3ea');r(x+1,a.dy>0?y-9:y+7,1,2,'#f6f3ea')}}}
 /* 강강술래 함께하기 (삼한) */
 function heroGroove(px,py){   // 강강술래: 주인공은 박자에 딱딱 맞춰 신나게 춤춘다
- const clap=area.ring&&area.ring.clap;let bt=null;try{bt=BGM.beat()}catch(_){}if(bt==null||bt<0)bt=frame/26;
+ const clap=area.ring&&area.ring.clap;let bt=null;try{bt=BGM.heard()}catch(_){}if(bt==null||bt<0)bt=frame/52;   // 귀에 들리는 박에 맞춰 춤
  const n=Math.floor(bt),ph=bt-n,hop=Math.round(3*Math.sin(Math.PI*ph));
  if(clap){person(px,py,0,0,heroLook);r(px+7,py+6,2,2,heroLook.skin);clapDraw(px,py);return}
  let d;if(n%8===7)d=[0,1,3,2][Math.min(3,Math.floor(ph*4))];   // 8박마다 한 바퀴 휙
@@ -2354,7 +2355,7 @@ function blip(ch,base){
   g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.7,now+.008);g.gain.exponentialRampToValueAtTime(.001,now+.07);
   mix.connect(g).connect(master());o.start(now);o.stop(now+.08)}catch(_){}
 }
-function sfxClick(){
+function sfxClick(){return;   // 선택(커서) 소리 끔
  try{if(!soundOn)return;const c=ac(),now=c.currentTime;if(now-lastClick<.08)return;lastClick=now;
   const o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.setValueAtTime(2200,now);o.frequency.exponentialRampToValueAtTime(1300,now+.025);
   g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.2,now+.003);g.gain.exponentialRampToValueAtTime(.001,now+.045);o.connect(g).connect(master());o.start(now);o.stop(now+.05)}catch(_){}   // 선택 소리(뾱): 예전보다 약 3배 크게
@@ -2598,6 +2599,10 @@ function finishNation(k){   // 지도자와 대화를 마침 → 정착 안내 �
  PROG.done[k]=true;saveProg();try{localStorage.removeItem(SAVE_KEY)}catch(_){}
  const n=RESULTS[k].name;mode='talk';queue=[['안내',`당신은 오랜 방황 끝에 ‘${n}’에 정착했습니다. ‘${n}’의 진정한 백성으로 거듭난 것을 축하드립니다.`],()=>{SUBRET=null;toTitle()}];runQueue();
 }
+function resetAll(){   // 지금까지의 여정 초기화: 해금한 나라·정착 기록·가 본 마을·이어하기 저장 (소리 설정은 그대로)
+ say('안내','지금까지의 여정을 모두 지울까요? 해금한 나라, 정착 기록, 이어하기 저장이 모두 사라지고 되돌릴 수 없어요.',{q:true,choice:{yesLabel:'초기화하기',noLabel:'취소',
+  onYes:()=>{try{localStorage.removeItem(PROG_KEY);localStorage.removeItem(SAVE_KEY)}catch(_){}PROG={unlock:{},done:{},tests:0,seen:[]};natBtns();contBtn();say('안내','초기화했습니다. 처음부터 새롭게 여정을 시작해 보세요.')},
+  onNo:()=>say('안내','초기화를 취소했습니다.')}})}
 const NAT_BTN=['A','B','C','D'];   // 메인 화면 버튼 순서: 옥저·동예, 고구려, 부여, 삼한
 function natBtns(){const box=$('natBox');if(!box)return;box.innerHTML='';
  for(const k of NAT_BTN){const R=RESULTS[k],u=PROG.unlock[k],b=document.createElement('button');b.type='button';b.className='btn'+(u?'':' lock');
@@ -2623,6 +2628,7 @@ function setJr(name){const t=$('jrName');t.textContent=name;t.setAttribute('font
 let actx=null,mgain=null,soundOn=true;
 try{soundOn=localStorage.getItem('ongo-nara-sound')!=='off'}catch(_){}
 function ac(){actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}
+function audioLag(){try{return Math.min(.3,(actx&&(actx.outputLatency||actx.baseLatency))||0)}catch(_){return 0}}   // 소리가 실제로 귀에 닿기까지 늦는 시간(초)
 function master(){if(!mgain){mgain=ac().createGain();mgain.gain.value=soundOn?1:0;mgain.connect(actx.destination)}return mgain}
 /* ===== 배경음: 굿거리 장단 위의 가야금·대금풍 창작 선율 + 나라별 도착 음악 ===== */
 const BGM=(()=>{
@@ -2813,7 +2819,8 @@ const BGM=(()=>{
    cur={name,song:SONGS[name],bus,step:0,next:now+.15,t0:now+.15};tick();if(!timer)timer=setInterval(tick,60);
   },
   get name(){return cur&&cur.name},
-  beat(){if(!cur||!actx)return null;return(actx.currentTime-cur.t0)/(cur.song.e8*3)},   // 박(점 4분음표) 단위 위상
+  beat(){if(!cur||!actx)return null;return(actx.currentTime-cur.t0)/(cur.song.e8*3)},   // 박(점 4분음표) 단위 위상 — 소리를 예약할 때
+  heard(){if(!cur||!actx)return null;return(actx.currentTime-audioLag()-cur.t0)/(cur.song.e8*3)},   // 귀에 들리는 박 — 판정·그림을 맞출 때
   stop(){if(cur&&actx){const b=cur.bus;b.gain.setTargetAtTime(0,actx.currentTime,.2);setTimeout(()=>{try{b.disconnect()}catch(_){}},2000)}cur=null;clearInterval(timer);timer=null}
  };
 })();
@@ -2908,7 +2915,7 @@ if($('testGog'))$('testGog').onclick=()=>{   // [시험용] 고구려 맵 바로
 
  $('title').classList.remove('on');$('res').classList.remove('on');mode='play';load('B')};
 $('go').onclick=()=>{if(rolled&&!rolling){$('title').classList.remove('naming');start()}};
-$('cont').onclick=()=>{try{sfxClick()}catch(_){}resume()};contBtn();natBtns();
+$('cont').onclick=()=>{try{sfxClick()}catch(_){}resume()};$('resetBtn').onclick=()=>{if(mode==='title')resetAll()};contBtn();natBtns();
 function toTitle(msg){
  try{BGM.play('field')}catch(_){}   // 메인 화면에서도 마을 배경음
  clearInterval(typing);queue=[];cur=null;held=null;fade=0;fadeDir=0;fadeCb=null;
