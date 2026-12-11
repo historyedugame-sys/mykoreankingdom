@@ -54,6 +54,7 @@ canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rend
 .btn.kb{outline:4px solid #ffd23a;outline-offset:3px;filter:brightness(1.12)}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
 .btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.title .btn:focus-visible,.res .btn:focus-visible,.rpbox button:focus-visible{outline:3px solid #f2b84b;outline-offset:3px;box-shadow:0 0 0 6px rgba(242,184,75,.35)}   /* 방향키로 고른 버튼 표시 */
 .y{background:var(--yes)}.n{background:var(--no)}
 #ans .btn{white-space:pre-line;-webkit-text-stroke:var(--thin,.7px) var(--bc);paint-order:stroke fill}#ans .y{--bc:var(--yes)}#ans .n{--bc:var(--no)}
 ol.log b,ol.log i.pt,.evp .src,.pick .btn{-webkit-text-stroke:.5px var(--bc);paint-order:stroke fill}.evb{--bc:#2a2216;-webkit-text-stroke:.5px var(--bc);paint-order:stroke fill}.ev.open .evb{--bc:var(--gold)}@media (hover:hover) and (pointer:fine){.ev:hover .evb{--bc:var(--gold)}}   /* 결과 화면·동점 선택 단추의 도현체도 조금 얇게 */   /* 선택지: 도현체를 버튼 색 테두리로 살짝 깎아 얇게 */
@@ -3241,10 +3242,25 @@ for(const b of document.querySelectorAll('.dpad button')){
  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);
 }
 const KEY={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right',W:'up',S:'down',A:'left',D:'right'};
+/* PC 방향키로 버튼 고르기: 메인 화면·이름 정하기·결과 화면·집 안 장롱/탁자 창 (가장 가까운 쪽 버튼으로 이동, Space·Enter로 누름) */
+function navBox(){if(mode==='room'&&ROOM.panel)return document.querySelector('.rpbox');if($('res').classList.contains('on'))return $('res');
+ if(mode==='title'&&$('title').classList.contains('on'))return $('st2').hidden?$('st1'):$('st2');return null}
+function navBtns(box){return[...box.querySelectorAll('button')].filter(b=>!b.disabled&&!b.hidden&&b.offsetParent!==null&&b.getClientRects().length)}
+function spatialNav(box,d){const L=navBtns(box);if(!L.length)return;const a=document.activeElement;
+ if(!L.includes(a)){const f=(box===$('st1')&&L.includes($('boy')))?$('boy'):(box===$('st2')&&L.includes($('roll'))&&$('go').hidden)?$('roll'):L[0];f.focus();return}
+ const c=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},[x0,y0]=c(a),ra=a.getBoundingClientRect();let best=null,bs=1e9;
+ for(const b of L){if(b===a)continue;const[x,y]=c(b),dx=x-x0,dy=y-y0,rb=b.getBoundingClientRect(),hz=d==='left'||d==='right';let main,side;
+  if(d==='right'){main=dx;side=dy}else if(d==='left'){main=-dx;side=dy}else if(d==='down'){main=dy;side=dx}else{main=-dy;side=dx}
+  if(main<=4)continue;const ov=hz?(rb.top<ra.bottom-2&&rb.bottom>ra.top+2):(rb.left<ra.right-2&&rb.right>ra.left+2);   // 같은 줄(좌우)·같은 칸(위아래)에 걸친 버튼을 먼저
+  const sc=main+(ov?Math.abs(side)*.3:1000+Math.abs(side)*2.2);if(sc<bs){bs=sc;best=b}}
+ if(best){best.focus();best.scrollIntoView({block:'nearest'})}}
 function choiceBtns(){if($('ans').classList.contains('on'))return[$('ay'),$('an')];if($('pick').classList.contains('on'))return[...$('pick').querySelectorAll('button')];return null}
 addEventListener('keydown',e=>{
  if(e.target.closest&&e.target.closest('input,textarea'))return;
- if(mode==='room'&&ROOM.panel){if(e.key==='Escape'){e.preventDefault();rpClose()}return}
+ if(mode==='room'&&ROOM.panel){if(e.key==='Escape'){e.preventDefault();rpClose()}else if(KEY[e.key]&&/^Arrow/.test(e.key)){e.preventDefault();spatialNav(navBox(),KEY[e.key])}return}
+ {const nb=navBox();   // 메인 화면·결과 화면: 방향키로 버튼 고르기
+  if(nb&&/^Arrow/.test(e.key)){e.preventDefault();spatialNav(nb,KEY[e.key]);return}
+  if(nb&&(e.key===' '||e.key==='Enter')&&document.activeElement&&document.activeElement.tagName==='BUTTON'&&nb.contains(document.activeElement)){e.preventDefault();if(!e.repeat)document.activeElement.click();return}}
  
  if(PRE&&['duel','smith','bubble','arch'].includes(mode)){if([' ','Enter','z','Z'].includes(e.key)){e.preventDefault();if(!e.repeat)mgGo()}else if(KEY[e.key])e.preventDefault();return}
  if(mode==='smith'){if([' ','Enter','z','Z'].includes(e.key)){e.preventDefault();if(!e.repeat)rhythmHit()}return}
