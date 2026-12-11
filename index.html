@@ -236,7 +236,7 @@ ol.log i.pt{font:400 13px "Do Hyeon";font-style:normal;color:#14110d;padding:0 6
 footer{text-align:center;color:var(--sub);font-size:13.5px;margin-top:10px}
 footer strong{font:400 17px "Do Hyeon";color:var(--ink)}
 footer .copy{display:block;font-size:min(11.5px,3vw);letter-spacing:.2px;white-space:nowrap;opacity:.85}   /* 저작권 문구: 한 줄 */
-#splash{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:#14110d;transition:opacity .5s ease,background .4s ease}#splash img{width:61.3vw;max-width:300px;height:auto;transform:translateY(1.8vw);transition:opacity .4s ease}#splash video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:0;transition:opacity .4s ease}#splash.vid{background:#000}#splash.vid img{opacity:0}#splash.vid video{opacity:1}#splash.out{opacity:0;pointer-events:none}   /* 앱 실행 화면: 휴대폰 실행 화면(둥근 남색 귀면문)과 같은 크기·위치로 이어서 보여 줌 */
+#splash{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:#14110d;transition:opacity .5s ease,background .4s ease}#splash img{width:61.3vw;max-width:300px;height:auto;transform:translateY(1.8vw);transition:opacity .4s ease}#splash video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:0;transition:opacity .4s ease}#splash.vid{background:#000}#splash.vid img{opacity:0}#splash.vid video{opacity:1}#splash.out{opacity:0;pointer-events:none}#splash.out.slow{transition:opacity 1.1s ease-in-out}   /* 로고 영상이 어두워지는 속도에 맞춰 메인 화면이 나타남 */   /* 앱 실행 화면: 휴대폰 실행 화면(둥근 남색 귀면문)과 같은 크기·위치로 이어서 보여 줌 */
 @media (prefers-reduced-motion:reduce){.banner.show{animation:none;opacity:1}.msg .more{animation:none}}
 
 /* 스마트폰 미니게임 조작 */
@@ -275,12 +275,12 @@ body.mgon canvas{touch-action:none}
  // PC: 蘊故 로고 영상(가로, 5초) → 메인 화면
  document.write('<div id="splash"'+(pc?' class="vid"':'')+'>'+(pc?'':'<img src="splash.png" alt="나의 나라">')+'<video id="logoV" src="'+(pc?'ongo-logo-pc.mp4':'ongo-logo.mp4')+'" playsinline preload="auto"></video></div>');
  var el=document.getElementById("splash"),v=document.getElementById("logoV"),step=0,done=false;
- function hide(){if(done)return;done=true;try{v.pause()}catch(_){}el.classList.add("out");setTimeout(function(){el.remove()},600)}
+ function hide(slow){if(done)return;done=true;el.classList.add("out");if(slow)el.classList.add("slow");try{window.onIntroEnd&&window.onIntroEnd()}catch(_){}setTimeout(function(){try{v.pause()}catch(_){}el.remove()},slow?1300:700)}   // 사라지면서 메인 화면 배경음 시작
  function logo(){if(step)return;step=1;el.classList.add("vid");   // 로고 영상 시작
   var p;try{v.muted=false;p=v.play()}catch(_){}
   if(p&&p.catch)p.catch(function(){v.muted=true;var q=v.play();if(q&&q.catch)q.catch(hide)});   // 소리 자동재생이 막히면 소리 없이
   setTimeout(hide,7000)}   // 영상이 멈추거나 못 읽어도 7초 뒤엔 메인 화면으로
- v.addEventListener("ended",hide);v.addEventListener("error",hide);
+ v.addEventListener("timeupdate",function(){if(v.duration&&v.currentTime>=v.duration-1.05)hide(true)});v.addEventListener("ended",function(){hide(true)});v.addEventListener("error",function(){hide()});   // 영상의 마지막 1초(로고가 어두워지는 구간)에 맞춰 함께 겹쳐 넘어감
  if(pc)logo();else window.addEventListener("load",function(){setTimeout(logo,Math.max(0,2400-performance.now()))});   // 휴대폰: 앱을 누른 때부터 약 3초(휴대폰 실행 화면 포함)
  document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest("#splash")){if(step)hide();else logo()}},true);   // 누르면 다음 단계로 넘어감
  document.addEventListener("keydown",function(e){if(!done&&document.getElementById("splash")){e.preventDefault();e.stopPropagation();if(step)hide();else logo()}},true);   // PC: 아무 키나 눌러도 넘어감
@@ -2559,7 +2559,7 @@ function setJr(name){const t=$('jrName');t.textContent=name;t.setAttribute('font
 let actx=null,mgain=null,soundOn=true;
 try{soundOn=localStorage.getItem('ongo-nara-sound')!=='off'}catch(_){}
 function ac(){actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}
-function master(){if(!mgain){mgain=ac().createGain();mgain.gain.value=soundOn?1:0;mgain.connect(actx.destination)}return mgain}
+function master(){if(!mgain){mgain=ac().createGain();mgain.gain.value=soundOn?1:0;const L=actx.createDynamicsCompressor();L.threshold.value=-3;L.knee.value=0;L.ratio.value=20;L.attack.value=.003;L.release.value=.25;mgain.connect(L).connect(actx.destination)}return mgain}   // 리미터: 배경음과 효과음이 겹쳐도 소리가 깨지지 않게
 /* ===== 배경음: 굿거리 장단 위의 가야금·대금풍 창작 선율 + 나라별 도착 음악 ===== */
 const BGM=(()=>{
  const m=n=>440*Math.pow(2,(n-69)/12);
@@ -2738,13 +2738,14 @@ const BGM=(()=>{
   }
  }
  const tick=()=>{if(cur)stepSong(cur,actx.currentTime+.25)};
+ const LVL={field:1.88,A:1.24,B:1.46,C:1.16,D:1.62,sodo:1.46};   // 마을·나라 배경음 음량 맞춤: 로고 영상 소리(평균 약 -17.5dB)와 비슷한 크기로
  return{
   SONGS,stepSong,
   play(name){
    ac();if(cur&&cur.name===name)return;
    const now=actx.currentTime;
    if(cur){const old=cur.bus;old.gain.cancelScheduledValues(now);old.gain.setTargetAtTime(0,now,.35);setTimeout(()=>{try{old.disconnect()}catch(_){}},4000)}
-   const bus=actx.createGain();bus.gain.setValueAtTime(0,now);bus.gain.linearRampToValueAtTime(1,now+1.2);bus.connect(master());
+   const bus=actx.createGain();bus.gain.setValueAtTime(0,now);bus.gain.linearRampToValueAtTime(LVL[name]||1,now+1.2);bus.connect(master());
    cur={name,song:SONGS[name],bus,step:0,next:now+.15,t0:now+.15};tick();if(!timer)timer=setInterval(tick,60);
   },
   get name(){return cur&&cur.name},
@@ -2865,6 +2866,7 @@ function goBack(){
 }
 $('hback').onclick=goBack;
 $('snd').onclick=()=>setSound(!soundOn);setSound(soundOn);
+window.onIntroEnd=()=>{if(mode==='title'){try{BGM.play('field')}catch(_){}}};   // 로고 영상이 끝나면 메인 화면 배경음
 {const t=()=>{if(mode==='title'){try{BGM.play('field')}catch(_){}}removeEventListener('pointerdown',t,true);removeEventListener('keydown',t,true)};   // 메인 화면 배경음: 브라우저가 소리를 막으므로 처음 누를 때 시작
  addEventListener('pointerdown',t,true);addEventListener('keydown',t,true)}
 /* ================= 게임 소개 (책) ================= */
