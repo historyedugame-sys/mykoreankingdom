@@ -284,7 +284,7 @@ ol.log i.pt{font:400 13px "Do Hyeon";font-style:normal;color:#14110d;padding:0 6
 footer{text-align:center;color:var(--sub);font-size:13.5px;margin-top:10px}
 footer strong{font:400 17px "Do Hyeon";color:var(--ink)}
 footer .copy{display:block;font-size:min(11.5px,3vw);letter-spacing:.2px;white-space:nowrap;opacity:.85}   /* 저작권 문구: 한 줄 */
-#tapGo{color:#f2e6c8;font:clamp(20px,2.4vw,30px) "Gowun Dodum",system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;animation:tapB 1.6s ease-in-out infinite}@keyframes tapB{0%,100%{opacity:1}50%{opacity:.35}}   /* PC: 클릭해야 로고 영상이 소리와 함께 시작 */
+#tapGo{text-align:center;line-height:1.6;color:#f2e6c8;font:clamp(20px,2.4vw,30px) "Gowun Dodum",system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;animation:tapB 1.6s ease-in-out infinite}@keyframes tapB{0%,100%{opacity:1}50%{opacity:.35}}   /* PC: 클릭해야 로고 영상이 소리와 함께 시작 */
 #splash{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:#14110d;transition:opacity .5s ease,background .4s ease}#splash img{width:61.3vw;max-width:300px;height:auto;transform:translateY(1.8vw);transition:opacity .4s ease}#splash video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:0;transition:opacity .4s ease}#splash.vid{background:#000}#splash.vid img{opacity:0}#splash.vid video{opacity:1}#splash.out{opacity:0;pointer-events:none}#splash.vfade video{opacity:0;transition:opacity 1s linear}#splash.out.slow{transition:opacity 1.1s ease-in-out}   /* 로고가 검게 사라진 뒤, 같은 속도로 메인 화면이 나타남 */   /* 앱 실행 화면: 휴대폰 실행 화면(둥근 남색 귀면문)과 같은 크기·위치로 이어서 보여 줌 */
 @media (prefers-reduced-motion:reduce){.banner.show{animation:none;opacity:1}.msg .more{animation:none}}
 
@@ -322,7 +322,7 @@ body.mgon canvas{touch-action:none}
 <script>(function(){var mm=window.matchMedia,app=(mm&&mm("(display-mode: standalone)").matches)||navigator.standalone,pc=!app&&mm&&mm("(hover:hover) and (pointer:fine)").matches;if(!app&&!pc)return;
  // 휴대폰 앱: ① 휴대폰 실행 화면에 이어 귀면문(splash.png) → 모두 3초쯤 ② 蘊故 로고 영상(세로, 5초) → ③ 메인 화면
  // PC: 「화면을 클릭하면 시작합니다」 → 클릭(또는 아무 키) → 蘊故 로고 영상(가로, 5초, 소리) → 메인 화면
- document.write('<div id="splash">'+(pc?'<div id="tapGo">화면을 클릭하면 시작합니다</div>':'<img src="splash.png" alt="나의 나라">')+'<video id="logoV" src="'+(pc?'ongo-logo-pc.mp4':'ongo-logo.mp4')+'" playsinline preload="auto"></video></div>');
+ document.write('<div id="splash">'+(pc?'<div id="tapGo">화면을 클릭하거나<br>스페이스바를 누르면 시작합니다.</div>':'<img src="splash.png" alt="나의 나라">')+'<video id="logoV" src="'+(pc?'ongo-logo-pc.mp4':'ongo-logo.mp4')+'" playsinline preload="auto"></video></div>');
  var el=document.getElementById("splash"),v=document.getElementById("logoV"),step=0,done=false;
  function hide(slow){if(done)return;done=true;el.classList.add("out");if(slow)el.classList.add("slow");try{window.onIntroEnd&&window.onIntroEnd()}catch(_){}setTimeout(function(){try{v.pause()}catch(_){}el.remove()},slow?1300:700)}   // 사라지면서 메인 화면 배경음 시작
  function logo(){if(step)return;step=1;el.classList.add("vid");var tg=document.getElementById("tapGo");if(tg)tg.remove();   // 로고 영상 시작
@@ -1813,20 +1813,23 @@ const fastE=e=>area&&area.id==='DONGYE'&&(e.dance||e.act==='pray'||e.act==='bow'
 /* ---------- 동예 책화: 다른 마을로 건너가려면 자기 마을의 소나 말을 끌고 가 바쳐야 함 ---------- */
 const dySide=y=>y<=11?'U':y>=14?'L':'B',VILL={U:'윗마을',L:'아랫마을'},beast=e=>e.t==='horse'?'말':'소';
 function tollGuard(dest){return dest==='L'?'이진함 (아랫마을 지키미)':'부사염 (윗마을 지키미)'}
-function tollLines(dest){const g=tollGuard(dest),oth=VILL[dest==='U'?'L':'U'],n=area.tollN||0;area.tollN=n+1;(area.tollTold=area.tollTold||{})[dest]=true;(area.tollOK=area.tollOK||{})[dest]=true;   // 이 지키미에게 들어야 그쪽으로 갈 소·말의 고삐를 쥘 수 있음   // 지키미 대사: 첫 번째 / 두 번째 / 세 번째부터
- return n===0?[[g,'동작 그만! 지금 당신 발가락이 우리 마을의 경계선을 넘어왔잖아?'],[g,'우리 ‘동예’에는 다른 마을의 영역을 함부로 침범하면 노비나 소, 말 등으로 배상해야 하는 ‘책화’라는 풍습이 있어.'],[g,`당신도 동예 사람이라면 마땅히 우리 풍습을 따라야겠지? 어서 ${oth}에 가서 소나 말 한 마리를 끌고 오도록 해!`],['안내',`${oth}의 소나 말을 바라보고 ‘행동’ 버튼을 누르면 고삐를 잡고 끌고 갈 수 있어요.`]]
-  :n===1?[[g,'이봐! 당신 또 경계선을 넘어왔잖아?'],[g,'설마 ‘책화’가 무엇인지 잊어버린 건 아니겠지?'],[g,`이번에는 우리 마을의 경계를 침범했으니 그 대가를 또 치러야 해! 어서 ${oth}에서 소나 말을 한 마리 끌고 와!`],['안내',`왜 그러셨어요... ${oth}의 소나 말을 바라보고 ‘행동’ 버튼을 누르면 고삐를 잡고 끌고 갈 수 있어요.`]]
+function tollLines(dest,again){const g=tollGuard(dest),oth=VILL[dest==='U'?'L':'U'],T2=area.tollTier=area.tollTier||{},n=again&&T2[dest]!=null?T2[dest]:(area.tollN||0);if(!again){area.tollN=n+1;T2[dest]=n}   // again: 같은 단계 대사를 다시(횟수는 늘지 않음)
+(area.tollTold=area.tollTold||{})[dest]=true;(area.tollOK=area.tollOK||{})[dest]=true;   // 이 지키미에게 들어야 그쪽으로 갈 소·말의 고삐를 쥘 수 있음   // 지키미 대사: 첫 번째 / 두 번째 / 세 번째부터
+ return n===0?[[g,'동작 그만! 지금 당신 발가락이 우리 마을의 경계선을 넘어왔잖아?'],[g,'우리 ‘동예’에는 다른 마을의 영역을 함부로 침범하면 노비나 소, 말 등으로 배상해야 하는 ‘책화’라는 풍습이 있어.'],[g,`당신도 동예 사람이라면 마땅히 우리 풍습을 따라야겠지? 어서 ${oth}에 가서 소나 말 한 마리를 끌고 오도록 해!`],['안내',`${oth}의 소나 말을 바라보고 행동 버튼을 누르면 고삐를 잡고 끌고 갈 수 있어요.`]]
+  :n===1?[[g,'이봐! 당신 또 경계선을 넘어왔잖아?'],[g,'설마 ‘책화’가 무엇인지 잊어버린 건 아니겠지?'],[g,`이번에는 우리 마을의 경계를 침범했으니 그 대가를 또 치러야 해! 어서 ${oth}에서 소나 말을 한 마리 끌고 와!`],['안내',`왜 그러셨어요... ${oth}의 소나 말을 바라보고 행동 버튼을 누르면 고삐를 잡고 끌고 갈 수 있어요.`]]
   :[[g,'기가 차는구먼... 도대체 몇 번째야?'],[g,'또다시 우리 마을의 경계를 침범했으니 이번에도 그 대가를 또 치러야 해! 굳이 말하지 않아도 뭘 해야 할지 알겠지?']]}
-function tollTalk(ext){metNpc(ext.name);mode='talk';if(ext.t==='p')ext.dir=[3,2,1,0][P.dir];ext.talked=true;lastTalk=ext;queue=tollLines(ext.tollG);runQueue()}
+function tollTalk(ext){metNpc(ext.name);mode='talk';if(ext.t==='p')ext.dir=[3,2,1,0][P.dir];ext.talked=true;lastTalk=ext;queue=tollLines(ext.tollG,!!(area.tollOK&&area.tollOK[ext.tollG]));runQueue()}   // 이미 책화 이야기를 듣고 아직 소·말을 바치지 않았으면 같은 대사를 다시
+function tollRash(dest){const g=tollGuard(dest),o=tollGuard(dest==='U'?'L':'U').split(' (')[0],oth=VILL[dest==='U'?'L':'U'];   // 책화 이야기를 듣고도 소·말 없이 또 넘어가려 할 때
+ return[[g,`무모한 시도는 하지 않는 게 좋을걸? 나나 저 반대편에 있는 ${o}이나 원칙을 중시하니까!`],['안내',`${oth}의 소나 말을 바라보고 행동 버튼을 누르면 고삐를 잡고 끌고 갈 수 있어요.`]]}
 function tollArrive(){   // 다리를 건너 이웃 마을 땅에 닿았을 때: 책화로 바칠 소·말이 없으면 그 마을 병사가 다리 쪽으로 밀쳐 냄
  if(!area||area.id!=='DONGYE')return false;const S=dySide(P.y);if(S==='B')return false;const from=area.lastSide||S;if(S===from){area.lastSide=S;return false}
  const L=area.lead;if(L&&L.home===from){tollPay();area.lastSide=S;return true}
  try{alarmSound()}catch(_){}   // 도적 고개와 같은 경고음
  const bx=P.fx,by=P.fy,sy=P.y;P.fx=P.x;P.fy=P.y;P.x=bx;P.y=by;P.t=0;P.moving=true;P.push=true;P.dir=sy>by?0:3;   // 다리 쪽으로 밀려남
  if(L&&L.x===bx&&L.y===by){const rs=L.rs||(L.rs={});if(rs.to){rs.to=null}area.occ[L.y][L.x]=rs.under||null;const ty=by+(by-sy);L.y=ty;rs.under=null;area.occ[ty][L.x]='solid';rs.px=L.x*T;rs.py=ty*T}   // 끌고 온 짐승도 한 칸 물러남
- const g=tollGuard(S);mode='talk';
+ const g=tollGuard(S);mode='talk';metNpc(g);
 
- queue=tollLines(S);
+ queue=area.tollOK&&area.tollOK[S]?tollRash(S):tollLines(S);
 
  runQueue();return true}
 function tollPay(){   // 건너편에 닿으면 끌고 온 소·말을 바침
@@ -1834,7 +1837,7 @@ function tollPay(){   // 건너편에 닿으면 끌고 온 소·말을 바침
  area.lead=null;L.lead=false;if(area.tollOK)area.tollOK[side]=false;const rs=L.rs;if(rs){if(rs.to){area.occ[rs.to[1]][rs.to[0]]=rs.toUnder||null;rs.to=null}area.occ[L.y][L.x]=rs.under||null;rs.under=null}else area.occ[L.y][L.x]=null;
  const ys=side==='L'?[16,22]:[4,9];let spot=null;for(let i=0;i<200&&!spot;i++){const x=Math.floor(Math.random()*W),y=ys[0]+Math.floor(Math.random()*(ys[1]-ys[0]+1));if(!area.occ[y][x]&&area.ground[y][x]!=='w'&&!area.bridge.has(y*W+x)&&!(x>=2&&x<=8&&y>=10&&y<=15)&&!(x===P.x&&y===P.y))spot=[x,y]}
  if(spot){L.x=spot[0];L.y=spot[1]}area.occ[L.y][L.x]='solid';L.home=side;if(L.rs){L.rs.px=L.x*T;L.rs.py=L.y*T;L.rs.steps=0;L.rs.wait=200}
- const g=tollGuard(side);mode='talk';queue=[[g,`하하하! ${VILL[side==='L'?'U':'L']}의 ${beast(L)}${L.t==='horse'?'을':'를'} 끌고 왔군. 이 ${beast(L)}${L.t==='horse'?'은':'는'} 우리 ${VILL[side]}이 잘 길러 주도록 하지.`],[g,'통과!']];runQueue();return true}
+ const g=tollGuard(side);mode='talk';metNpc(g);queue=[[g,`하하하! ${VILL[side==='L'?'U':'L']}의 ${beast(L)}${L.t==='horse'?'을':'를'} 끌고 왔군. 이 ${beast(L)}${L.t==='horse'?'은':'는'} 우리 ${VILL[side]}이 잘 길러 주도록 하지.`],[g,'통과!']];runQueue();return true}
 function leadFollow(ox,oy){const L=area.lead;if(!L)return;const rs=L.rs||(L.rs={px:L.x*T,py:L.y*T,steps:0,wait:0});   // 고삐를 잡은 소·말이 주인공의 뒤를 따라옴
  if(rs.to){area.occ[L.y][L.x]=rs.under||null;rs.under=rs.toUnder;L.x=rs.to[0];L.y=rs.to[1];rs.to=null}
  if(L.x===ox&&L.y===oy)return;if(Math.abs(L.x-ox)+Math.abs(L.y-oy)!==1){area.occ[L.y][L.x]=rs.under||null;L.x=ox;L.y=oy;rs.under=null;area.occ[oy][ox]='solid';rs.px=ox*T;rs.py=oy*T;return}
@@ -1920,7 +1923,7 @@ function action(){
  if(ext&&ext.catchMe&&!QUEST.chun){mode='talk';queue=[['안내','천군의 허락 없이는 소도에 숨어든 죄인을 잡을 수 없습니다. 귀례사질지와 먼저 이야기를 나누어 보세요.']];runQueue();return}
  if(ext&&ext.catchMe){ext.noTurn=false;ext.act=null}   // 붙잡힐 때 일구는 일어서서 주인공을 바라봄
   if(ext&&ext.golQ&&QUEST.gol.on){golTalk(ext);return}
- if(ext&&ext.tollG){tollTalk(ext);return}   // 동예 다리 지키미
+ if(ext&&ext.tollG)return;   // 동예 다리 지키미: 직접 말을 걸 수 없음 (경계를 넘으려 할 때만 말함)
  if(ext){metNpc(ext.name);mode='talk';const od=ext.dir;if(ext.t==='p'&&!ext.ring&&!ext.lie&&!ext.noTurn)ext.dir=[3,2,1,0][P.dir];const again=ext.talked&&((ext.duel&&!ext.won)||(ext.archQ&&!ext.won)||(ext.smelt&&!QUEST.armor)||(ext.bead&&!QUEST.gok));ext._again=again;ext.talked=true;lastTalk=ext;const done=(ext.duel&&ext.won)||(ext.archQ&&ext.won)||(ext.smelt&&QUEST.armor)||(ext.bead&&QUEST.gok);queue=done?[]:again?[[ext.name,ext.bead?'다시 오셨군요!':'다시 왔군!']]:ext.line.filter(t=>typeof t==='string'||(CONDS[t.cond]&&CONDS[t.cond]())).map(t=>[ext.name,typeof t==='string'?t:t.t]);if(ext.turnAt!=null)queue.splice(ext.turnAt,0,()=>{ext.dir=[3,2,1,0][P.dir];runQueue()});if(ext.angryN){let c=0,i=0;for(;i<queue.length;i++)if(Array.isArray(queue[i])&&++c===ext.angryN)break;queue.splice(i+1,0,()=>{ext.angryN=0;runQueue()})}if(ext.general&&FOL)queue.push(()=>{FOL=null;QUEST.reported=true;queue=[['안내','두미지에게 일구를 넘겨주었습니다.']];runQueue()});   // 일구를 넘겨줌
    if(ext.golQ)queue.push(()=>{ext.dir=od;golStart()});else if(ext.voyage||ext.voyageBack)queue.push(()=>{ext.dir=od;askVoyage(ext)});else if(ext.archQ)queue.push(()=>askArch(ext));else if(ext.catchMe)queue.push(()=>catchFugitive(ext));else if(ext.bead)queue.push(()=>{ext.dir=od;askBead(ext)});else if(ext.gang)queue.push(()=>askGang(ext));else if(ext.smelt)queue.push(()=>{ext.dir=od;askSmelt(ext)});else if(ext.duel)queue.push(()=>{ext.dir=od;askDuel(ext)});else if(ext.quiz)queue.push(()=>showQuiz(ext.quiz,()=>{queue=(ext.quiz.after||[]).map(t=>[ext.name,t]);queue.push(()=>{ext.dir=od;if(ext.standAfter)ext.act=null;runQueue()});runQueue()}));else queue.push(()=>{ext.dir=od;runQueue()});runQueue();return}
  if(isNpc(P.x+dx,P.y+dy))talk();
@@ -1944,7 +1947,7 @@ function mgGo(){if(!PRE||PRE.cd>=0)return;PRE.cd=180;$('startbar').classList.rem
 function stepPre(){if(PRE.cd<0)return;const c=PRE.cd--;if(c%60===0&&c>0)try{knock(actx.currentTime+.01,.5,1500)}catch(_){}
  if(PRE.cd<=0){const P2=PRE;PRE=null;if(P2.short)$('txt').textContent=P2.short;if(P2.bar)$(P2.bar).classList.add('on');if(isTouch())mgScroll();else try{(P2.bar?$(P2.bar):cv).scrollIntoView({block:'nearest',behavior:'smooth'})}catch(_){}try{knock(actx.currentTime+.01,.8,2600)}catch(_){}P2.go&&P2.go()}}
 function drawPre(){if(!PRE)return;const cw=LW,ch=LH;ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,0,cw,ch);ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#1a1a1a';
- if(PRE.cd<0){ctx.font='bold 13px sans-serif';ctx.fillStyle='#fff';ctx.fillText('아래 설명을 읽고',cw/2,ch/2-8);ctx.fillStyle='#ffd23a';ctx.fillText('[게임 시작] 버튼을 눌러요!',cw/2,ch/2+10)}
+ if(PRE.cd<0){ctx.font='bold 13px sans-serif';ctx.fillStyle='#fff';ctx.fillText('아래 설명을 읽고',cw/2,ch/2-8);ctx.fillStyle='#ffd23a';ctx.fillText('[게임 시작] 버튼을 눌러요!',cw/2,ch/2+10);if(!isTouch()){ctx.font='bold 10px sans-serif';ctx.fillStyle='#fff';ctx.fillText('(스페이스바로도 시작할 수 있어요)',cw/2,ch/2+26)}}
  else{const n=Math.ceil(PRE.cd/60),k=(PRE.cd%60)/60;ctx.font=`bold ${Math.round(30+k*16)}px sans-serif`;ctx.strokeText(String(n),cw/2,ch/2+12);ctx.fillStyle='#ffd23a';ctx.fillText(String(n),cw/2,ch/2+12)}
  ctx.textAlign='left'}
 /* 소도 원정 퀘스트 (삼한) */
@@ -2009,7 +2012,7 @@ function startRhythm(ext){
  let si;do{si=Math.floor(Math.random()*FORGE_SONGS.length)}while(si===lastForge&&FORGE_SONGS.length>1);lastForge=si;const FS=FORGE_SONGS[si];
  RH={ext,song:FS[0],songTitle:FS[1],e8:FS[2],notes:forgeChart(si),t:0,hits:0,perf:0,combo:0,best:0,judge:'',jT:0,swing:0,spark:0,end:0,glow:0,prev:BGM.name,clock:0,audio:false,lastB:-9};mode='smith';cur=null;queue=[];clearInterval(typing);
  $('ans').classList.remove('on');$('pick').classList.remove('on');$('more').hidden=true;$('smeltbar').classList.add('on');$('sbtn').textContent='망치질';
- $('who').textContent='덩이쇠 제련';$('txt').textContent='• 위에서 떨어지는 불씨가 모루 위의 금빛 고리에 닿는 순간을 노려 망치질을 하세요.\n• 70%가 넘는 수치로 망치질에 성공하면 제물로 바칠 덩이쇠를 획득할 수 있습니다.\n• 컴퓨터로 플레이하는 경우: 스페이스바 사용\n• 스마트폰으로 플레이하는 경우: ‘망치질’ 버튼 사용';
+ $('who').textContent='덩이쇠 제련';$('txt').textContent=devTxt('• 위에서 떨어지는 불씨가 모루 위의 금빛 고리에 닿는 순간을 노려 망치질을 하세요.\n• 70%가 넘는 수치로 망치질에 성공하면 제물로 바칠 덩이쇠를 획득할 수 있습니다.\n• 컴퓨터로 플레이하는 경우: 스페이스바 사용\n• 스마트폰으로 플레이하는 경우: ‘망치질’ 버튼 사용');
  mgOn('smith');preWait('smeltbar',()=>{try{ac();BGM.play(RH.song);RH.audio=true}catch(_){}},'모루 위에 망치질을 하는 동안 박자(?)를 즐깁니다.')}
 function rhNow(){const R=RH;if(R.audio){try{const b=BGM.heard();if(b!=null&&BGM.name===R.song)return b}catch(_){}}return R.t/120/(R.e8*3)-.35}   // 귀에 들리는 박으로 판정·그리기 (소리가 없을 때는 1초 120번 기준)
 function clang(t,vol,hi){const c=actx;for(const[f,k]of[[hi?1180:960,1],[hi?2950:2410,.5],[hi?4330:3560,.3]]){const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(vol*k,t);g.gain.exponentialRampToValueAtTime(.001,t+(hi?.5:.35));o.connect(g).connect(master());o.start(t);o.stop(t+.55)}knock(t,vol*.8,1800)}
@@ -2065,7 +2068,7 @@ function askBead(ext,failQ){mode='talk';if(!failQ)failQ=QUEST.gok?'또 오셨군
  say(ext.name,failQ||'하늘에서 내려오는 곡옥을 많~이 받을 준비가 되셨나요?',{q:true,choice:{yesLabel:'준비됐다',noLabel:'그만둔다',onYes:()=>startBubble(ext),onNo:()=>{queue=[[ext.name,'언제든지 다시 찾아오세요! 기다리고 있겠습니다.']];runQueue()}}})}
 function startBubble(ext){BB={ext,t:0,x:LW/2,items:[],fx:[],birds:[{x:-20,v:.7,y:22},{x:LW+40,v:-.55,y:34}],score:0,got:0,poo:0,splat:0,end:0,next:60};mode='bubble';cur=null;queue=[];held=null;clearInterval(typing);
  $('ans').classList.remove('on');$('pick').classList.remove('on');$('more').hidden=true;$('smeltbar').classList.remove('on');
- $('who').textContent='신성한 곡옥 받기';$('txt').textContent='• 하늘에서 떨어지는 곡옥을 ‘25개 이상’ 받아야 합니다.\n• 초록색 곡옥 = 1개\n• 금색 곡옥 = 3개\n• (주의) 새똥 = -2개\n• 컴퓨터로 플레이하는 경우: 방향키(이동)\n• 스마트폰으로 플레이하는 경우: ◀▶ 버튼(이동)';mgOn('catch');preWait(null,null,'바구니를 옮겨 가며 곡옥을 받으세요.\n새똥은 귀하지 않아요.')}
+ $('who').textContent='신성한 곡옥 받기';$('txt').textContent=devTxt('• 하늘에서 떨어지는 곡옥을 ‘25개 이상’ 받아야 합니다.\n• 초록색 곡옥 = 1개\n• 금색 곡옥 = 3개\n• (주의) 새똥 = -2개\n• 컴퓨터로 플레이하는 경우: 방향키(이동)\n• 스마트폰으로 플레이하는 경우: ◀▶ 버튼(이동)');mgOn('catch');preWait(null,null,'바구니를 옮겨 가며 곡옥을 받으세요.\n새똥은 귀하지 않아요.')}
 function bubbleShoot(){}
 function catchLv(){return Math.min(1,Math.max(0,(BB.t-500)/1900))}   // 처음 8초쯤은 쉬움, 그 뒤 점점 어려워짐
 function stepBubble(){const B=BB;if(!B)return;const cw=LW,ch=LH;
@@ -2127,7 +2130,7 @@ function askArch(ext,again){
 }
 function startArch(ext){AR={ext,t:0,aim:LW/2,left:ARCH_N,score:0,birds:[],arrows:[],fx:[],end:0,draw:0,next:40,hit:0};mode='arch';cur=null;queue=[];held=null;clearInterval(typing);
  $('ans').classList.remove('on');$('pick').classList.remove('on');$('more').hidden=true;$('sbtn').textContent='사격';
- $('who').textContent='새 사냥';$('txt').textContent='• 날아가는 새를 단궁으로 조준합니다. ‘화살 10발로 12마리 이상’ 사냥해야 합니다.\n• 꿩 = 1마리\n• 기러기 = 2마리\n• 금빛 꿩 = 5마리\n• (주의) 임자 있는 까치 = -2마리\n• 컴퓨터로 플레이하는 경우 : 방향키(조준), 스페이스바(발사)\n• 스마트폰으로 플레이하는 경우 : ◀▶ 버튼(조준), ‘사격’ 버튼 사용';
+ $('who').textContent='새 사냥';$('txt').textContent=devTxt('• 날아가는 새를 단궁으로 조준합니다. ‘화살 10발로 12마리 이상’ 사냥해야 합니다.\n• 꿩 = 1마리\n• 기러기 = 2마리\n• 금빛 꿩 = 5마리\n• (주의) 임자 있는 까치 = -2마리\n• 컴퓨터로 플레이하는 경우 : 방향키(조준), 스페이스바(발사)\n• 스마트폰으로 플레이하는 경우 : ◀▶ 버튼(조준), ‘사격’ 버튼 사용');
  mgOn('arch');preWait(isTouch()?'smeltbar':null,null,'새가 날아가는 길을 보고 조금 앞을 조준하여 쏘아 보세요.')}
 function archShoot(tx){const A=AR;if(!A||A.end||A.left<=0||PRE)return;if(tx!=null)A.aim=Math.max(12,Math.min(LW-12,tx));
  const sx=LW/2,sy=LH-52,dx=A.aim-sx,dy=26-sy,l=Math.hypot(dx,dy);A.left--;A.draw=10;A.arrows.push({x:sx,y:sy,vx:dx/l*7,vy:dy/l*7,live:1});try{ac();whoosh(actx.currentTime+.01,.25)}catch(_){}}
@@ -2235,7 +2238,7 @@ function startDuel(ext,o){
  $('ans').classList.remove('on');$('pick').classList.remove('on');$('more').hidden=true;$('duelbar').classList.add('on');
  $('who').textContent='을두거와의 한판 승부';
  const pc=matchMedia('(hover:hover) and (pointer:fine)').matches;
- $('txt').textContent='고구려의 무사인 ‘을두거’와 자존심을 건 한판 승부를 펼칩니다.\n컴퓨터로 플레이하는 경우: 방향키(이동), Z키(베기), X키(막기), C키(필살기) 사용\n스마트폰으로 플레이하는 경우: ◀▶ 버튼(이동), ‘베기’, ‘막기’, ‘필살기’ 버튼 사용';
+ $('txt').textContent=devTxt('고구려의 무사인 ‘을두거’와 자존심을 건 한판 승부를 펼칩니다.\n컴퓨터로 플레이하는 경우: 방향키(이동), Z키(베기), X키(막기), C키(필살기) 사용\n스마트폰으로 플레이하는 경우: ◀▶ 버튼(이동), ‘베기’, ‘막기’, ‘필살기’ 버튼 사용');
  try{BGM.stop()}catch(_){}mgOn('duel');preWait('duelbar',()=>{try{BGM.play('danger')}catch(_){}},'을두거와 3판을 싸워 2판을 먼저 이기세요.\n‘철제 환두대도’를 들고 있다면 공격력이 오릅니다.\n‘철제 투구’를 쓰고 있다면 방어력이 오릅니다.')
 }
 function duelRound(D){   // 라운드마다 체력·자리를 처음으로
@@ -2373,7 +2376,7 @@ function say(who,text,{q=false,act=null,choice=null,pick=null}={}){
  $('pick').classList.remove('on');$('pick').innerHTML='';
  {const m=/^(.+?) \((.+)\)$/.exec(who),w=$('who');w.textContent=m?m[1]:who;if(m){const r=document.createElement('small');r.textContent=' '+m[2];w.append(r)}}for(const b of document.querySelectorAll('.btn.kb'))b.classList.remove('kb');$('ans').classList.remove('on');$('more').hidden=true;
  text=fillName(text);
- if(!isTouch())text=text.replace(/‘행동’ 버튼을 누르면/g,'스페이스바 또는 엔터키를 누르면');   // PC: 키보드 안내
+ if(!isTouch())text=pcKeys(text);   // PC: 키보드 안내
  if(!isTouch())text=text.replace(/\n(남자 (중|고등)학생: [^\n]+)\n(여자 \2학생: [^\n]+)/g,'\n$1 / $3');   // PC: 키 기준표를 남자 / 여자 한 줄로
  clearInterval(typing);shown='';let i=0;const tx=$('txt');tx.textContent='';
  cur={who,text,q,done:false,choice,pick,t0:performance.now()};
@@ -2652,7 +2655,9 @@ function travelTo(k){   // 2부: 나의 나라로 여행 (결과 화면 또는 �
 }
 function finishNation(k){   // 지도자와 대화를 마침 → 정착 안내 → 메인 화면
  PROG.done[k]=true;saveProg();try{localStorage.removeItem(SAVE_KEY)}catch(_){}
- const n=RESULTS[k].name;mode='talk';queue=[['안내',`당신은 오랜 방황 끝에 ‘${n}’에 정착했습니다. ‘${n}’의 진정한 백성으로 거듭난 것을 축하드립니다.`],()=>{SUBRET=null;toTitle()}];runQueue();
+ const n=RESULTS[k].name;mode='talk';queue=[['안내',`당신은 오랜 방황 끝에 ‘${n}’에 정착했습니다. ‘${n}’의 진정한 백성으로 거듭난 것을 축하드립니다.`],()=>{   // 정착 뒤: 더 둘러볼지, 메인 화면으로 갈지 묻기
+  say('안내','마을을 더 둘러볼까요? 아니면 메인 화면으로 돌아갈까요?',{q:true,choice:{yesLabel:'마을 더 둘러보기',noLabel:'메인 화면으로',
+   onYes:()=>{setIdle();queue=[];mode='play'},onNo:()=>{setIdle();mode='fade';fadeDir=1;fadeCb=()=>{SUBRET=null;toTitle()}}}})}];runQueue();
 }
 function resetAll(){   // 지금까지의 여정 초기화: 해금한 나라·정착 기록·가 본 마을·이어하기 저장 (소리 설정은 그대로)
  say('안내','지금까지의 여정을 모두 지울까요? 해금한 나라, 정착 기록, 이어하기 저장이 모두 사라지고 되돌릴 수 없어요.',{q:true,choice:{yesLabel:'초기화하기',noLabel:'취소',
@@ -3059,7 +3064,7 @@ function enterRoom(){try{sfxClick()}catch(_){}clearInterval(typing);queue=[];cur
  $('place').firstChild.textContent='나의 집';$('step').textContent='아담한 초가집';
  $('who').textContent='안내';$('more').hidden=true}
 function stepRoom(){const w=10*ROOM_S;if(ROOM.panel){ROOM.walk=0;return}
- {const z=roomZone();if(z!==ROOM.zone){ROOM.zone=z;$('who').textContent='안내';$('txt').textContent='방향키를 눌러 내 캐릭터를 이동시키거나 바라보는 방향을 바꿀 수 있습니다.\n장롱이나 탁상 앞에서 행동 버튼을 누르면 치장 아이템을 착용하거나 자신의 미션 달성 현황을 확인할 수 있습니다.'}}
+ {const z=roomZone();if(z!==ROOM.zone){ROOM.zone=z;$('who').textContent='안내';$('txt').textContent=pcKeys('방향키를 눌러 내 캐릭터를 이동시키거나 바라보는 방향을 바꿀 수 있습니다.\n장롱이나 탁상 앞에서 행동 버튼을 누르면 치장 아이템을 착용하거나 자신의 미션 달성 현황을 확인할 수 있습니다.')}}
  if(held==='left'){ROOM.dir=1;ROOM.x=Math.max(6,ROOM.x-.6);ROOM.walk++}
  else if(held==='right'){ROOM.dir=2;ROOM.x=Math.min(240-6-w-6,ROOM.x+.6);ROOM.walk++}
  else{if(held==='up')ROOM.dir=3;else if(held==='down')ROOM.dir=0;ROOM.walk=0}}
@@ -3082,7 +3087,8 @@ function goBack(){
  if(mode==='title'){if(!$('st2').hidden)toTitle();return}
  if(mode==='result')return;
  if(mode==='play'&&!document.body.classList.contains('mgon')){held=null;   // 마을·나라 → 메인 화면 (확인)
-  say('안내','메인 화면으로 돌아갈까요?\n마지막으로 도착한 마을부터 이어서 진행할 수 있습니다.',{q:true,choice:{yesLabel:'메인 화면으로',noLabel:'계속하기',
+  const nk=area&&(area.isEnd?area.id:{DONGYE:'A',SODO:'D',GOLGWAK:'A'}[area.id]);
+  say('안내',nk&&PROG.done[nk]?'메인 화면으로 돌아갈까요?\n정착한 나라는 메인 화면의 나라 버튼으로 언제든 다시 올 수 있습니다.':'메인 화면으로 돌아갈까요?\n마지막으로 도착한 마을부터 이어서 진행할 수 있습니다.',{q:true,choice:{yesLabel:'메인 화면으로',noLabel:'계속하기',
    onYes:()=>{setIdle();mode='fade';fadeDir=1;fadeCb=()=>toTitle()},onNo:()=>{setIdle();queue=[];mode='play'}}});return}
  if(mode!=='title')return;
  clearInterval(typing);queue=[];cur=null;held=null;$('ans').classList.remove('on');$('more').hidden=true;
@@ -3121,16 +3127,17 @@ function bookPages(pc){
 <div class="krow"><span class="kc2"><span class="tb rb">행동<br><small>[대화하기]</small></span></span><span>대화하기, 행동하기<br>NPC와 대화 중에는 ‘다음’ 버튼으로 바뀌어 다음 대사로 넘기기</span></div>
 <div class="krow"><span class="kc2"><span class="kc"><span class="tb" style="background:#e8453c">예</span><span class="tb" style="background:#1a86dd">아니오</span></span></span><span>NPC의 질문에 예, 아니오로 대답</span></div></div>
 <p>대화창을 눌러도 다음 대사로 넘어갑니다.</p>
-`}<p class="note">화면 상단의 <b>♪ 소리</b> 버튼으로 소리를 켜거나 끌 수 있습니다.<br>화면 상단의 <b>📖 게임 방법</b> 버튼을 누르면 게임 방법 안내서를 다시 볼 수 있습니다.<br>${pc?'게임은 다음 마을이나 나라에 처음 도착할 때 자동 저장되며, 첫 화면의 <b style="white-space:nowrap">💾 이어하기</b> 버튼으로 이어서 할 수 있습니다.':'게임은 다음 마을이나 나라에 처음 도착할 때 자동으로 저장됩니다. 게임을 껐다가 다시 켜면 첫 화면의<br><b style="white-space:nowrap">💾 이어하기</b> 버튼으로 이어서 할 수 있습니다.'}</p>`,
+`}<p class="note">화면 상단의 <b>🔊</b> 버튼으로 소리를 켜거나 끌 수 있습니다. (🔊 켜짐 · 🔇 꺼짐)<br>화면 상단의 <b>📖 ${pc?'게임 방법':'방법'}</b> 버튼을 누르면 게임 방법 안내서를 다시 볼 수 있습니다.<br>마을이나 나라에서 <b>⬅️ 뒤로</b> 버튼을 누르면 메인 화면으로 돌아갈 수 있습니다.<br>${pc?'게임은 다음 마을이나 나라에 처음 도착할 때 자동 저장되며, 첫 화면의 <b style="white-space:nowrap">💾 이어하기</b> 버튼으로 이어서 할 수 있습니다.':'게임은 다음 마을이나 나라에 처음 도착할 때 자동으로 저장됩니다. 게임을 껐다가 다시 켜면 첫 화면의<br><b style="white-space:nowrap">💾 이어하기</b> 버튼으로 이어서 할 수 있습니다.'}</p>`,
 `<span class="part">1부</span><h3>심리테스트로 찾는 ‘나의 나라’</h3>
-<h4>1) 무작위로 정해지는 여행길</h4><p>게임 속에는 모두 12곳의 마을이 있습니다. 언제나 ‘태초 마을’에서 출발하며 나머지 11곳 가운데 6곳이 무작위로 이어집니다. 따라서 게임 한 판당 모두 7곳의 마을을 방문하게 됩니다.</p>
+<h4>1) 무작위로 정해지는 여행길</h4><p>게임 속에는 모두 12곳의 마을이 있습니다. 언제나 ‘태초 마을’에서 출발하며 나머지 11곳 가운데 6곳이 이어지는데, 아직 덜 가 본 마을일수록 먼저 나옵니다. 따라서 게임 한 판당 모두 7곳의 마을을 방문하게 됩니다.</p>
+<p class="note">여행을 떠나기 전에 주령구를 굴려 이름을 정해요. 마음에 드는 이름이 나올 때까지 여러 번 굴릴 수 있어요.</p>
 <!--split--><span class="part">1부</span><h4>2) 마을 NPC 질문에 대답하기</h4><p>마을을 대표하는 NPC와 이야기를 나누다 보면 질문을 하나씩 받게 됩니다. 질문에 대한 두 가지 대답 가운데 자신의 가치관과 더 가까운 쪽을 솔직하게 골라 주세요.</p>
 <div class="shot"><div class="smsg"><b>${q.npc.name} <small>${q.npc.role}</small></b><p>${q.q}</p><div class="yn"><span style="background:#e8453c">${q.yesLabel}</span><span style="background:#1a86dd">${q.noLabel}</span></div></div></div><p class="note" style="text-align:center;margin-top:6px">▲ 빨간 버튼과 파란 버튼 가운데 하나를 골라요.</p>`,
 `<span class="part">1부</span>
 <h4 style="margin-top:6px">3) 나와 어울리는 나라의 점수 획득</h4><p>질문마다 어떤 대답을 선택했느냐에 따라 <span style="color:${C.C}">부여</span>, <span style="color:${C.B}">고구려</span>, <span style="color:${C.A}">옥저·동예</span>, <span style="color:${C.D}">삼한</span> 가운데 나와 어울리는 나라의 점수를 획득합니다. <span class="note">(간혹 내 캐릭터를 꾸밀 수 있는 치장 아이템도 받을 수 있어요!)</span></p>
 <h4>4) 최종 ‘나의 나라’ 찾기</h4><p>7곳의 마을을 모두 지나면 지금까지 얻은 나라별 점수를 합산해서 ‘가장 높은 점수’를 받은 나라가 ‘나의 나라’로 정해집니다.</p>
 ${bars([1,3,2,2],'▲ 고구려가 3점으로 가장 높기 때문에 고구려가 ‘나의 나라’로 선택됩니다.')}
-<!--split--><span class="part">1부</span><h4>4) 최종 ‘나의 나라’ 찾기</h4><p>점수가 같은 나라가 여럿이면 그중에서 직접 골라요.</p>
+<!--split--><span class="part">1부</span><h4>4) 최종 ‘나의 나라’ 찾기</h4><p>점수가 같은 나라가 여럿이면 그중에서 직접 골라요. <b>운명에 맡기겠다</b>를 고르면 그 가운데 한 나라로 무작위로 정해져요.</p>
 ${bars([3,3,1,2],'▲ 부여와 고구려가 3점으로 공동 1위이므로 두 나라 가운데 하나를 직접 골라요.')}`,
 `<span class="part">1부</span>
 <h4 style="margin-top:6px">5) 결과 확인하기</h4><p>‘나의 나라’가 정해지면 결과 화면이 나옵니다. 나의 나라에 대한 소개와 1부에서 내가 고른 대답에 따라 획득한 나라별 점수 등을 확인하실 수 있습니다.</p>
@@ -3142,11 +3149,14 @@ ${bars([3,3,1,2],'▲ 부여와 고구려가 3점으로 공동 1위이므로 두
 <p class="tip"><b>※ 두 번째 심리테스트부터는</b> 이미 가 본 마을에서 글자가 다 나오기 전에 ${pc?'스페이스바나 엔터키':'‘다음’ 버튼이나 대화창'}를 누르면 그 대사가 바로 완성되고, 한 번 더 누르면 다음 대사로 넘어가요.</p>`,
 `<span class="part">2부</span><h3>‘나의 나라’ 이해하기</h3>
 <h4>1) 목표: 지도자 NPC와 대화하기</h4><p>‘나의 나라’에 도착하면 그 나라의 백성 NPC들과 대화를 나누며 나라별 특징과 생활 풍습을 배웁니다. 백성들은 나라의 풍속을 들려주기도 하고 이런저런 일을 부탁하기도 해요.</p>
-<div class="chips"><span class="chip">📜 풍속 이야기</span><span class="chip">❓ 퀴즈</span><span class="chip">🧭 미션</span><span class="chip">🎮 미니게임</span></div>
-<!--split--><span class="part">2부</span><p>모든 백성 NPC와 대화를 마치면 그 나라를 이끄는 지도자 NPC와 이야기를 나눌 수 있습니다. 지도자와 이야기를 마치면 그 나라에 ‘정착’하고 메인 화면으로 돌아갑니다.</p>
+<div class="chips"><span class="chip">📜 풍속 이야기</span><span class="chip">❓ 퀴즈</span><span class="chip">🧭 부탁</span><span class="chip">🎮 미니게임</span></div>
+<!--split--><span class="part">2부</span><p>모든 백성 NPC와 대화를 마치면 그 나라를 이끄는 지도자 NPC와 이야기를 나눌 수 있습니다. 지도자와 이야기를 마치면 그 나라에 ‘정착’합니다. 그 뒤에는 나라를 더 둘러볼지, 메인 화면으로 돌아갈지 고를 수 있어요.</p>
 <div class="pic ldr"><div class="spr" data-look="king" data-dir="0">부여<br>국왕</div><div class="spr" data-look="gKing" data-dir="0">고구려<br>국왕</div><div class="spr" data-look="mokji" data-dir="0">삼한<br>목지국의 왕</div><div class="spr" data-look="samro" data-dir="0">옥저<br>현후</div><div class="spr" data-look="uphgun" data-dir="0">동예<br>삼로</div></div>
 <p class="tip"><b>※ 옥저와 동예 사이를 이동하는 법</b><br>이 게임은 옥저와 동예를 하나로 묶어 다루지만 옥저 지역과 동예 지역이 각각의 맵으로 나뉘어 있어요. 두 나라를 오가려면 맵 아래쪽 선착장에 있는 선장 NPC(오사, 오로)에게 말을 걸어 주세요.</p>
-<p class="note">이미 정착한 나라에 다시 가면 대사를 빨리 넘길 수 있어요. 미션은 처음처럼 다시 해야 지도자를 만날 수 있어요.</p>`,
+<p class="note">이미 정착한 나라에 다시 가면 대사를 빨리 넘길 수 있어요. 부탁은 처음처럼 다시 들어주어야 지도자를 만날 수 있어요.</p>`,
+`<span class="part">나의 집</span><h3>🛖 아담한 나의 집</h3><p>메인 화면의 <b>🛖 아담한 나의 집</b> 버튼을 누르면 나만의 초가집에 들어갑니다. <span style="white-space:nowrap">${pc?'← → 방향키':'◀ ▶ 버튼'}</span>로 좌우로 걷고, <span style="white-space:nowrap">${pc?'↑ ↓ 방향키':'▲ ▼ 버튼'}</span>로 뒤돌거나 앞을 볼 수 있어요.</p>
+<h4>장롱 — 치장 아이템 입어 보기</h4><p>장롱 앞에서 ${pc?'스페이스바나 엔터키를':'행동 버튼을'} 누르면 지금까지 수집한 치장 아이템을 골라 입어 볼 수 있어요. 도적 고개에서 빼앗긴 아이템은 장롱에 들어가지 않아요.</p>
+<h4>탁자 — 미션 확인하기</h4><p>탁자 앞에서 ${pc?'스페이스바나 엔터키를':'행동 버튼을'} 누르면 18가지 미션의 달성 현황을 볼 수 있어요. 아직 달성하지 않은 미션은 설명이 가려져 있다가, 달성하면 공개됩니다.</p>`,
 `<div class="endpg"><img src="${$('emb').src}" alt=""><p>나의 나라를 찾아 떠나 볼까요?</p></div>`]}
 function addSprites(root){ const base={...heroLook,hat:undefined,weapon:undefined},L={...LOOK,hero:base,heroCrown:{...base,hat:'goldcrown'},heroSword:{...base,weapon:'sword'},heroHelm:{...base,hat:'ironhelm'},heroWhite:{...base,top:'#f6f3ea',bottom:'#e6e0cf'}};
  root.querySelectorAll('.spr').forEach(el=>{const lk=L[el.dataset.look];if(!lk)return;el.prepend(sprite(lk,+el.dataset.dir,!!el.dataset.bubble))});}
@@ -3254,6 +3264,8 @@ function spatialNav(box,d){const L=navBtns(box);if(!L.length)return;const a=docu
   if(main<=4)continue;const ov=hz?(rb.top<ra.bottom-2&&rb.bottom>ra.top+2):(rb.left<ra.right-2&&rb.right>ra.left+2);   // 같은 줄(좌우)·같은 칸(위아래)에 걸친 버튼을 먼저
   const sc=main+(ov?Math.abs(side)*.3:1000+Math.abs(side)*2.2);if(sc<bs){bs=sc;best=b}}
  if(best){best.focus();best.scrollIntoView({block:'nearest'})}}
+function pcKeys(t){return isTouch()?t:t.replace(/행동 버튼을 누르면/g,'스페이스바 또는 엔터키를 누르면')}   // PC: 행동 버튼 → 키보드 안내
+function devTxt(t){return t.split('\n').filter(l=>!(isTouch()?/컴퓨터로 플레이/.test(l):/스마트폰으로 플레이/.test(l))).join('\n')}   // 미니게임 설명: 지금 기기의 조작법 줄만
 function choiceBtns(){if($('ans').classList.contains('on'))return[$('ay'),$('an')];if($('pick').classList.contains('on'))return[...$('pick').querySelectorAll('button')];return null}
 addEventListener('keydown',e=>{
  if(e.target.closest&&e.target.closest('input,textarea'))return;
