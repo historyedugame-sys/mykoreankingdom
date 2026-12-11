@@ -66,6 +66,13 @@ ol.log b,ol.log i.pt,.evp .src,.pick .btn{-webkit-text-stroke:.5px var(--bc);pai
 .abtn small{font:400 17px "Do Hyeon",system-ui;opacity:.85}.abtn small[hidden]{display:none}
 .keys{display:none;color:var(--sub);font-size:14px;text-align:center;margin:10px 0 0}
 @media (hover:hover) and (pointer:fine){.pad{display:none}.keys{display:block}}
+@media (max-height:800px) and (hover:none),(max-height:800px) and (pointer:coarse){.msg .txt{font-size:16px;line-height:1.5}.pad{margin-top:8px}footer{margin-top:6px}}   /* 화면이 낮은 휴대폰(갤럭시 360×780, 아이폰 SE 등): 본문 글자를 조금 줄여 넘치지 않게 */
+@media not ((hover:hover) and (pointer:fine)){   /* 스마트폰: 이름·귀면문·선택지 크게, 선택지는 모두 위아래로 */
+ .hud .place{font-size:clamp(17px,5.2vw,20px);white-space:nowrap}   /* 좁은 휴대폰에서도 마을 이름은 한 줄로 */
+ .msg{padding:9px 13px 11px}.msg .who{font-size:22px;margin-bottom:0}.msg .who small{font-size:15px}
+ .msg.idle .emb{height:min(150px,calc(100% - 20px));max-height:150px}
+ #ans{grid-template-columns:1fr!important;gap:8px;margin-top:8px}#ans .btn,#ans.long .btn{font-size:clamp(18px,5vw,21px);min-height:46px;padding:6px 10px;line-height:1.25}
+}
 @media not ((hover:hover) and (pointer:fine)){   /* 스마트폰: 화면 높이를 꽉 채워 방향키·행동키·저작권 문구를 맨 아래로 밀어 두고, 남는 높이만큼 안내창을 키움 */
  .wrap{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;box-sizing:border-box;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
  .wrap>.msg{flex:1 1 auto}
@@ -632,7 +639,7 @@ const STORY = {
   no:{score:[],say:'헤헤헤! 너도 나랑 비슷하구나! 서두르지 않고 조금씩 가까워지는 것도 나쁘지 않겠지?'}},
  q7:{area:'무사들의 훈련장',theme:'camp',cell:[3,2],npc:{name:'걸루',role:'장군',look:'captain'},
   talk:['멈춰라! 이곳은 우리 무사들이 훈련하는 곳이다.','설마 너도 용맹한 무사가 되고 싶은 게냐?','니가? 풉!','무릇 무사라면 뛰어난 무예를 갖추는 것도 중요하지만 다부진 체격도 타고나야 하는 법이지.'],
-  q:'그러니 ‘솔직하게’ 말해 보거라. 또래 친구들과 비교했을 때 너는 키가 큰 편이냐?\n남자 중학생: 170.5cm 이상\n여자 중학생: 160.4cm 이상\n남자 고등학생: 172.8cm 이상\n여자 고등학생: 161.1cm 이상',
+  q:'그러니 ‘솔직하게’ 말해 보거라. 또래 친구들과 비교했을 때 너는 키가 큰 편이냐?\n중학생 남 170.5cm · 여 160.4cm 이상\n고등학생 남 172.8cm · 여 161.1cm 이상',
   yesLabel:'예. 친구들의 정수리를 보며 삽니다.',noLabel:'아닌데요. 지금 저랑 싸우자는 거죠?',
   // dress : 대화가 끝나면 보상을 받을지 묻고, 받으면 주인공 모습이 바뀜
   yes:{score:['C'],say:'오호! 제법이군. 훌륭한 무사가 될 재목이야!',
@@ -2367,11 +2374,11 @@ function say(who,text,{q=false,act=null,choice=null,pick=null}={}){
  clearInterval(typing);shown='';let i=0;const tx=$('txt');tx.textContent='';
  cur={who,text,q,done:false,choice,pick,t0:performance.now()};
  if(act==='inspect'){startInspect();cur.leave=stopInspect}
- const fin=()=>{clearInterval(typing);tx.textContent=text;cur.done=true;cur.doneAt=performance.now();if(pick)showPick(pick);if(q){const d=choice||area.def;$('ay').textContent=(d.yesLabel||'예');$('an').textContent=(d.noLabel||'아니오');const L=Math.max((d.yesLabel||'').length,(d.noLabel||'').length);$('ans').classList.toggle('long',L>6);$('ans').classList.toggle('stack',L>14);$('ans').classList.add('on')}else if(mode==='talk'&&!pick)$('more').hidden=false};
+ const fin=()=>{clearInterval(typing);tx.textContent=text;cur.done=true;cur.doneAt=performance.now();if(pick)showPick(pick);if(q){const d=choice||area.def;$('ay').textContent=(d.yesLabel||'예');$('an').textContent=(d.noLabel||'아니오');const L=Math.max((d.yesLabel||'').length,(d.noLabel||'').length);$('ans').classList.toggle('long',L>6);$('ans').classList.toggle('stack',L>14||!choice);$('ans').classList.add('on')}else if(mode==='talk'&&!pick)$('more').hidden=false};
  cur.fin=fin;
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){fin();return}
  const vb=(who&&who!=='안내'&&who!=='나레이션'&&who!=='대련'&&who!==heroName&&!NOVOICE.includes(text))?voicePitch(who):0;   // 의성어 나레이션엔 목소리 없음
- const mute=Math.min(...['\n\n* ','\n남자 중학생'].map(m=>{const k=text.indexOf(m);return k<0?1e9:k}));   // 사소의 독로국 설명, 걸루의 키 기준표는 소리 없이
+ const mute=Math.min(...['\n\n* ','\n중학생 남'].map(m=>{const k=text.indexOf(m);return k<0?1e9:k}));   // 사소의 독로국 설명, 걸루의 키 기준표는 소리 없이
  typing=setInterval(()=>{i++;tx.textContent=text.slice(0,i);if(vb&&i%2===1&&i<=mute)blip(text[i-1],vb);if(i>=text.length)fin()},26);
 }
 /* 대화 소리: 동물의 숲처럼 '뭐라뭐라' 하는 목소리 + 딸깍 소리 */
@@ -2457,7 +2464,7 @@ function answer(yes){
  if(!cur||!cur.q||!cur.done)return;sfxClick();
  if(cur.choice){const ch=cur.choice,c0=cur;$('ans').classList.remove('on');cur.q=false;cur.choice=null;(yes?ch.onYes:ch.onNo)();if(mode==='play'&&cur===c0)setIdle();return}
  const d=area.def,c=yes?d.yes:d.no;
- hist.push({q:area.id,yes});if(!PROG.seen.includes(area.id)){PROG.seen.push(area.id);saveProg()}checkMissions();area.answered=true;area.talked=true;area.open=yes?'yes':'no';
+ hist.push({q:area.id,yes});PROG.vc=PROG.vc||{};PROG.vc[area.id]=(PROG.vc[area.id]||0)+1;if(!PROG.seen.includes(area.id))PROG.seen.push(area.id);saveProg();checkMissions();area.answered=true;area.talked=true;area.open=yes?'yes':'no';
  $('ans').classList.remove('on');cur.q=false;
  if(d.ambush)BGM.play('field');   // 도적 고개: 선택하고 마로가 대답할 때 배경음을 원래대로
  queue=[[d.npc.role?`${d.npc.name} (${d.npc.role})`:d.npc.name,c.say],['안내',hist.length>=plan.length?`${yes?'빨간':'파란'} 화살표 쪽 길이 열렸습니다! 이제 나와 어울리는 나라를 확인하러 갑시다.`:`새로운 길이 열렸습니다. 통통 튀는 ${yes?'빨간':'파란'} 화살표를 향해 이동하세요.`]];
@@ -2480,13 +2487,14 @@ function answer(yes){
  runQueue();
 }
 
-function makePlan(){
- const rest=Object.keys(STORY).filter(k=>k!=='q1');
- for(let tries=0;tries<200;tries++){
-  const pick=[...rest].sort(()=>Math.random()-.5).slice(0,ROUTE_LEN-1),cnt={A:0,B:0,C:0,D:0};
-  for(const k of['q1',...pick])for(const c of[...STORY[k].yes.score,...STORY[k].no.score])cnt[c]++;
-  if(Object.values(cnt).every(v=>v>=3)||tries===199)return['q1',...pick];
- }
+function makePlan(){   // 공정하게 섞은 뒤(피셔-예이츠), 네 나라가 고르게 점수를 받는 조합 가운데 덜 가 본 마을이 많은 조합을 고름
+ const rest=Object.keys(STORY).filter(k=>k!=='q1'),vc=PROG.vc||{};
+ const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+ const ok=pl=>{const cnt={A:0,B:0,C:0,D:0};for(const k of pl)for(const c of[...STORY[k].yes.score,...STORY[k].no.score])cnt[c]++;return Object.values(cnt).every(v=>v>=3)};
+ let best=null,bs=-1;
+ for(let t=0;t<300;t++){const pick=shuf(rest).slice(0,ROUTE_LEN-1),pl=['q1',...pick];if(!ok(pl))continue;
+  const sc=pick.reduce((a,k)=>a+1/(1+(vc[k]||0)),0)+Math.random()*.8;if(sc>bs){bs=sc;best=pl}}
+ return best||['q1',...shuf(rest).slice(0,ROUTE_LEN-1)];
 }
 function scores(){const sc={A:0,B:0,C:0,D:0},last={};hist.forEach((h,i)=>{for(const c of STORY[h.q][h.yes?'yes':'no'].score){sc[c]++;last[c]=i}});return{sc,last}}
 function tiedCountries(){const{sc}=scores(),max=Math.max(...Object.values(sc));return Object.keys(sc).filter(k=>sc[k]===max)}
@@ -2625,7 +2633,7 @@ function resume(){const d=readSave();if(!d){contBtn();say('안내','아직 저�
 }
 /* ================= 진행 순서: 1부(심리테스트) → 결과 화면 → 2부(나의 나라 이해하기) =================
    PROG(오래 보관): unlock — 심리테스트 결과로 열린 나라와 그때의 주인공 / done — 지도자와 대화를 마친 나라 / tests — 끝까지 마친 심리테스트 수 */
-const PROG_KEY='ongo-nara-prog';const progNew=()=>({unlock:{},done:{},tests:0,seen:[],closet:[],ach:{},rolls:0,played:{},met:{}});let PROG=progNew(),RUN={skip:false};   // closet: 장롱 속 치장 아이템 · ach: 달성한 미션 · met: 나라별 대화한 NPC
+const PROG_KEY='ongo-nara-prog';const progNew=()=>({vc:{},unlock:{},done:{},tests:0,seen:[],closet:[],ach:{},rolls:0,played:{},met:{}});let PROG=progNew(),RUN={skip:false};   // closet: 장롱 속 치장 아이템 · ach: 달성한 미션 · met: 나라별 대화한 NPC
 try{const o=JSON.parse(localStorage.getItem(PROG_KEY)||'null');if(o)PROG={...progNew(),...o}}catch(_){}
 function saveProg(){try{localStorage.setItem(PROG_KEY,JSON.stringify(PROG))}catch(_){}}
 function endTest(k){checkMissions();   // 1부 끝 → 결과 화면 (나라 해금)
