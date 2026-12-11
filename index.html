@@ -280,7 +280,7 @@ body.mgon canvas{touch-action:none}
   var p;try{v.muted=false;p=v.play()}catch(_){}
   if(p&&p.catch)p.catch(function(){v.muted=true;var q=v.play();if(q&&q.catch)q.catch(hide)});   // 소리 자동재생이 막히면 소리 없이
   setTimeout(hide,9000)}   // 영상이 멈추거나 못 읽어도 9초 뒤엔 메인 화면으로
- var ending=false;function toBlack(){if(ending||done)return;ending=true;el.classList.add("vfade");setTimeout(function(){hide(true)},1000+400)}   // ① 로고가 1초 동안 완전히 어두워지고 ② 검은 화면 0.4초 ③ 메인 화면이 서서히 나타남
+ var ending=false;function toBlack(){if(ending||done)return;ending=true;el.classList.add("vfade");setTimeout(function(){hide(true)},1000+1000)}   // ① 로고가 1초 동안 완전히 어두워지고 ② 검은 화면 1초 ③ 메인 화면이 서서히 나타남
  v.addEventListener("timeupdate",function(){if(v.duration&&v.currentTime>=v.duration-1)toBlack()});v.addEventListener("ended",toBlack);v.addEventListener("error",function(){hide()});
  if(pc)logo();else window.addEventListener("load",function(){setTimeout(logo,Math.max(0,2400-performance.now()))});   // 휴대폰: 앱을 누른 때부터 약 3초(휴대폰 실행 화면 포함)
  document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest("#splash")){if(step)hide();else logo()}},true);   // 누르면 다음 단계로 넘어감
@@ -2323,7 +2323,7 @@ function blip(ch,base){
 function sfxClick(){
  try{if(!soundOn)return;const c=ac(),now=c.currentTime;if(now-lastClick<.08)return;lastClick=now;
   const o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.setValueAtTime(2200,now);o.frequency.exponentialRampToValueAtTime(1300,now+.025);
-  g.gain.setValueAtTime(.06,now);g.gain.exponentialRampToValueAtTime(.001,now+.035);o.connect(g).connect(master());o.start(now);o.stop(now+.04)}catch(_){}
+  g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.2,now+.003);g.gain.exponentialRampToValueAtTime(.001,now+.045);o.connect(g).connect(master());o.start(now);o.stop(now+.05)}catch(_){}   // 선택 소리(뾱): 예전보다 약 3배 크게
 }
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#ans button,#pick button,.qopt,#qok,#msg,#abtn,.title .btn'))sfxClick()},true);
 function batchim(w){const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172?(c%28!==0):null}
@@ -2739,7 +2739,7 @@ const BGM=(()=>{
   }
  }
  const tick=()=>{if(cur)stepSong(cur,actx.currentTime+.25)};
- const LVL={field:.89,A:.59,B:.69,C:.55,D:.88,sodo:.69,techno:.55,Dtechno:.55,forge:.56,forge2:.56,forge3:.56,forge4:.56,forge5:.56,forge6:.48,danger:.34,Atechno:.44};   // 배경음 음량 맞춤: 모든 곡을 평균 약 -24dB(로고 영상 소리와 같은 크기)로, 효과음보다 한 발 뒤에서 들리게
+ const LVL={field:.67,A:.44,B:.52,C:.41,D:.66,sodo:.52,techno:.41,Dtechno:.41,forge:.42,forge2:.42,forge3:.42,forge4:.42,forge5:.42,forge6:.36,danger:.26,Atechno:.33};   // 배경음 음량 맞춤: 모든 곡을 평균 약 -26.5dB(로고 영상 소리와 같은 크기)로, 효과음보다 한 발 뒤에서 들리게
  return{
   SONGS,stepSong,
   play(name){
