@@ -118,7 +118,7 @@ ol.log b,ol.log i.pt,.evp .src,.pick .btn{-webkit-text-stroke:.5px var(--bc);pai
 .title .startbox .btn{width:100%!important;min-width:0!important;margin:0!important;border:0!important;border-radius:10px!important;min-height:42px!important;font-size:18px!important;line-height:1.15;padding:4px 8px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap}
 .title .startbox .btn small{display:block;font-size:11.5px;opacity:.85;font-weight:400}
 .title #boy{background:#2e3d86!important;color:#fff!important;--bc:#2e3d86}
-.title #girl{background:#fd8a69!important;color:#2b1a14!important;--bc:#fd8a69}
+.title #girl{background:#fd8a69!important;color:#fff!important;--bc:#fd8a69}
 .title #cont{background:#f2b84b!important;color:#2b1a14!important;--bc:#f2b84b}.title #cont.off{opacity:.45}
 .title #infoBtn{background:#f2b84b!important;color:#2b1a14!important;--bc:#f2b84b}
 .title .natbox{width:min(100%,380px)!important}.title .natbox .btn{border:0!important}
@@ -126,7 +126,7 @@ ol.log b,ol.log i.pt,.evp .src,.pick .btn{-webkit-text-stroke:.5px var(--bc);pai
 @media (hover:hover) and (pointer:fine){.title .startbox,.title .natbox{width:min(100%,560px)!important}.title .startbox .btn{min-height:60px!important;font-size:24px!important}.title .startbox .btn small{font-size:14px}}
 
 #blackout{position:fixed;inset:0;z-index:60;background:#000;opacity:0;pointer-events:none;transition:opacity .8s ease}#blackout.on{opacity:1;pointer-events:auto}   /* 결과 화면으로 넘어갈 때 */
-#rbtns{display:grid;gap:10px;margin-top:14px}#rbtns .btn{min-height:52px;font-size:21px}   /* 결과 화면 버튼 */
+#rbtns{display:grid;gap:10px;margin:14px 0}#rbtns .btn{min-height:52px;font-size:21px}   /* 결과 화면 버튼 */
 @media (hover:hover) and (pointer:fine){.title:not(.naming) .contb{font-size:28px;min-height:64px;border-radius:14px}.title:not(.naming) .contb small{font-size:18px}.title .startbox{gap:14px}}   /* PC: 시작 버튼 크기에 맞춤 */
 @media (hover:none),(pointer:coarse){.title:not(.naming){gap:5px;padding-top:3px;padding-bottom:3px;justify-content:safe center}.title:not(.naming) .k{font-size:15px}.title:not(.naming) h1{font-size:clamp(30px,9vw,54px)}.title:not(.naming) .startbox{gap:5px}.title:not(.naming) .row .btn{min-height:40px;font-size:18px}.title:not(.naming) .contb{min-height:40px;font-size:18px}.title:not(.naming) .contb small{font-size:12.5px}.title:not(.naming) .infob{min-height:30px;padding:1px 16px;font-size:15px;margin-top:2px}.title .natbox{grid-template-columns:repeat(4,1fr);gap:4px;width:min(100%,360px);margin-top:0}.title .natbox .btn{min-height:32px;padding:2px 3px;font-size:14px;border-width:1.5px;min-width:0}.title .natbox .btn small{font-size:10px}}   /* 스마트폰: 메인 화면 버튼이 한 화면에 다 들어가도록 간격을 줄이고 나라 버튼은 한 줄로 */
 .step h2{font:400 clamp(20px,5.4vw,30px)/1.1 "Do Hyeon";margin:0}
@@ -367,10 +367,10 @@ body.mgon canvas{touch-action:none}
 <div id="blackout"></div>
 <div class="res" id="res"><div class="box">
  <div class="hero" id="rhero"></div>
+ <div id="rbtns"><button class="btn" id="rgo">나의 나라로 여행하기</button><button class="btn again" id="again">메인 화면 돌아가기</button></div>
  <div class="blk"><h3>역사 한 조각</h3><p id="rfact" style="white-space:pre-line"></p></div>
  <div class="blk"><h3>나라별 점수</h3><div id="rmap" class="scores"></div></div>
  <div class="blk"><h3>내가 걸어온 길</h3><ol class="log" id="rlog"></ol></div>
- <div id="rbtns"><button class="btn" id="rgo">나의 나라로 여행하기</button><button class="btn again" id="again">메인 화면 돌아가기</button></div>
 </div></div>
 
 <script>
@@ -625,8 +625,8 @@ const STORY = {
   yesLabel:'멋있다고 생각해요!',noLabel:'그딴 걸 왜 하는 거죠?',
   yes:{score:['D'],say:'하하하! 멋을 아시는군요. 서로 다른 풍속도 존중할 줄 아는 분이시네요.'},
   no:{score:[],say:'흥! 아무것도 새기지 않은 깨끗한 피부를 더 좋아하시나 보지요? 뭐, 취향은 존중해 드리지요.'}},
- q9:{area:'불내예',theme:'boundary',cell:[1,3],npc:{name:'하소',role:'불내예 삼로의 부인',look:'guard'},
-  talk:['‘불내예’에는 무슨 일로 오셨지요? 저는 우리 고을 ‘삼로’의 부인인 ‘하소’랍니다.','우리 고을 사람들은 ‘당신’과 같은 외부인이 함부로 우리 영역에 들어오는 것을 몹시 싫어해요.','그래서 산과 하천을 경계로 삼고 외부인이 이를 침범하면 소나 말 따위로 배상하도록 정했지요. 우리 풍습을 잘 모르시는 듯하니 이번 한 번만은 눈감아 드리지요.'],
+ q9:{area:'불내예',theme:'boundary',cell:[1,3],npc:{name:'하소',role:'불내예 삼로의 아내',look:'guard'},
+  talk:['‘불내예’에는 무슨 일로 오셨지요? 저는 우리 고을 ‘삼로’의 아내인 ‘하소’랍니다.','우리 고을 사람들은 ‘당신’과 같은 외부인이 함부로 우리 영역에 들어오는 것을 몹시 싫어해요.','그래서 산과 하천을 경계로 삼고 외부인이 이를 침범하면 소나 말 따위로 배상하도록 정했지요. 우리 풍습을 잘 모르시는 듯하니 이번 한 번만은 눈감아 드리지요.'],
   q:'한 가지만 묻겠어요. 당신은 아무리 친한 친구라도 ‘선을 넘는 행동’을 하면 가차 없이 인연을 끊는 편인가요?',
   yesLabel:'예. 아무리 친해도\n선 넘는 건 정말 싫어요.',noLabel:'아니오. 친한 친구라면\n어느 정도 눈감아 줄 수 있어요.',
   yes:{score:['A'],say:'아무리 가까운 사이라도 지켜야 할 선이 있는 법이지요. 저희와 생각이 비슷하시군요!'},
@@ -2543,7 +2543,7 @@ function showResult(k){
  const R=RESULTS[k];mode='result';
  $('rhero').style.background=R.color;
  $('rhero').innerHTML=`<p class="who"></p><h2>${R.name} 타입</h2><p>${R.line}</p><p class="nt">${R.tag}</p>`;
- $('rhero').querySelector('.who').textContent=`당신에게 어울리는 나라는 ‘${R.name}’입니다.`;
+ $('rhero').querySelector('.who').textContent=`당신의 나라는 ${R.name.split('·').map(n=>`‘${n}’`).join('와 ')}입니다.`;   // 옥저·동예 → ‘옥저’와 ‘동예’
  if(tieChosen===k){const n=document.createElement('p');n.style.cssText='font-size:14px;opacity:.9;margin-top:6px';n.textContent='점수가 같은 나라 가운데 직접 고른 나라예요.';$('rhero').append(n)}
  $('rfact').textContent=R.fact;
  $('rlog').innerHTML=hist.map(h=>`<li>${STORY[h.q].area} — ${STORY[h.q].q.replace(/\n/g,' ')}<div class="lrow"><b style="background:${h.yes?'#e8453c':'#1a86dd'};--bc:${h.yes?'#e8453c':'#1a86dd'}">${(STORY[h.q][h.yes?'yesLabel':'noLabel']||(h.yes?'예':'아니오')).replace(/\n/g,' ')}</b>${STORY[h.q][h.yes?'yes':'no'].score.map(c=>`<i class="pt" style="background:${RESULTS[c].color};--bc:${RESULTS[c].color}">${RESULTS[c].name} +1</i>`).join('')}${evidHTML(h.q,h.yes)}</div></li>`).join('');
@@ -2588,8 +2588,9 @@ try{const o=JSON.parse(localStorage.getItem(PROG_KEY)||'null');if(o)PROG={unlock
 function saveProg(){try{localStorage.setItem(PROG_KEY,JSON.stringify(PROG))}catch(_){}}
 function endTest(k){   // 1부 끝 → 결과 화면 (나라 해금)
  PROG.tests++;PROG.unlock[k]={name:heroName,girl:heroGirl,look:{...heroLook},base:{...heroBase}};saveProg();
+ try{localStorage.removeItem(SAVE_KEY)}catch(_){}   // 끝난 심리테스트로는 이어하기로 돌아갈 수 없게 (동점에서 다른 나라를 또 고르는 일 방지)
  mode='result';held=null;const bo=$('blackout');bo.classList.add('on');   // ① 0.8초 동안 어두워짐
- setTimeout(()=>{showResult(k);setTimeout(()=>bo.classList.remove('on'),1000)},800);   // ② 검은 화면 1초 → ③ 결과 화면이 0.8초 동안 나타남
+ setTimeout(()=>{homeRes=null;showResult(k);setTimeout(()=>bo.classList.remove('on'),1000)},800);   // ② 검은 화면 1초 → ③ 결과 화면이 0.8초 동안 나타남
 }
 function travelTo(k){   // 2부: 나의 나라로 여행 (결과 화면 또는 메인 화면의 나라 버튼)
  SUBRET=null;homeRes=k;natDone.clear();QUEST={armor:false,gok:false,caught:false,chun:false,gol:{on:false,map:{},dug:{},placed:{},carry:null,bones:false,pot:false,done:false}};
@@ -2621,8 +2622,7 @@ function pickGender(girl){
  $('jrName').textContent='?';$('jrName').setAttribute('font-size','26');
  $('hint').textContent='당신의 이름을 정해 줄 14면체 주사위, 주령구!';
  $('roll').hidden=false;$('roll').disabled=false;$('roll').textContent='주령구 굴리기';$('go').hidden=true;rolled=null;   // 두 번째 판에서도 주령구를 굴릴 수 있게
- if(PROG.tests>=1)say('안내',`지금부터는 이미 가 본 마을에서 대사를 빨리 넘길 수 있어요! 글자가 다 나오기 전에 ${isTouch()?'‘다음’ 버튼이나 대화창을 누르면':'스페이스바나 엔터키를 누르면'} 그 대사가 바로 완성되고, 한 번 더 누르면 다음 대사로 넘어갑니다.`);   // 두 번째 심리테스트부터
- else say('안내','‘주령구’는 경주의 ‘동궁과 월지’에서 나온 신라의 14면체 주사위예요. 면마다 ‘노래 없이 춤추기(禁聲作舞)’ 같은 벌칙이 적혀 있었죠. 이 게임 속 주령구는 여러분에게 어울리는(?) 고대 이름을 추천해 드립니다.');
+ say('안내','‘주령구’는 경주의 ‘동궁과 월지’에서 나온 신라의 14면체 주사위예요. 면마다 ‘노래 없이 춤추기(禁聲作舞)’ 같은 벌칙이 적혀 있었죠. 이 게임 속 주령구는 여러분에게 어울리는(?) 고대 이름을 추천해 드립니다.');
 }
 function setJr(name){const t=$('jrName');t.textContent=name;t.setAttribute('font-size',name.length>=4?'14':name.length===3?'17':'21')}
 let actx=null,mgain=null,soundOn=true;
@@ -2922,7 +2922,7 @@ function toTitle(msg){
  $('res').classList.remove('on');$('title').classList.add('on');$('title').classList.remove('naming');
  $('st1').hidden=false;$('st2').hidden=true;mode='title';hist=[];area=buildArea('q1');
  $('place').firstChild.textContent='나의 나라';$('step').textContent='심리테스트 RPG';
- say('안내',msg||'주인공을 고르면 여행이 시작됩니다.');contBtn();natBtns();
+ say('안내',(msg||(PROG.tests>=1?'주인공을 고르면 여행이 다시 시작됩니다.':'주인공을 고르면 여행이 시작됩니다.'))+(PROG.tests>=1?'\n지금부터는 내가 이미 방문한 마을에 한해 대사를 스킵할 수 있습니다.':''));contBtn();natBtns();
 }
 function goBack(){
  if(rolling||fadeDir)return;
