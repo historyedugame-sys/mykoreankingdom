@@ -2369,7 +2369,7 @@ function runQueue(){
 }
 /* 대사: 글자가 다 나오기 전에는 넘길 수 없음 */
 function advance(){if(!cur)return;
- if(canSkip()&&!cur.q&&!cur.pick&&!cur.choice&&mode==='talk'&&performance.now()-(cur.t0||0)>200){clearInterval(typing);sfxClick();skipping=true;runQueue();return}   // 대사 건너뛰기: 그 사람의 남은 대사를 한 번에
+ if(canSkip()&&!cur.done){if(performance.now()-(cur.t0||0)>120&&cur.fin){cur.fin();cur.doneAt=performance.now()-200}return}   // 빨리 넘기기: 글자가 다 나오기 전에 누르면 그 대사를 바로 완성 → 다시 누르면 다음 대사
  if(!cur.done)return;if(performance.now()-(cur.doneAt||0)<300)return;if(cur.q||cur.pick)return;sfxClick();runQueue()}
 const leftTalk=()=>area&&((area.isEnd&&!area.def.sub&&area.th.tall)||area.id==='DONGYE')?area.extras.filter(e=>e.line&&(!e.talked||(e.golQ&&!QUEST.gol.done))&&!e.needKing&&!e.tollG&&!e.voyageBack).length:0;   // 동예도 말풍선 있는 사람과 모두 이야기해야 읍군을 만남   // 아직 이야기를 나누지 않은 사람 수
 const eul=w=>{const c=w.replace(/[^가-힣]+$/,'').slice(-1).charCodeAt(0)-0xac00;return w+(c>=0&&c%28?'을':'를')};   // 받침에 따라 을/를
@@ -2456,7 +2456,7 @@ function load(id){
 function arriveMsg(){
  if(!(area.id in RESULTS&&natDone.has(area.id)))saveGame();   // 자동 저장: 다음 마을, 나라에 처음 도착했을 때만
  if(area.th.boatArrive){const b=$('banner');$('bannerTxt').textContent=`${area.def.mapName||area.def.name}에 도착했다`;b.classList.remove('show');void b.offsetWidth;b.classList.add('show')}
- say('안내',(area.isEnd&&PROG.done[area.id]?'이미 정착한 나라라서 이번에는 대사를 건너뛸 수 있어요. ':'')+(area.isEnd&&area.def.arrive?area.def.arrive:area.isEnd?(area.th.tall?`드디어 ${area.def.mapName||area.def.name}에 도착했습니다! 머리 위에 말풍선(...)이 있는 사람들에게 말을 걸어 이 나라의 풍습을 둘러보세요. 말풍선이 있는 사람들과 모두 이야기를 나누면 국왕을 만날 수 있어요.`:'드디어 새 나라에 도착했습니다. 길 끝에 서 있는 사람에게 말을 걸어 보세요.'):'머리 위에 말풍선(...)이 있는 사람에게 말을 걸어 보세요.'));
+ say('안내',(area.isEnd&&PROG.done[area.id]?'이미 정착한 나라라서 이번에는 대사를 빨리 넘길 수 있어요. ':'')+(area.isEnd&&area.def.arrive?area.def.arrive:area.isEnd?(area.th.tall?`드디어 ${area.def.mapName||area.def.name}에 도착했습니다! 머리 위에 말풍선(...)이 있는 사람들에게 말을 걸어 이 나라의 풍습을 둘러보세요. 말풍선이 있는 사람들과 모두 이야기를 나누면 국왕을 만날 수 있어요.`:'드디어 새 나라에 도착했습니다. 길 끝에 서 있는 사람에게 말을 걸어 보세요.'):'머리 위에 말풍선(...)이 있는 사람에게 말을 걸어 보세요.'));
 }
 let SUBRET=null;
 function usePortal(pt){   // 성벽 포털 ↔ 소도
@@ -2585,7 +2585,7 @@ function pickGender(girl){
  $('jrName').textContent='?';$('jrName').setAttribute('font-size','26');
  $('hint').textContent='당신의 이름을 정해 줄 14면체 주사위, 주령구!';
  $('roll').hidden=false;$('roll').disabled=false;$('roll').textContent='주령구 굴리기';$('go').hidden=true;rolled=null;   // 두 번째 판에서도 주령구를 굴릴 수 있게
- if(PROG.tests>=1)say('안내',`지금부터는 대사를 건너뛸 수 있어요! 대화 중에 ${isTouch()?'‘다음’ 버튼이나 대화창을 누르면':'스페이스바나 엔터키를 누르면'} 그 사람의 남은 대사를 한 번에 건너뜁니다. (예·아니오 질문, 퀴즈, 미니게임은 건너뛸 수 없어요.)`);   // 두 번째 심리테스트부터
+ if(PROG.tests>=1)say('안내',`지금부터는 대사를 빨리 넘길 수 있어요! 글자가 다 나오기 전에 ${isTouch()?'‘다음’ 버튼이나 대화창을 누르면':'스페이스바나 엔터키를 누르면'} 그 대사가 바로 완성되고, 한 번 더 누르면 다음 대사로 넘어갑니다.`);   // 두 번째 심리테스트부터
  else say('안내','‘주령구’는 경주의 ‘동궁과 월지’에서 나온 신라의 14면체 주사위예요. 면마다 ‘노래 없이 춤추기(禁聲作舞)’ 같은 벌칙이 적혀 있었죠. 이 게임 속 주령구는 여러분에게 어울리는(?) 고대 이름을 추천해 드립니다.');
 }
 function setJr(name){const t=$('jrName');t.textContent=name;t.setAttribute('font-size',name.length>=4?'14':name.length===3?'17':'21')}
@@ -2944,14 +2944,14 @@ ${bars([3,3,1,2],'▲ 부여와 고구려가 3점으로 공동 1위이므로 두
 <div style="margin-top:8px;background:#f6efdc;color:#2a1d14;border:3px solid #6b4426;border-radius:10px;padding:8px 10px;font-size:13.5px"><span class="tb" style="background:${C.C};font-size:12px">부여 · 『삼국지』 오환선비동이전 부여조</span><p style="margin:4px 0;font-family:serif;color:#6b4426">在國衣尙白 白布大袂 …</p><p style="margin:0">나라 안에 있을 때, 의복은 흰색을 숭상하여 …</p></div></div>
 <!--split--><span class="part">1부</span><p>결과 화면 맨 아래의 <b>나의 나라로 여행하기</b>를 누르면 2부가 시작되고, <b>메인 화면 돌아가기</b>를 누르면 처음 화면으로 돌아갑니다.</p>
 <p>심리테스트로 찾은 나라는 메인 화면의 나라 버튼 <span class="tb" style="background:${C.A};font-size:13px">옥저·동예</span> <span class="tb" style="background:${C.B};font-size:13px">고구려</span> <span class="tb" style="background:${C.C};font-size:13px">부여</span> <span class="tb" style="background:${C.D};font-size:13px">삼한</span> 가운데 하나로 열려서, 언제든 바로 여행을 떠날 수 있어요. 다른 나라도 열고 싶다면 심리테스트를 다시 해 보세요.</p>
-<p class="tip"><b>※ 두 번째 심리테스트부터는</b> ${pc?'스페이스바나 엔터키':'‘다음’ 버튼이나 대화창'}로 그 사람의 남은 대사를 한 번에 건너뛸 수 있어요. (예·아니오 질문, 퀴즈, 미니게임은 건너뛸 수 없어요.)</p>`,
+<p class="tip"><b>※ 두 번째 심리테스트부터는</b> 글자가 다 나오기 전에 ${pc?'스페이스바나 엔터키':'‘다음’ 버튼이나 대화창'}를 누르면 그 대사가 바로 완성되고, 한 번 더 누르면 다음 대사로 넘어가요.</p>`,
 `<span class="part">2부</span><h3>‘나의 나라’ 이해하기</h3>
 <h4>1) 목표: 지도자 NPC와 대화하기</h4><p>‘나의 나라’에 도착하면 그 나라의 백성 NPC들과 대화를 나누며 나라별 특징과 생활 풍습을 배웁니다. 백성들은 나라의 풍속을 들려주기도 하고 이런저런 일을 부탁하기도 해요.</p>
 <div class="chips"><span class="chip">📜 풍속 이야기</span><span class="chip">❓ 퀴즈</span><span class="chip">🧭 미션</span><span class="chip">🎮 미니게임</span></div>
 <!--split--><span class="part">2부</span><p>모든 백성 NPC와 대화를 마치면 그 나라를 이끄는 지도자 NPC와 이야기를 나눌 수 있습니다. 지도자와 이야기를 마치면 그 나라에 ‘정착’하고 메인 화면으로 돌아갑니다.</p>
 <div class="pic ldr"><div class="spr" data-look="king" data-dir="0">부여<br>국왕</div><div class="spr" data-look="gKing" data-dir="0">고구려<br>국왕</div><div class="spr" data-look="mokji" data-dir="0">삼한<br>목지국의 왕</div><div class="spr" data-look="samro" data-dir="0">옥저<br>현후</div><div class="spr" data-look="uphgun" data-dir="0">동예<br>삼로</div></div>
 <p class="tip"><b>※ 옥저와 동예 사이를 이동하는 법</b><br>이 게임은 옥저와 동예를 하나로 묶어 다루지만 옥저 지역과 동예 지역이 각각의 맵으로 나뉘어 있어요. 두 나라를 오가려면 맵 아래쪽 선착장에 있는 선장 NPC(오사, 오로)에게 말을 걸어 주세요.</p>
-<p class="note">이미 정착한 나라에 다시 가면 대사를 건너뛸 수 있어요. 미션은 처음처럼 다시 해야 지도자를 만날 수 있어요.</p>`,
+<p class="note">이미 정착한 나라에 다시 가면 대사를 빨리 넘길 수 있어요. 미션은 처음처럼 다시 해야 지도자를 만날 수 있어요.</p>`,
 `<div class="endpg"><img src="${$('emb').src}" alt=""><p>나의 나라를 찾아 떠나 볼까요?</p></div>`]}
 function addSprites(root){ const base={...heroLook,hat:undefined,weapon:undefined},L={...LOOK,hero:base,heroCrown:{...base,hat:'goldcrown'},heroSword:{...base,weapon:'sword'},heroHelm:{...base,hat:'ironhelm'},heroWhite:{...base,top:'#f6f3ea',bottom:'#e6e0cf'}};
  root.querySelectorAll('.spr').forEach(el=>{const lk=L[el.dataset.look];if(!lk)return;el.prepend(sprite(lk,+el.dataset.dir,!!el.dataset.bubble))});}
