@@ -254,6 +254,7 @@ ol.log i.pt{font:400 13px "Do Hyeon";font-style:normal;color:#14110d;padding:0 6
 footer{text-align:center;color:var(--sub);font-size:13.5px;margin-top:10px}
 footer strong{font:400 17px "Do Hyeon";color:var(--ink)}
 footer .copy{display:block;font-size:min(11.5px,3vw);letter-spacing:.2px;white-space:nowrap;opacity:.85}   /* 저작권 문구: 한 줄 */
+#tapGo{color:#f2e6c8;font:clamp(20px,2.4vw,30px) "Gowun Dodum",system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;animation:tapB 1.6s ease-in-out infinite}@keyframes tapB{0%,100%{opacity:1}50%{opacity:.35}}   /* PC: 클릭해야 로고 영상이 소리와 함께 시작 */
 #splash{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:#14110d;transition:opacity .5s ease,background .4s ease}#splash img{width:61.3vw;max-width:300px;height:auto;transform:translateY(1.8vw);transition:opacity .4s ease}#splash video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:0;transition:opacity .4s ease}#splash.vid{background:#000}#splash.vid img{opacity:0}#splash.vid video{opacity:1}#splash.out{opacity:0;pointer-events:none}#splash.vfade video{opacity:0;transition:opacity 1s linear}#splash.out.slow{transition:opacity 1.1s ease-in-out}   /* 로고가 검게 사라진 뒤, 같은 속도로 메인 화면이 나타남 */   /* 앱 실행 화면: 휴대폰 실행 화면(둥근 남색 귀면문)과 같은 크기·위치로 이어서 보여 줌 */
 @media (prefers-reduced-motion:reduce){.banner.show{animation:none;opacity:1}.msg .more{animation:none}}
 
@@ -290,17 +291,17 @@ body.mgon canvas{touch-action:none}
 <body>
 <script>(function(){var mm=window.matchMedia,app=(mm&&mm("(display-mode: standalone)").matches)||navigator.standalone,pc=!app&&mm&&mm("(hover:hover) and (pointer:fine)").matches;if(!app&&!pc)return;
  // 휴대폰 앱: ① 휴대폰 실행 화면에 이어 귀면문(splash.png) → 모두 3초쯤 ② 蘊故 로고 영상(세로, 5초) → ③ 메인 화면
- // PC: 蘊故 로고 영상(가로, 5초) → 메인 화면
- document.write('<div id="splash"'+(pc?' class="vid"':'')+'>'+(pc?'':'<img src="splash.png" alt="나의 나라">')+'<video id="logoV" src="'+(pc?'ongo-logo-pc.mp4':'ongo-logo.mp4')+'" playsinline preload="auto"></video></div>');
+ // PC: 「화면을 클릭하면 시작합니다」 → 클릭(또는 아무 키) → 蘊故 로고 영상(가로, 5초, 소리) → 메인 화면
+ document.write('<div id="splash">'+(pc?'<div id="tapGo">화면을 클릭하면 시작합니다</div>':'<img src="splash.png" alt="나의 나라">')+'<video id="logoV" src="'+(pc?'ongo-logo-pc.mp4':'ongo-logo.mp4')+'" playsinline preload="auto"></video></div>');
  var el=document.getElementById("splash"),v=document.getElementById("logoV"),step=0,done=false;
  function hide(slow){if(done)return;done=true;el.classList.add("out");if(slow)el.classList.add("slow");try{window.onIntroEnd&&window.onIntroEnd()}catch(_){}setTimeout(function(){try{v.pause()}catch(_){}el.remove()},slow?1300:700)}   // 사라지면서 메인 화면 배경음 시작
- function logo(){if(step)return;step=1;el.classList.add("vid");   // 로고 영상 시작
+ function logo(){if(step)return;step=1;el.classList.add("vid");var tg=document.getElementById("tapGo");if(tg)tg.remove();   // 로고 영상 시작
   var p;try{v.muted=false;p=v.play()}catch(_){}
   if(p&&p.catch)p.catch(function(){v.muted=true;var q=v.play();if(q&&q.catch)q.catch(hide)});   // 소리 자동재생이 막히면 소리 없이
   setTimeout(hide,9000)}   // 영상이 멈추거나 못 읽어도 9초 뒤엔 메인 화면으로
  var ending=false;function toBlack(){if(ending||done)return;ending=true;el.classList.add("vfade");setTimeout(function(){hide(true)},1000+1000)}   // ① 로고가 1초 동안 완전히 어두워지고 ② 검은 화면 1초 ③ 메인 화면이 서서히 나타남
  v.addEventListener("timeupdate",function(){if(v.duration&&v.currentTime>=v.duration-1)toBlack()});v.addEventListener("ended",toBlack);v.addEventListener("error",function(){hide()});
- if(pc)logo();else window.addEventListener("load",function(){setTimeout(logo,Math.max(0,2400-performance.now()))});   // 휴대폰: 앱을 누른 때부터 약 3초(휴대폰 실행 화면 포함)
+ if(!pc)window.addEventListener("load",function(){setTimeout(logo,Math.max(0,2400-performance.now()))});   // 휴대폰: 앱을 누른 때부터 약 3초(휴대폰 실행 화면 포함)
  document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest("#splash")){if(step)hide();else logo()}},true);   // 누르면 다음 단계로 넘어감
  document.addEventListener("keydown",function(e){if(!done&&document.getElementById("splash")){e.preventDefault();e.stopPropagation();if(step)hide();else logo()}},true);   // PC: 아무 키나 눌러도 넘어감
 })();</script>
@@ -2471,7 +2472,7 @@ function showPick(t){
   b.textContent=ro(R.name)+' 간다';const sm=document.createElement('small');sm.textContent=R.tag;b.append(sm);
   b.onclick=e=>{e.stopPropagation();box.classList.remove('on');tieChosen=k;tieFate=false;endTest(k)};box.append(b)}
  {const b=document.createElement('button');b.className='btn';b.style.background='#f2b84b';b.style.color='#2b1a14';b.style.setProperty('--bc','#f2b84b');   // 맨 아래: 운명에 맡기기 (점수가 같은 나라 중 무작위)
-  b.textContent='운명에 맡기겠다';const sm=document.createElement('small');sm.textContent='어느 나라로 갈지는 아무도 몰라요';b.append(sm);
+  b.textContent='운명에 맡기겠다';const sm=document.createElement('small');sm.textContent='하늘이 이끄시는 대로 결정된 나의 나라';b.append(sm);
   b.onclick=e=>{e.stopPropagation();box.classList.remove('on');const k=t[Math.random()*t.length|0];tieChosen=k;tieFate=true;endTest(k)};box.append(b)}
  box.classList.add('on');$('more').hidden=true;
 }
