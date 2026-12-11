@@ -98,7 +98,7 @@ ol.log b,ol.log i.pt,.evp .src,.pick .btn{-webkit-text-stroke:.5px var(--bc);pai
 .credit.on{display:flex}
 .credit .cbox{position:relative;width:min(520px,100%);background:#f6efdc;color:#2a1d14;border:4px solid #6b4426;border-radius:14px;padding:26px 24px 22px;box-shadow:0 10px 30px rgba(0,0,0,.5);text-align:left;word-break:keep-all}
 .credit h2{font:400 26px "Do Hyeon",system-ui;margin:0 0 16px;color:#7a2a1e;text-align:center}
-.credit dl{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;margin:0 0 16px;font-size:16px;line-height:1.5}
+.credit dl{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:8px 14px;margin:0 0 16px;font-size:16px;line-height:1.5}.credit dd .nw{display:inline-block;white-space:nowrap}.credit dd .bk2{font-feature-settings:'halt'}   /* 항목 이름과 내용의 글줄을 맞추고, 책 이름은 끊기지 않게 */
 .credit dt{font:400 17px "Do Hyeon",system-ui;color:#6b4426;white-space:nowrap}
 .credit dd{margin:0}
 .credit .lic{margin:0;padding:12px 14px;background:#efe3c4;border-radius:10px;font-size:15px;line-height:1.65}
@@ -339,7 +339,7 @@ body.mgon canvas{touch-action:none}
 <div class="credit" id="credit" role="dialog" aria-modal="true" aria-labelledby="creditH"><div class="cbox">
  <button type="button" class="cx" id="creditX" aria-label="닫기">✕</button>
  <h2 id="creditH">편집 정보</h2>
- <dl><dt>편집자</dt><dd>이주환 (수원 영덕중학교)</dd><dt>참고문헌</dt><dd>국사편찬위원회, 『중국정사조선전』</dd></dl>
+ <dl><dt>편집자</dt><dd>이주환 (수원 영덕중학교)</dd><dt>참고문헌</dt><dd><span class="nw">국사편찬위원회,</span> <span class="nw bk2">『중국정사조선전』</span></dd></dl>
  <p class="lic">본 콘텐츠는 역사 학습에 대한 흥미와 이해를 높이기 위해 제작된 교육용 게임입니다. 비영리 교육 목적의 활용은 허용하나 제작자의 사전 동의 없는 무단 수정, 재배포 및 상업적 이용을 금합니다.</p>
  <button type="button" class="btn cok" id="creditOk">닫기</button>
 </div></div>
@@ -684,7 +684,8 @@ const THEMES={
    ['p',3,25,'okSeaW',0,0,'pick'],['p',3,9,'okMom',0,0,null],['p',6,13,'okA',1,0,'carry'],['p',3,11,'okW',0,0,'walk',{route:[[3,11],[6,11]]}],
    ['p',10,23,'fisher',0,0,'stir',{force:true,nx:4,ny:12}],['p',12,23,'okSeaW2',0,0,'stir',{force:true,nx:-6,ny:12}],['p',10,26,'fisherM',3,0,'walkbucket',{route:[[10,27,90,0],[12,27,8],[12,26,50,3],[12,27,90,0],[10,27,8],[10,26,50,3]]}],
    ['p',8,30,'boatman',0,0,null,{voyage:'DONGYE',onPier:true,needKing:true,name:'오사 (동예를 오가는 뱃사람)',line:['어서 오시오! 내 배는 동해 바닷길을 따라 여러 나라를 오간다오.'],vq:{ask:'마침 ‘동예’로 가려던 참인데 배를 타고 함께 가겠소?'}}],['p',6,19,'fisherM',0,0,'guard',{name:'구추 (성문을 지키는 병사)',line:['‘옥저’에 오신 것을 환영합니다.','우리 옥저는 동쪽으로 바다를 끼고 천여 리에 걸쳐 길게 뻗어 있는 나라로 5천 가구의 백성이 살아가고 있답니다.','서쪽으로는 ‘고구려’, 북쪽으로는 ‘부여’, 남쪽으로는 ‘동예’와 인접해 있지요.','마을 곳곳을 돌아다니며 옥저 백성들의 삶과 풍속을 살펴보시기 바랍니다.']}],['p',1,20,'okW',0,0,'hoe',{cry:true}],['p',2,21,'okA',0,0,'hoe'],['p',3,19,'okMid',1,0,'hoe'],['p',4,22,'okMom',1,0,null,{noTurn:true,turnAt:1,angryN:2,name:'미오 (독한(?) 시어머니)',line:['으이구... 답답해! 아니, 몇 번을 일러 줘도 그걸 제대로 못 하니?','내 며느리 될 아이 일하는 꼬라지 좀 봐요. 눈치껏 시어머니 비위 좀 맞추면 어디가 덧나나?','우리 ‘옥저’에는 장차 혼인할 것을 약속한 어린 여자아이가 신랑 될 사람의 집에 들어가 사는 ‘민며느리제’라는 풍속이 있어요. 혼인할 나이가 되면 친정으로 돌려보냈다가 예물을 치르고 정식으로 혼인을 맺지요.','너무한 거 아니냐고요? 어린 나이에 고생하는 게 안쓰럽기는 하지만 ‘고구려’에 온갖 공물을 바치고 여자들까지 빼앗기는 마당에 강인하게 자라야 하지 않겠어요?','저 아이가 모진 세상에서 제 몫을 다하며 살아가려면 지금부터라도 단단히 가르쳐야 해요.']}],['p',8,20,'okMid',2,0,'bow',{cry:true,golQ:true,name:'파소 (불쌍한 사내)',line:['흑흑흑...','나는 얼마 전에 창궐한 돌림병으로 하루아침에 아버지와 아내, 아들, 딸을 모두 잃었다오.','우리 ‘옥저’에서는 사람이 죽으면 흙을 얕게 덮어 임시로 묻어 두었다가 시간이 지나면 뼈를 거두어 이렇게 커다란 목곽에 모신다오.','이제 가족들의 뼈를 거둘 때가 되었는데 차마 혼자서는 엄두가 나지 않는구려... 나를 좀 도와주겠소?']}],['p',3,26,'okSeaW',0,0,'pick'],['p',2,24,'okSeaW2',2,0,'carryfish'],['p',5,25,'fisher',2,0,'carryfish'],['p',0,26,'okSeaW',2,0,'pick']]},
- dongyeV:{noWalk:[[2,5,4,7]],ground:'g',noBorder:true,border:'tree',fill:['pine'],p:0,deco:.15,end:true,tall:true,tallH:33,abs:true,npcAt:[7,4],npcY:4,pathFrom:33,npcDir:0,spawn:[7,29],portals:[{x:0,y:11,door:true}],
+ dongyeV:{noWalk:[[2,5,4,7]],ground:'g',noBorder:true,border:'tree',fill:['pine'],p:0,deco:.15,end:true,tall:true,tallH:33,abs:true,npcAt:[7,4],npcY:4,pathFrom:33,npcDir:0,spawn:[7,29],portals:[],   // 옥저로는 오로의 배로만 돌아감 (예전 왼쪽 출입구 포털 삭제)
+ 
   openFrom:24,pier:[[4,12],[5,12],[6,12],[4,13],[5,13],[6,13],[6,28],[7,28],[8,28],[6,29],[7,29],[8,29],[6,30],[7,30],[8,30]],   // 바다 선착장
   grassPath:true,grounds:[{x:0,y:7,w:1,h:1,g:'s'},{x:0,y:10,w:1,h:1,g:'s'},{x:0,y:11,w:1,h:1,g:'s'},{x:0,y:12,w:1,h:1,g:'s'},{x:1,y:7,w:1,h:1,g:'s'},{x:1,y:8,w:1,h:1,g:'s'},{x:1,y:12,w:1,h:1,g:'s'},{x:1,y:13,w:1,h:1,g:'s'},{x:2,y:8,w:1,h:1,g:'s'},{x:2,y:9,w:1,h:1,g:'s'},{x:2,y:10,w:1,h:1,g:'s'},{x:2,y:13,w:1,h:1,g:'s'},{x:2,y:14,w:1,h:1,g:'s'},{x:3,y:10,w:1,h:1,g:'s'},{x:3,y:11,w:1,h:1,g:'s'},{x:3,y:14,w:1,h:1,g:'s'},{x:4,y:11,w:1,h:1,g:'s'},{x:4,y:14,w:1,h:1,g:'s'},{x:5,y:11,w:1,h:1,g:'s'},{x:5,y:14,w:1,h:1,g:'s'},{x:6,y:11,w:1,h:1,g:'s'},{x:6,y:14,w:1,h:1,g:'s'},{x:7,y:10,w:1,h:1,g:'s'},{x:7,y:11,w:1,h:1,g:'s'},{x:7,y:14,w:1,h:1,g:'s'},{x:8,y:10,w:1,h:1,g:'s'},{x:8,y:13,w:1,h:1,g:'s'},{x:8,y:14,w:1,h:1,g:'s'},{x:9,y:10,w:1,h:1,g:'s'},{x:9,y:13,w:1,h:1,g:'s'},{x:10,y:10,w:1,h:1,g:'s'},{x:10,y:13,w:1,h:1,g:'s'},{x:10,y:14,w:1,h:1,g:'s'},{x:11,y:10,w:1,h:1,g:'s'},{x:11,y:11,w:1,h:1,g:'s'},{x:11,y:14,w:1,h:1,g:'s'},{x:11,y:15,w:1,h:1,g:'s'},{x:12,y:11,w:1,h:1,g:'s'},{x:12,y:12,w:1,h:1,g:'s'},{x:12,y:15,w:1,h:1,g:'s'},{x:12,y:16,w:1,h:1,g:'s'},{x:13,y:12,w:1,h:1,g:'s'},{x:13,y:13,w:1,h:1,g:'s'},{x:13,y:16,w:1,h:1,g:'s'},{x:13,y:17,w:1,h:1,g:'s'},{x:13,y:18,w:1,h:1,g:'s'},{x:14,y:13,w:1,h:1,g:'s'},{x:14,y:14,w:1,h:1,g:'s'},{x:14,y:18,w:1,h:1,g:'s'},{x:0,y:8,w:1,h:1,g:'w'},{x:0,y:9,w:1,h:1,g:'w'},{x:1,y:9,w:1,h:1,g:'w'},{x:1,y:10,w:1,h:1,g:'w'},{x:1,y:11,w:1,h:1,g:'w'},{x:2,y:11,w:1,h:1,g:'w'},{x:2,y:12,w:1,h:1,g:'w'},{x:3,y:12,w:1,h:1,g:'w'},{x:3,y:13,w:1,h:1,g:'w'},{x:4,y:12,w:1,h:1,g:'w'},{x:4,y:13,w:1,h:1,g:'w'},{x:5,y:12,w:1,h:1,g:'w'},{x:5,y:13,w:1,h:1,g:'w'},{x:6,y:12,w:1,h:1,g:'w'},{x:6,y:13,w:1,h:1,g:'w'},{x:7,y:12,w:1,h:1,g:'w'},{x:7,y:13,w:1,h:1,g:'w'},{x:8,y:11,w:1,h:1,g:'w'},{x:8,y:12,w:1,h:1,g:'w'},{x:9,y:11,w:1,h:1,g:'w'},{x:9,y:12,w:1,h:1,g:'w'},{x:10,y:11,w:1,h:1,g:'w'},{x:10,y:12,w:1,h:1,g:'w'},{x:11,y:12,w:1,h:1,g:'w'},{x:11,y:13,w:1,h:1,g:'w'},{x:12,y:13,w:1,h:1,g:'w'},{x:12,y:14,w:1,h:1,g:'w'},{x:13,y:14,w:1,h:1,g:'w'},{x:13,y:15,w:1,h:1,g:'w'},{x:14,y:15,w:1,h:1,g:'w'},{x:14,y:16,w:1,h:1,g:'w'},{x:14,y:17,w:1,h:1,g:'w'},{x:0,y:24,w:15,h:4,g:'s'},{x:0,y:28,w:15,h:5,g:'w'},{x:7,y:20,w:1,h:8,g:'d'},{x:6,y:15,w:1,h:6,g:'d'},{x:5,y:14,w:1,h:2,g:'d'},{x:8,y:20,w:1,h:1,g:'d'}],   // 흙길: 선착장 → 아랫마을 → 다리 / 진고 앞
   nudge:[['tigershrine',11,15,0,-8],['okPalace',5,1,-8,0],['fire',10,16,0,-8],['fire',13,16,0,-8],['house',1,15,-8,0],['house',2,20,8,8],['offer',3,18,0,4]],feats:[['okPalace',5,1],['house',1,1],['house',11,1],['house',11,4],['house',11,7],['target',5,5],['target',5,6],['target',5,7],['offer',3,18],['house',1,15],['house',2,20],['house',7,16],['tigershrine',11,15],['fire',10,16],['fire',13,16],['jingo',9,20],['jingo',9,21],['jingo',9,22],['pine',0,23],['pine',1,23],['pine',2,23],['pine',3,23],['pine',4,23],['pine',5,23],['pine',6,23],['pine',8,23],['pine',9,23],['pine',10,23],['pine',11,23],['pine',12,23],['pine',13,23],['pine',14,23],['pelt',1,24],['pelt',2,24],['meatrack',4,24],['meatrack',5,24],['meatblock',3,25],['sealrock',10,24],['sealhunt',0,25],['fishboat',2,30],['fishboat',12,30,'flip'],['whale',4,32],['whale',11,32,'flip'],['boat',9,31,'sq'],['pine',14,23]],
@@ -2844,7 +2845,7 @@ if($('testGog'))$('testGog').onclick=()=>{   // [시험용] 고구려 맵 바로
 $('go').onclick=()=>{if(rolled&&!rolling){$('title').classList.remove('naming');start()}};
 $('cont').onclick=()=>{try{sfxClick()}catch(_){}resume()};contBtn();
 function toTitle(msg){
- BGM.stop();
+ try{BGM.play('field')}catch(_){}   // 메인 화면에서도 마을 배경음
  clearInterval(typing);queue=[];cur=null;held=null;fade=0;fadeDir=0;fadeCb=null;
  $('res').classList.remove('on');$('title').classList.add('on');$('title').classList.remove('naming');
  $('st1').hidden=false;$('st2').hidden=true;mode='title';hist=[];area=buildArea('q1');
@@ -2864,6 +2865,8 @@ function goBack(){
 }
 $('hback').onclick=goBack;
 $('snd').onclick=()=>setSound(!soundOn);setSound(soundOn);
+{const t=()=>{if(mode==='title'){try{BGM.play('field')}catch(_){}}removeEventListener('pointerdown',t,true);removeEventListener('keydown',t,true)};   // 메인 화면 배경음: 브라우저가 소리를 막으므로 처음 누를 때 시작
+ addEventListener('pointerdown',t,true);addEventListener('keydown',t,true)}
 /* ================= 게임 소개 (책) ================= */
 let BOOK=null;
 function sprite(look,dir,bub){   // 게임 속 인물을 작은 그림으로 옮겨 그림
