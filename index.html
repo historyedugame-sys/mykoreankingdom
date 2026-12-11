@@ -58,10 +58,10 @@ canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rend
 #ans .btn{white-space:pre-line;-webkit-text-stroke:var(--thin,.7px) var(--bc);paint-order:stroke fill}#ans .y{--bc:var(--yes)}#ans .n{--bc:var(--no)}
 ol.log b,ol.log i.pt,.evp .src,.pick .btn{-webkit-text-stroke:.5px var(--bc);paint-order:stroke fill}.evb{--bc:#2a2216;-webkit-text-stroke:.5px var(--bc);paint-order:stroke fill}.ev.open .evb{--bc:var(--gold)}@media (hover:hover) and (pointer:fine){.ev:hover .evb{--bc:var(--gold)}}   /* 결과 화면·동점 선택 단추의 도현체도 조금 얇게 */   /* 선택지: 도현체를 버튼 색 테두리로 살짝 깎아 얇게 */
 .pad{display:flex;justify-content:space-between;align-items:center;margin-top:12px;touch-action:none;user-select:none;-webkit-user-select:none}
-.dpad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:4px}
+.dpad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,56px);gap:4px}
 .dpad button,.abtn{appearance:none;border:2px solid var(--gold);background:var(--win2);color:var(--ink);border-radius:10px;font:20px "Do Hyeon";touch-action:none}
 .dpad button:active,.abtn:active,.dpad button.on{background:var(--gold);color:#1a1408}
-.dpad .u{grid-column:2}.dpad .l{grid-row:2;grid-column:1}.dpad .r{grid-row:2;grid-column:3}.dpad .d{grid-row:3;grid-column:2}
+.dpad .u{grid-column:2}.dpad .l{grid-row:2;grid-column:1}.dpad .r{grid-row:2;grid-column:3}.dpad .d{grid-row:2;grid-column:2}   /* ▼는 ◀ ▶ 가운데 (ㅗ자 배치) */
 .abtn{width:118px;height:118px;border-radius:50%;font-size:28px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .abtn small{font:400 17px "Do Hyeon",system-ui;opacity:.85}.abtn small[hidden]{display:none}
 .keys{display:none;color:var(--sub);font-size:14px;text-align:center;margin:10px 0 0}
@@ -116,6 +116,7 @@ ol.log b,ol.log i.pt,.evp .src,.pick .btn{-webkit-text-stroke:.5px var(--bc);pai
 /* ===== 메인 화면 버튼 (단색, 테두리 없음) ===== */
 .title .startbox{display:grid!important;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;width:min(100%,380px)!important}
 .title .startbox .btn{width:100%!important;min-width:0!important;margin:0!important;border:0!important;border-radius:10px!important;min-height:42px!important;font-size:18px!important;line-height:1.15;padding:4px 8px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap}
+.title .startbox #roomBtn{grid-column:2;background:#6b4426!important;color:#fff!important;--bc:#6b4426}   /* 임시: 방 안 시험 버튼 (소녀 버튼 위) */
 .title .startbox .btn small{display:block;font-size:11.5px;opacity:.85;font-weight:400}
 .title #boy{background:#2e3d86!important;color:#fff!important;--bc:#2e3d86}
 .title #girl{background:#fd8a69!important;color:#fff!important;--bc:#fd8a69}
@@ -285,7 +286,7 @@ body.mg-duel #duelbar{grid-template-columns:1fr 1fr!important;gap:8px}
 body.mg-duel #duelbar .btn{min-height:70px;font-size:22px;padding:4px}
 body.mg-duel #dsp{grid-column:1/3;min-height:48px!important;font-size:18px!important}
 body.mgon canvas{touch-action:none}
-@media (max-width:380px){.dpad{grid-template-columns:repeat(3,50px);grid-template-rows:repeat(3,50px)}.abtn{width:100px;height:100px;font-size:24px}.abtn small{font-size:15px}}
+@media (max-width:380px){.dpad{grid-template-columns:repeat(3,50px);grid-template-rows:repeat(2,50px)}.abtn{width:100px;height:100px;font-size:24px}.abtn small{font-size:15px}}
 </style>
 </head>
 <body>
@@ -316,7 +317,7 @@ body.mgon canvas{touch-action:none}
   <div class="over title on" id="title">
    <p class="k" id="tk">심리테스트 RPG</p>
    <h1 id="th">나의 <span class="c1">나</span><span class="c3">라</span></h1>
-      <div class="step" id="st1"><div class="startbox"><button class="btn" id="boy">소년으로 시작</button><button class="btn g2" id="girl">소녀로 시작</button><button type="button" class="btn contb" id="cont">💾 이어하기<small id="contSub"></small></button><button type="button" class="btn infob" id="infoBtn">편집 정보</button></div><div class="natbox" id="natBox"></div></div>
+      <div class="step" id="st1"><div class="startbox"><button type="button" class="btn roomb" id="roomBtn">🏠 방 안 (시험)</button><button class="btn" id="boy">소년으로 시작</button><button class="btn g2" id="girl">소녀로 시작</button><button type="button" class="btn contb" id="cont">💾 이어하기<small id="contSub"></small></button><button type="button" class="btn infob" id="infoBtn">편집 정보</button></div><div class="natbox" id="natBox"></div></div>
       <div class="step" id="st2" hidden>
        <h2 id="nmTitle">주령구를 굴려 이름을 정해요</h2>
        <div class="jr-stage"><div class="jr" id="jr"><svg viewBox="0 0 120 120" aria-hidden="true">
@@ -1576,6 +1577,7 @@ function animal(e,ax,ay){
 }
 let camY=null;
 function render(){ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=false;
+ if(mode==='room'){drawRoom();return}
  
  if(mode==='smith'&&RH){drawRhythm();drawPre();drawConf();drawWinHint();return}
  if(mode==='bubble'&&BB){drawBubble();drawPre();drawConf();drawWinHint();return}
@@ -1830,7 +1832,8 @@ if(mode==='play'&&lastTalk){lastTalk.seenKey=npcKey(lastTalk);lastTalk=null}
  if(P.swing>0)P.swing--;
  stepShots();
  if(!fadeDir)stepRoam();
- const hb=$('hback'),hide=!(mode==='title'&&!$('st2').hidden&&!rolled);if(hb.hidden!==hide)hb.hidden=hide;hb.disabled=rolling||!!fadeDir;const sb=$('snd'),sh=mode==='title';if(sb.hidden!==sh)sb.hidden=sh;const rb=$('resetBtn'),rh=!(mode==='title'&&$('st2').hidden);if(rb.hidden!==rh)rb.hidden=rh;   // 초기화: 메인 화면에서만
+ const hb=$('hback'),hide=!((mode==='title'&&!$('st2').hidden&&!rolled)||mode==='room');if(hb.hidden!==hide)hb.hidden=hide;hb.disabled=rolling||!!fadeDir;const sb=$('snd'),sh=mode==='title';if(sb.hidden!==sh)sb.hidden=sh;const rb=$('resetBtn'),rh=!(mode==='title'&&$('st2').hidden);if(rb.hidden!==rh)rb.hidden=rh;   // 초기화: 메인 화면에서만
+ if(mode==='room'){stepRoom();return}
  if(fadeDir){fade+=fadeDir*.08;if(fade>=1&&fadeDir>0){fade=1;fadeDir=-1;fadeCb&&fadeCb();fadeCb=null}else if(fade<=0&&fadeDir<0){fade=0;fadeDir=0}}
  stepNpc();stepMobs();stepFerry();
  {const hd=heroDrum();   // 진고 앞에 서면 배경음이 테크노로 바뀌고 박자에 맞춰 신명 나게 북을 침
@@ -1868,6 +1871,7 @@ function arrive(){
  if(!area.talked&&!area.th.tall&&Math.abs(P.x-area.npc.x)+Math.abs(P.y-area.npc.y)===1)talk();
 }
 function action(){
+ if(mode==='room'){ROOM.girl=!ROOM.girl;return}   // 방 안: [행동]으로 소년·소녀 바꾸기
  if(mode==='talk'){advance();return}
  if(PRE&&['duel','smith','bubble','arch'].includes(mode)){mgGo();return}
  if(mode==='duel'){duelAtk();return}
@@ -2931,6 +2935,44 @@ if($('testGog'))$('testGog').onclick=()=>{   // [시험용] 고구려 맵 바로
  $('title').classList.remove('on');$('res').classList.remove('on');mode='play';load('B')};
 $('go').onclick=()=>{if(rolled&&!rolling){$('title').classList.remove('naming');start()}};
 $('cont').onclick=()=>{try{sfxClick()}catch(_){}resume()};$('resetBtn').onclick=()=>{if(mode==='title')resetAll()};contBtn();natBtns();
+/* ===== 임시 시험: 앞에서 본(옆 스크롤) 삼국시대 방 안 — 좌우로만 걷고, 위·아래는 제자리에서 뒤·앞으로 돌기 ===== */
+const ROOM={x:100,dir:2,walk:0,girl:false,bg:null};
+const ROOM_LOOK={boy:{skin:'#f2c7a0',hair:'#2a1d14',style:'topknot',top:'#d8cfb8',bottom:'#8a7a5a'},girl:{skin:'#f2c7a0',hair:'#2a1d14',style:'braid',top:'#d8cfb8',bottom:'#a8584a',skirt:true,sash:'#e8c76a'}};
+const ROOM_S=3,ROOM_FLOOR=146;   // 캐릭터 3배 크기, 발이 닿는 바닥 높이
+function roomBg(){if(ROOM.bg)return ROOM.bg;const c=document.createElement('canvas');c.width=LW;c.height=LH;const g=c.getContext('2d');
+ const R=(x,y,w,h,col)=>{if(w>0&&h>0){g.fillStyle=col;g.fillRect(x,y,w,h)}};let sd=3;const rnd=n=>{sd=(sd*1103515245+12345)&0x7fffffff;return sd%n};
+ R(0,0,240,132,'#e6d3a8');for(let i=0;i<260;i++)R(rnd(240),14+rnd(114),1,1,rnd(2)?'#dcc697':'#efe0bc');   // 황토 흙벽
+ R(0,0,240,14,'#4a2e18');for(let x=-4;x<240;x+=12){R(x,0,6,12,'#6b4426');R(x+1,0,2,12,'#7d5230')}R(0,12,240,4,'#5a3a20');R(0,12,240,1,'#8a6a40');   // 서까래
+ for(const x of[0,118,232]){R(x,14,8,118,'#7a5028');R(x+1,14,2,118,'#946338');R(x+6,14,2,118,'#5a3a20')}   // 기둥
+ R(0,22,240,5,'#7a5028');R(0,22,240,1,'#946338');R(0,26,240,1,'#5a3a20');R(0,124,240,6,'#6b4426');R(0,124,240,1,'#8a6a40');
+ {const wx=138,wy=38,ww=64,wh=52;R(wx-3,wy-3,ww+6,wh+6,'#5a3a20');R(wx,wy,ww,wh,'#f6efd8');for(let x=wx;x<wx+ww;x+=8)R(x,wy,1,wh,'#8a6a40');for(let y=wy;y<wy+wh;y+=8)R(wx,y,ww,1,'#8a6a40');R(wx+ww/2-1,wy,2,wh,'#5a3a20');
+  for(let x=wx+1;x<wx+ww;x+=8)for(let y=wy+1;y<wy+wh;y+=8)R(x,y,7,2,'#fffbea');R(wx-5,wy+wh+3,ww+10,3,'#6b4426')}   // 창호
+ const fy=130;R(0,fy,240,46,'#b07a44');for(let y=fy;y<176;y+=9)R(0,y,240,1,'#8a5a30');{let i=0;for(let y=fy;y<176;y+=9,i++)for(let x=(i*37)%60-60;x<240;x+=60)R(x,y+1,1,8,'#8a5a30')}R(0,fy,240,2,'#6b4426');R(0,fy+2,240,1,'#c8925a');   // 마루
+ const sh=(x,w)=>R(x,fy+7,w,3,'#94643a');
+ {const x=14,y=50,w=50,h=82;sh(x-2,w+4);R(x,y,w,h,'#8a4f26');R(x-2,y-4,w+4,5,'#6b3a1c');R(x-2,y-4,w+4,1,'#a8683a');R(x+2,y+3,w-4,38,'#9c5c2e');R(x+2,y+44,w-4,34,'#9c5c2e');   // 장농
+  for(const[yy,hh]of[[y+3,38],[y+44,34]]){R(x+w/2,yy,1,hh,'#5a3014');R(x+3,yy+1,w/2-4,hh-2,'#a8683a');R(x+w/2+2,yy+1,w/2-5,hh-2,'#a8683a');R(x+4,yy+2,w/2-6,hh-4,'#9c5c2e');R(x+w/2+3,yy+2,w/2-7,hh-4,'#9c5c2e');
+   for(const xx of[x+3,x+w-7]){R(xx,yy+3,4,4,'#e0b040');R(xx,yy+hh-7,4,4,'#e0b040')}R(x+w/2-3,yy+hh/2-2,6,5,'#e0b040');R(x+w/2-1,yy+hh/2,2,3,'#8a6a20')}
+  R(x,y+41,w,3,'#6b3a1c');R(x+1,y+h-1,4,4,'#5a3014');R(x+w-5,y+h-1,4,4,'#5a3014')}
+ {const x=72,y=104,w=40,h=28;sh(x-1,w+2);R(x,y,w,h,'#7a4320');R(x,y,w,2,'#a8683a');R(x,y+10,w,2,'#5a3014');R(x+2,y+3,w-4,6,'#8a4f26');R(x+2,y+13,w-4,h-15,'#8a4f26');   // 반닫이
+  R(x+w/2-5,y+6,10,10,'#e0b040');R(x+w/2-3,y+8,6,6,'#c89430');R(x+w/2-1,y+12,2,4,'#5a3014');for(const xx of[x+2,x+w-6]){R(xx,y+2,4,h-3,'#2a2a2a');R(xx+1,y+4,2,2,'#7a7a7a');R(xx+1,y+h-6,2,2,'#7a7a7a')}
+  R(x+1,y+h,3,2,'#5a3014');R(x+w-4,y+h,3,2,'#5a3014')}
+ R(80,94,12,10,'#8a5a3a');R(82,91,8,3,'#8a5a3a');R(83,90,6,1,'#6b4426');R(81,96,3,5,'#a87050');R(96,98,12,6,'#c8463a');R(98,96,8,2,'#c8463a');R(101,94,2,2,'#e8c76a');   // 항아리·보자기
+ R(70,56,44,3,'#6b4426');R(72,59,2,6,'#5a3a20');R(110,59,2,6,'#5a3a20');R(74,48,10,8,'#ded4bc');R(75,47,8,1,'#c8bea6');R(88,50,8,6,'#5a4a3a');R(89,49,6,1,'#3a2e24');R(100,46,9,10,'#9a6a44');R(101,44,7,2,'#9a6a44');R(102,43,5,1,'#6b4426');   // 시렁
+ {const x=140,y=107,w=64;sh(x+2,w-4);R(x,y,w,5,'#8a4f26');R(x,y,w,1,'#b07040');R(x+2,y+5,w-4,3,'#6b3a1c');for(const xx of[x+4,x+w-8]){R(xx,y+8,4,22,'#7a4320');R(xx,y+8,1,22,'#9c5c2e')}R(x+8,y+24,w-16,2,'#6b3a1c');   // 탁자
+  R(x+10,y-3,10,3,'#ded4bc');R(x+12,y-4,6,1,'#c8bea6');R(x+28,y-6,3,6,'#5a4a3a');R(x+26,y-7,7,2,'#e0b040');R(x+40,y-3,18,3,'#efe0bc');R(x+39,y-4,2,4,'#7a4320');R(x+57,y-4,2,4,'#7a4320')}
+ R(216,70,2,64,'#5a3a20');R(212,132,10,3,'#5a3a20');R(211,70,12,2,'#5a3a20');R(214,66,6,4,'#e8dcc0');   // 등잔걸이
+ return ROOM.bg=c}
+function enterRoom(){try{sfxClick()}catch(_){}clearInterval(typing);queue=[];cur=null;held=null;
+ $('title').classList.remove('on');mode='room';ROOM.x=100;ROOM.dir=2;ROOM.walk=0;
+ $('place').firstChild.textContent='방 안';$('step').textContent='시험용';
+ $('who').textContent='안내';$('txt').textContent='◀ ▶ 좌우로 걷기 · ▲ 뒤돌기 · ▼ 앞보기 · [행동] 소년/소녀 바꾸기 · [뒤로] 메인 화면';$('more').hidden=true}
+function stepRoom(){const w=10*ROOM_S;
+ if(held==='left'){ROOM.dir=1;ROOM.x=Math.max(6,ROOM.x-.6);ROOM.walk++}
+ else if(held==='right'){ROOM.dir=2;ROOM.x=Math.min(240-6-w-6,ROOM.x+.6);ROOM.walk++}
+ else{if(held==='up')ROOM.dir=3;else if(held==='down')ROOM.dir=0;ROOM.walk=0}}
+function drawRoom(){ctx.drawImage(roomBg(),0,0);
+ const fl=(frame>>4)&1;r(216,62-fl,2,4+fl,'#ffcc33');r(216,60-fl,2,2,'#ff8a2a');r(169,96-fl,1,3+fl,'#ffcc33');r(169,94-fl,1,2,'#ff8a2a');   // 등잔 불꽃
+ const st=ROOM.walk?((ROOM.walk>>4)&1)+1:0;ctx.save();ctx.translate(Math.round(ROOM.x)-3*ROOM_S,ROOM_FLOOR-16*ROOM_S);ctx.scale(ROOM_S,ROOM_S);person(0,0,ROOM.dir,st,ROOM.girl?ROOM_LOOK.girl:ROOM_LOOK.boy);ctx.restore()}
 function toTitle(msg){
  FOL=null;
  try{BGM.play('field')}catch(_){}   // 메인 화면에서도 마을 배경음
@@ -2942,6 +2984,7 @@ function toTitle(msg){
 }
 function goBack(){
  if(rolling||fadeDir)return;
+ if(mode==='room'){toTitle();return}   // 방 안 → 메인 화면
  if(mode==='title'){if(!$('st2').hidden)toTitle();return}
  if(mode==='result')return;
  clearInterval(typing);queue=[];cur=null;held=null;$('ans').classList.remove('on');$('more').hidden=true;
@@ -2951,10 +2994,10 @@ function goBack(){
  mode='fade';fadeDir=1;fadeCb=()=>{load(h.q);P.x=P.fx=7;P.y=P.fy=6;P.dir=3;mode='play';
   say('안내','한 걸음 되돌아왔다. 다시 말을 걸어 대답을 바꿔 보자.')};
 }
-$('hback').onclick=goBack;
+$('hback').onclick=goBack;$('roomBtn').onclick=enterRoom;
 $('snd').onclick=()=>setSound(!soundOn);setSound(soundOn);
 window.onIntroEnd=()=>{if(mode==='title'){try{BGM.play('field')}catch(_){}}};   // 로고 영상이 끝나면 메인 화면 배경음
-{const t=()=>{if(mode==='title'){try{BGM.play('field')}catch(_){}}removeEventListener('pointerdown',t,true);removeEventListener('keydown',t,true)};   // 메인 화면 배경음: 브라우저가 소리를 막으므로 처음 누를 때 시작
+{const t=()=>{if(document.getElementById('splash'))return;if(mode==='title'){try{BGM.play('field')}catch(_){}}removeEventListener('pointerdown',t,true);removeEventListener('keydown',t,true)};   // 메인 화면 배경음: 브라우저가 소리를 막으므로 처음 누를 때 시작
  addEventListener('pointerdown',t,true);addEventListener('keydown',t,true)}
 /* ================= 게임 소개 (책) ================= */
 let BOOK=null;
