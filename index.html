@@ -2800,6 +2800,12 @@ const BGM=(()=>{
     if(bar>=4&&sb%3===0)INST.bass(t,m(r+12+(sb===6?7:0)),this.e8*2.4,.15,out);
     if(bar>=8&&sb%3===1)INST.pluck(t,m(r+36+[0,3,7,10][(sb/3|0)%4]),this.e8*1.5,.045,out);
     if(bar>=12&&sb%6===2)INST.saw(t,m(r+24),this.e8*.8,.03,out)}},
+  room:{title:'아담한 나의 집 (초가집의 오후)',e8:.3,bars:16,pad:{roots:[43,40,48,38,43,40,45,38],vol:.035},drums:[['쿵',0],['기',6],['방울',0]],drumVol:.32,drumSkip:(bar,st)=>bar%2===1&&st===0,   // 아담한 나의 집 전용: 느릿한 가야금 자장가 + 대금 + 풍경 소리
+   voices:[{inst:'pluck',vol:.12,notes:[[0,6,74],[6,3,71],[9,3,69],[12,9,67],[21,3,69],[24,3,71],[27,3,74],[30,6,76],[36,12,74],[48,6,79],[54,3,76],[57,3,74],[60,6,71],[66,6,74],[72,3,69],[75,3,71],[78,6,67],[84,12,69],
+                                     [96,6,71],[102,3,74],[105,3,76],[108,9,79],[117,3,76],[120,3,74],[123,3,71],[126,6,69],[132,12,71],[144,6,74],[150,3,71],[153,3,69],[156,6,67],[162,6,64],[168,3,69],[171,3,71],[174,6,69],[180,12,67]]},
+           {inst:'flute',vol:.055,notes:[[96,12,62],[108,12,64],[120,12,62],[132,12,59],[144,12,62],[156,12,59],[168,12,57],[180,12,55]]}],
+   extra(t,bar,sb,out){const C=[[55,59,62],[52,55,59],[48,55,60],[50,54,57],[55,59,62],[52,55,59],[57,60,64],[50,54,57]][bar%8];
+    if(sb%3===0)INST.pluck(t,m(C[(sb/3)%3]),3*this.e8,.045,out);if(bar%4===3&&sb===6)INST.bell(t,m(C[2]+24),4,.02,out)}},   // 잔잔한 가야금 받침 + 가끔 풍경
   sodo:{title:'하늘 아래 소도 (천상의 노래)',e8:.3,bars:8,pad:{roots:[50,47,45,50,43,45,47,50],vol:.06},drums:[['북',0]],drumVol:.3,
    voices:[{inst:'flute',vol:.08,notes:[[0,6,74],[6,6,78],[12,12,81],[24,6,83],[30,6,81],[36,12,78],[48,6,76],[54,6,78],[60,12,74],[72,6,71],[78,6,74],[84,12,76]]},
            {inst:'flute',vol:.04,notes:[[12,12,86],[36,12,90],[60,12,86],[84,12,88]]}],
@@ -2861,7 +2867,7 @@ const BGM=(()=>{
   }
  }
  const tick=()=>{if(cur)stepSong(cur,actx.currentTime+.25)};
- const LVL={field:.67,A:.44,B:.52,C:.41,D:.66,sodo:.52,techno:.41,Dtechno:.41,forge:.42,forge2:.42,forge3:.42,forge4:.42,forge5:.42,forge6:.36,danger:.26,Atechno:.33};   // 배경음 음량 맞춤: 모든 곡을 평균 약 -26.5dB(로고 영상 소리와 같은 크기)로, 효과음보다 한 발 뒤에서 들리게
+ const LVL={room:.78,field:.67,A:.44,B:.52,C:.41,D:.66,sodo:.52,techno:.41,Dtechno:.41,forge:.42,forge2:.42,forge3:.42,forge4:.42,forge5:.42,forge6:.36,danger:.26,Atechno:.33};   // 배경음 음량 맞춤: 모든 곡을 평균 약 -26.5dB(로고 영상 소리와 같은 크기)로, 효과음보다 한 발 뒤에서 들리게
  return{
   SONGS,stepSong,
   play(name){
@@ -3048,7 +3054,7 @@ function roomBg(){if(ROOM.bg)return ROOM.bg;const c=document.createElement('canv
  R(216,70,2,64,'#5a3a20');R(212,132,10,3,'#5a3a20');R(211,70,12,2,'#5a3a20');R(214,66,6,4,'#e8dcc0');   // 등잔걸이
  return ROOM.bg=c}
 function enterRoom(){try{sfxClick()}catch(_){}clearInterval(typing);queue=[];cur=null;held=null;
- $('title').classList.remove('on');mode='room';ROOM.x=100;ROOM.dir=2;ROOM.walk=0;ROOM.zone='-';ROOM.girl=!!PROG.lastGirl;checkMissions();
+ $('title').classList.remove('on');try{BGM.play('room')}catch(_){}mode='room';ROOM.x=100;ROOM.dir=2;ROOM.walk=0;ROOM.zone='-';ROOM.girl=!!PROG.lastGirl;checkMissions();
  $('place').firstChild.textContent='나의 집';$('step').textContent='아담한 초가집';
  $('who').textContent='안내';$('more').hidden=true}
 function stepRoom(){const w=10*ROOM_S;if(ROOM.panel){ROOM.walk=0;return}
