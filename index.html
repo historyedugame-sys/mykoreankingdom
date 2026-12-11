@@ -94,6 +94,19 @@ ol.log b,ol.log i.pt,.evp .src,.pick .btn{-webkit-text-stroke:.5px var(--bc);pai
 .title h1 b{font-weight:400}.title h1 .c1{color:var(--B)}.title h1 .c2{color:var(--A)}.title h1 .c3{color:var(--C)}.title h1 .c4{color:var(--D)}
 .infob{display:block;margin:14px auto 0;background:#0b0a08;color:#f3ead2;border:2px solid #6b5a3a;min-height:44px;min-width:150px;font-size:19px}
 .infob:hover{border-color:var(--gold)}
+.rpanel{position:fixed;left:0;right:0;bottom:0;z-index:58;display:none;justify-content:center;padding:10px;pointer-events:none}.rpanel.on{display:flex}   /* 방 안 장롱·탁자 창: 아래쪽에 띄워 캐릭터가 보이게 */
+.rpbox{pointer-events:auto;width:min(440px,100%);max-height:56vh;overflow:auto;background:#f6efdc;color:#2a1d14;border:4px solid #6b4426;border-radius:14px;padding:14px 14px 12px;box-shadow:0 8px 26px rgba(0,0,0,.55);word-break:keep-all}
+.rpbox h3{font:400 21px "Do Hyeon",system-ui;margin:0 0 10px;color:#7a2a1e;text-align:center}
+.rpg{display:flex;gap:8px;justify-content:center;margin-bottom:10px}.rpgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.rpbtn{appearance:none;border:2px solid #b89a6a;background:#fffaf0;color:#2a1d14;border-radius:10px;padding:7px 6px;font:400 17px "Do Hyeon",system-ui;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:84px}
+.rpbtn small{font:400 11.5px "Gowun Dodum",system-ui;opacity:.75}.rpbtn.sel{background:#2e3d86;border-color:#2e3d86;color:#fff}.rpbtn:disabled{opacity:.45;cursor:default}
+.rpn{text-align:center;margin:10px 0 0;font-size:14px;color:#6b4426}
+.rplist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.rplist li{background:#ece2c8;border-radius:9px;padding:7px 10px;opacity:.7}.rplist li.ok{background:#fff3c9;opacity:1;box-shadow:inset 0 0 0 2px #e0b040}
+.rplist b{display:block;font:400 17px "Do Hyeon",system-ui}.rplist small{display:block;font-size:13px;color:#5a4a3a;margin-top:1px}
+.rpclose{appearance:none;display:block;margin:12px auto 0;border:0;border-radius:10px;background:#f2b84b;color:#2b1a14;font:400 18px "Do Hyeon",system-ui;padding:7px 28px;cursor:pointer}
+.achBox{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:80;display:grid;gap:6px;pointer-events:none}
+.achT{background:#2b1a14;color:#fff3c9;border:2px solid #e0b040;border-radius:12px;padding:7px 16px;text-align:center;font:400 15px "Gowun Dodum",system-ui;box-shadow:0 6px 18px rgba(0,0,0,.5);animation:achIn .35s ease-out;transition:opacity .5s,transform .5s}
+.achT b{display:block;font:400 18px "Do Hyeon",system-ui;color:#f2b84b}.achT.out{opacity:0;transform:translateY(-8px)}@keyframes achIn{from{opacity:0;transform:translateY(-12px)}}
 .credit{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(8,8,14,.72);padding:18px}
 .credit.on{display:flex}
 .credit .cbox{position:relative;width:min(520px,100%);background:#f6efdc;color:#2a1d14;border:4px solid #6b4426;border-radius:14px;padding:26px 24px 22px;box-shadow:0 10px 30px rgba(0,0,0,.5);text-align:left;word-break:keep-all}
@@ -317,7 +330,7 @@ body.mgon canvas{touch-action:none}
   <div class="over title on" id="title">
    <p class="k" id="tk">심리테스트 RPG</p>
    <h1 id="th">나의 <span class="c1">나</span><span class="c3">라</span></h1>
-      <div class="step" id="st1"><div class="startbox"><button type="button" class="btn roomb" id="roomBtn">🏠 방 안 (시험)</button><button class="btn" id="boy">소년으로 시작</button><button class="btn g2" id="girl">소녀로 시작</button><button type="button" class="btn contb" id="cont">💾 이어하기<small id="contSub"></small></button><button type="button" class="btn infob" id="infoBtn">편집 정보</button></div><div class="natbox" id="natBox"></div></div>
+      <div class="step" id="st1"><div class="startbox"><button type="button" class="btn roomb" id="roomBtn">🏠 방 안 (시험)</button><button class="btn" id="boy">소년으로 시작</button><button class="btn g2" id="girl">소녀로 시작</button><button type="button" class="btn contb" id="cont">💾 이어하기<small id="contSub"></small></button><button type="button" class="btn infob" id="infoBtn">개발 정보</button></div><div class="natbox" id="natBox"></div></div>
       <div class="step" id="st2" hidden>
        <h2 id="nmTitle">주령구를 굴려 이름을 정해요</h2>
        <div class="jr-stage"><div class="jr" id="jr"><svg viewBox="0 0 120 120" aria-hidden="true">
@@ -336,6 +349,8 @@ body.mgon canvas{touch-action:none}
       </div>
   </div>
  </div>
+ <div class="rpanel" id="rpanel" role="dialog" aria-modal="false" aria-labelledby="rpH"><div class="rpbox"><h3 id="rpH"></h3><div id="rpB"></div><button type="button" class="rpclose" id="rpX">닫기</button></div></div>
+ <div class="achBox" id="achBox" aria-live="polite"></div>
  <div class="msg" id="msg">
   <div class="who" id="who">안내</div>
   <div class="txt" id="txt">마을 사람들의 물음에 답하면 ‘빨간 화살표가 가리키는 길’ 또는 ‘파란 화살표가 가리키는 길’이 열려요. 주인공을 고르는 대로 ‘나의 나라’를 찾는 여러분의 여행이 시작됩니다.</div>
@@ -359,7 +374,7 @@ body.mgon canvas{touch-action:none}
 
 <div class="credit" id="credit" role="dialog" aria-modal="true" aria-labelledby="creditH"><div class="cbox">
  <button type="button" class="cx" id="creditX" aria-label="닫기">✕</button>
- <h2 id="creditH">편집 정보</h2>
+ <h2 id="creditH">개발 정보</h2>
  <dl><dt>편집자</dt><dd>이주환 (수원 영덕중학교)</dd><dt>참고문헌</dt><dd><span class="nw">국사편찬위원회,</span> <span class="nw bk2">『중국정사조선전』</span></dd></dl>
  <p class="lic">본 콘텐츠는 역사 학습에 대한 흥미와 이해를 높이기 위해 제작된 교육용 게임입니다. 비영리 교육 목적의 활용은 허용하나 제작자의 사전 동의 없는 무단 수정, 재배포 및 상업적 이용을 금합니다.</p>
  <button type="button" class="btn cok" id="creditOk">닫기</button>
@@ -1671,13 +1686,13 @@ function stepNpc(){
 function askDress(dr,guide){   // 대화 뒤 보상: 옷·물건을 받을지 고르기 (고비, 걸루)
  mode='talk';
  say('안내',dr.ask,{q:true,choice:{yesLabel:dr.yesLabel||'갈아입는다',noLabel:dr.noLabel||'원래 옷을 입는다',
-  onYes:()=>{const{ask,yesLabel,noLabel,done,...look}=dr;Object.assign(heroLook,look);queue=[['안내',(done||'옷을 갈아입었습니다!')+' '+guide[1]]];runQueue()},
+  onYes:()=>{const{ask,yesLabel,noLabel,done,...look}=dr;Object.assign(heroLook,look);gotItem(dressItem(dr));queue=[['안내',(done||'옷을 갈아입었습니다!')+' '+guide[1]]];runQueue()},
   onNo:()=>{queue=[guide];runQueue()}}});
 }
 function askDance(){   // 제천 행사장: 모닥불 앞에서 함께 춤추기
  mode='talk';P.dir=1;queue=[];
  say(heroName,'나도 춤을 춰 볼까?',{q:true,choice:{yesLabel:'춤을 춘다',noLabel:'그만둔다',
-  onYes:()=>{P.dancing=true;mode='play';say('안내','모닥불 앞에서 마을 사람들과 함께 신나게 춤을 춥니다! 멈추려면 방향키를 누르세요.')},
+  onYes:()=>{P.dancing=true;perform('dance');mode='play';say('안내','모닥불 앞에서 마을 사람들과 함께 신나게 춤을 춥니다! 멈추려면 방향키를 누르세요.')},
   onNo:()=>{mode='play';coolUntil=performance.now()+450;say('안내','머리 위에 말풍선(...)이 있는 사람에게 말을 걸어 보세요.')}}});
 }
 function startFerry(yes){   // 곽리자고의 나루터: 배에 올라 강물을 따라 이동
@@ -1786,7 +1801,7 @@ function tollLines(dest){const g=tollGuard(dest),oth=VILL[dest==='U'?'L':'U'],n=
  return n===0?[[g,'동작 그만! 지금 당신 발가락이 우리 마을의 경계선을 넘어왔잖아?'],[g,'우리 ‘동예’에는 다른 마을의 영역을 함부로 침범하면 노비나 소, 말 등으로 배상해야 하는 ‘책화’라는 풍습이 있어.'],[g,`당신도 동예 사람이라면 마땅히 우리 풍습을 따라야겠지? 어서 ${oth}에 가서 소나 말 한 마리를 끌고 오도록 해!`],['안내',`${oth}의 소나 말을 바라보고 ‘행동’ 버튼을 누르면 고삐를 잡고 끌고 갈 수 있어요.`]]
   :n===1?[[g,'이봐! 당신 또 경계선을 넘어왔잖아?'],[g,'설마 ‘책화’가 무엇인지 잊어버린 건 아니겠지?'],[g,`이번에는 우리 마을의 경계를 침범했으니 그 대가를 또 치러야 해! 어서 ${oth}에서 소나 말을 한 마리 끌고 와!`],['안내',`왜 그러셨어요... ${oth}의 소나 말을 바라보고 ‘행동’ 버튼을 누르면 고삐를 잡고 끌고 갈 수 있어요.`]]
   :[[g,'기가 차는구먼... 도대체 몇 번째야?'],[g,'또다시 우리 마을의 경계를 침범했으니 이번에도 그 대가를 또 치러야 해! 굳이 말하지 않아도 뭘 해야 할지 알겠지?']]}
-function tollTalk(ext){mode='talk';if(ext.t==='p')ext.dir=[3,2,1,0][P.dir];ext.talked=true;lastTalk=ext;queue=tollLines(ext.tollG);runQueue()}
+function tollTalk(ext){metNpc(ext.name);mode='talk';if(ext.t==='p')ext.dir=[3,2,1,0][P.dir];ext.talked=true;lastTalk=ext;queue=tollLines(ext.tollG);runQueue()}
 function tollArrive(){   // 다리를 건너 이웃 마을 땅에 닿았을 때: 책화로 바칠 소·말이 없으면 그 마을 병사가 다리 쪽으로 밀쳐 냄
  if(!area||area.id!=='DONGYE')return false;const S=dySide(P.y);if(S==='B')return false;const from=area.lastSide||S;if(S===from){area.lastSide=S;return false}
  const L=area.lead;if(L&&L.home===from){tollPay();area.lastSide=S;return true}
@@ -1820,7 +1835,7 @@ function heroDrum(){return area&&area.id==='DONGYE'&&mode==='play'&&P.drumming&&
 function askDrum(){   // 동예 무천: 빈 진고 앞에서 북을 칠지 묻기
  mode='talk';P.dir=2;queue=[];
  say(heroName,'나도 북을 쳐 볼까?',{q:true,choice:{yesLabel:'북을 친다',noLabel:'그만둔다',
-  onYes:()=>{P.drumming=true;mode='play';say('안내','춤을 추는 동예 사람들을 위해 신명 나게 북을 칩니다! 멈추려면 방향키를 누르세요.')},
+  onYes:()=>{P.drumming=true;perform('drum');mode='play';say('안내','춤을 추는 동예 사람들을 위해 신명 나게 북을 칩니다! 멈추려면 방향키를 누르세요.')},
   onNo:()=>{mode='play';coolUntil=performance.now()+450}}});
 }   // 동예 무천: 진고 앞에 서면 주인공이 북을 침
 function setIdle(){clearInterval(typing);cur=null;$('more').hidden=true;$('ans').classList.remove('on');$('pick').classList.remove('on');$('msg').classList.add('idle')}   // 대화창에 귀면문만 띄움
@@ -1871,7 +1886,7 @@ function arrive(){
  if(!area.talked&&!area.th.tall&&Math.abs(P.x-area.npc.x)+Math.abs(P.y-area.npc.y)===1)talk();
 }
 function action(){
- if(mode==='room'){ROOM.girl=!ROOM.girl;return}   // 방 안: [행동]으로 소년·소녀 바꾸기
+ if(mode==='room'){if(ROOM.panel){rpClose();return}const z=roomZone();if(z)rpOpen(z);return}   // 방 안: 장롱 앞 → 치장 아이템, 탁자 앞 → 미션
  if(mode==='talk'){advance();return}
  if(PRE&&['duel','smith','bubble','arch'].includes(mode)){mgGo();return}
  if(mode==='duel'){duelAtk();return}
@@ -1890,7 +1905,7 @@ function action(){
  if(ext&&ext.catchMe){ext.noTurn=false;ext.act=null}   // 붙잡힐 때 일구는 일어서서 주인공을 바라봄
   if(ext&&ext.golQ&&QUEST.gol.on){golTalk(ext);return}
  if(ext&&ext.tollG){tollTalk(ext);return}   // 동예 다리 지키미
- if(ext){mode='talk';const od=ext.dir;if(ext.t==='p'&&!ext.ring&&!ext.lie&&!ext.noTurn)ext.dir=[3,2,1,0][P.dir];const again=ext.talked&&((ext.duel&&!ext.won)||(ext.archQ&&!ext.won)||(ext.smelt&&!QUEST.armor)||(ext.bead&&!QUEST.gok));ext._again=again;ext.talked=true;lastTalk=ext;const done=(ext.duel&&ext.won)||(ext.archQ&&ext.won)||(ext.smelt&&QUEST.armor)||(ext.bead&&QUEST.gok);queue=done?[]:again?[[ext.name,ext.bead?'다시 오셨군요!':'다시 왔군!']]:ext.line.filter(t=>typeof t==='string'||(CONDS[t.cond]&&CONDS[t.cond]())).map(t=>[ext.name,typeof t==='string'?t:t.t]);if(ext.turnAt!=null)queue.splice(ext.turnAt,0,()=>{ext.dir=[3,2,1,0][P.dir];runQueue()});if(ext.angryN){let c=0,i=0;for(;i<queue.length;i++)if(Array.isArray(queue[i])&&++c===ext.angryN)break;queue.splice(i+1,0,()=>{ext.angryN=0;runQueue()})}if(ext.general&&FOL)queue.push(()=>{FOL=null;QUEST.reported=true;queue=[['안내','두미지에게 일구를 넘겨주었습니다.']];runQueue()});   // 일구를 넘겨줌
+ if(ext){metNpc(ext.name);mode='talk';const od=ext.dir;if(ext.t==='p'&&!ext.ring&&!ext.lie&&!ext.noTurn)ext.dir=[3,2,1,0][P.dir];const again=ext.talked&&((ext.duel&&!ext.won)||(ext.archQ&&!ext.won)||(ext.smelt&&!QUEST.armor)||(ext.bead&&!QUEST.gok));ext._again=again;ext.talked=true;lastTalk=ext;const done=(ext.duel&&ext.won)||(ext.archQ&&ext.won)||(ext.smelt&&QUEST.armor)||(ext.bead&&QUEST.gok);queue=done?[]:again?[[ext.name,ext.bead?'다시 오셨군요!':'다시 왔군!']]:ext.line.filter(t=>typeof t==='string'||(CONDS[t.cond]&&CONDS[t.cond]())).map(t=>[ext.name,typeof t==='string'?t:t.t]);if(ext.turnAt!=null)queue.splice(ext.turnAt,0,()=>{ext.dir=[3,2,1,0][P.dir];runQueue()});if(ext.angryN){let c=0,i=0;for(;i<queue.length;i++)if(Array.isArray(queue[i])&&++c===ext.angryN)break;queue.splice(i+1,0,()=>{ext.angryN=0;runQueue()})}if(ext.general&&FOL)queue.push(()=>{FOL=null;QUEST.reported=true;queue=[['안내','두미지에게 일구를 넘겨주었습니다.']];runQueue()});   // 일구를 넘겨줌
    if(ext.golQ)queue.push(()=>{ext.dir=od;golStart()});else if(ext.voyage||ext.voyageBack)queue.push(()=>{ext.dir=od;askVoyage(ext)});else if(ext.archQ)queue.push(()=>askArch(ext));else if(ext.catchMe)queue.push(()=>catchFugitive(ext));else if(ext.bead)queue.push(()=>{ext.dir=od;askBead(ext)});else if(ext.gang)queue.push(()=>askGang(ext));else if(ext.smelt)queue.push(()=>{ext.dir=od;askSmelt(ext)});else if(ext.duel)queue.push(()=>{ext.dir=od;askDuel(ext)});else if(ext.quiz)queue.push(()=>showQuiz(ext.quiz,()=>{queue=(ext.quiz.after||[]).map(t=>[ext.name,t]);queue.push(()=>{ext.dir=od;if(ext.standAfter)ext.act=null;runQueue()});runQueue()}));else queue.push(()=>{ext.dir=od;runQueue()});runQueue();return}
  if(isNpc(P.x+dx,P.y+dy))talk();
  else if(area.th.npcAcross&&(()=>{let k=1;const tb=(x,y)=>area.objs.some(o=>['blank','ctable','ltable'].includes(o.t)&&x>=o.x&&x<o.x+(o.w||1)&&y>=o.y&&y<o.y+(o.h||1));while(k<4&&tb(P.x+dx*k,P.y+dy*k))k++;return k>1&&isNpc(P.x+dx*k,P.y+dy*k)})())talk()   // 탁상 너머의 국왕에게 말 걸기   // 상 너머의 국왕에게 말 걸기
@@ -1934,7 +1949,7 @@ function chaseBlock(x,y){   // 해안을 가로지르는 바다표범·사냥꾼
   if(Math.floor((hx+8)/T)===x&&Math.floor((Y+h.y+12)/T)===y)return true}
  return false}
 function golStart(){const g=QUEST.gol,ids=Object.keys(GOL_NM).sort(()=>Math.random()-.5);g.on=true;[10,11,12,13].forEach((x,i)=>g.map[x]=ids[i]);mode='talk';queue=[['안내','목곽 앞에 있는 임시로 조성한 흙무덤에서 가족의 유골을 하나씩 수습하세요. 그런 다음 목곽 안에 놓인 나무 조각상의 모습을 살펴보고 알맞은 위치에 유골을 모셔 주세요.']];runQueue()}
-function golTalk(e){const g=QUEST.gol,od=e.dir;e.talked=true;lastTalk=e;e.dir=[3,2,1,0][P.dir];mode='talk';queue=g.done?[[e.name,'그대 덕분에 우리 식구들이 이제 한 무덤 안에서 함께 잠들 수 있게 되었소. 부디 저승에서도 서로 의지하며 지낼 수 있기를... 참으로 고맙소.']]:g.pot?[[e.name,'그 솥을 목곽의 출입문 곁에 매달아 주시오. 떠나는 식구들에게 마지막으로 차려 주는 밥이라 생각하고 싶소...']]:g.bones?[[e.name,'고맙소... 덕분에 내 가족들의 유골을 힘들이지 않고 수습할 수 있었소...'],[e.name,'염치없지만 한 가지만 더 부탁해도 되겠소? 이 솥에 쌀을 담아 목곽의 출입문 곁에 매달아 주시오.'],[e.name,'저승으로 가는 길에 내 식구들이 굶지 않도록 말이오...'],()=>{g.pot=true;runQueue()}]:[[e.name,'흙무덤에서 유골을 수습한 다음 목곽 안으로 들어가 내 가족의 모습을 본뜬 나무 조각상 앞에 모셔 주시오...']];queue.push(()=>{e.dir=od;runQueue()});runQueue()}
+function golTalk(e){metNpc(e.name);const g=QUEST.gol,od=e.dir;e.talked=true;lastTalk=e;e.dir=[3,2,1,0][P.dir];mode='talk';queue=g.done?[[e.name,'그대 덕분에 우리 식구들이 이제 한 무덤 안에서 함께 잠들 수 있게 되었소. 부디 저승에서도 서로 의지하며 지낼 수 있기를... 참으로 고맙소.']]:g.pot?[[e.name,'그 솥을 목곽의 출입문 곁에 매달아 주시오. 떠나는 식구들에게 마지막으로 차려 주는 밥이라 생각하고 싶소...']]:g.bones?[[e.name,'고맙소... 덕분에 내 가족들의 유골을 힘들이지 않고 수습할 수 있었소...'],[e.name,'염치없지만 한 가지만 더 부탁해도 되겠소? 이 솥에 쌀을 담아 목곽의 출입문 곁에 매달아 주시오.'],[e.name,'저승으로 가는 길에 내 식구들이 굶지 않도록 말이오...'],()=>{g.pot=true;runQueue()}]:[[e.name,'흙무덤에서 유골을 수습한 다음 목곽 안으로 들어가 내 가족의 모습을 본뜬 나무 조각상 앞에 모셔 주시오...']];queue.push(()=>{e.dir=od;runQueue()});runQueue()}
 function golAct(tx,ty){const g=QUEST.gol;if(area.id!=='A'&&area.id!=='GOLGWAK')return false;
  if(area.id==='A'&&g.pot&&!g.done&&((tx>=9&&tx<=13&&ty>=19&&ty<=20)||(P.x>=8&&P.x<=14&&P.y>=18&&P.y<=21))){g.pot=false;g.done=true;const m=area.extras.find(e=>e.golQ);if(m)m.cry=false;try{sfxClick()}catch(_){};mode='talk';queue=[['안내','쌀을 담은 토기 솥을 목곽의 출입문 곁에 매달았습니다!'],['안내','옥저의 ‘가족 공동 무덤’이 완성되었어요. 파소와 다시 이야기를 나누세요.']];runQueue();return true}
  const o=area.objs.find(o=>o.x===tx&&o.y===ty&&(o.t==='gamae'||o.t==='bonebox'));if(!o)return false;
@@ -1984,11 +1999,11 @@ function rhNow(){const R=RH;if(R.audio){try{const b=BGM.heard();if(b!=null&&BGM.
 function clang(t,vol,hi){const c=actx;for(const[f,k]of[[hi?1180:960,1],[hi?2950:2410,.5],[hi?4330:3560,.3]]){const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(vol*k,t);g.gain.exponentialRampToValueAtTime(.001,t+(hi?.5:.35));o.connect(g).connect(master());o.start(t);o.stop(t+.55)}knock(t,vol*.8,1800)}
 function rhythmHit(){const R=RH;if(!R||R.end)return;R.swing=12;const now=rhNow();let best=null,bd=99;for(const n of R.notes){if(n.hit)continue;const d=Math.abs(now-n.b);if(d<=.3){best=n;bd=d;break}}   // 판정 구간 안의 가장 이른 불씨부터
  if(best&&bd<=.3){const pf=bd<=.13;best.hit=pf?2:1;R.hits++;if(pf)R.perf++;R.combo++;R.best=Math.max(R.best,R.combo);R.judge=pf?'완벽!':'좋아!';R.jT=26;R.spark=14;R.glow=10;try{clang(actx.currentTime+.005,pf?.32:.24,pf)}catch(_){}}
- else{R.judge='헛방!';R.jT=18;R.combo=0;try{knock(actx.currentTime+.01,.4,420)}catch(_){}}}
+ else{R.judge='헛방!';R.whiff=true;R.jT=18;R.combo=0;try{knock(actx.currentTime+.01,.4,420)}catch(_){}}}
 function stepRhythm(){const R=RH;if(!R)return;R.t++;if(R.jT)R.jT--;if(R.swing)R.swing--;if(R.spark)R.spark--;if(R.glow)R.glow--;
  if(R.end){if(!R.go&&R.end<=1)return;if(--R.end<=0)endRhythm();return}
  const now=rhNow();for(const n of R.notes)if(!n.hit&&now>n.b+.3){n.hit=-1;R.judge='놓침';R.jT=16;R.combo=0}
- if(R.notes.every(n=>n.hit)&&now>64.2){R.ok=R.hits>=Math.ceil(R.notes.length*.7);R.end=120;if(R.ok)celebrate();else lament()}}
+ if(R.notes.every(n=>n.hit)&&now>64.2){R.ok=R.hits>=Math.ceil(R.notes.length*.7);if(R.hits===R.notes.length&&!R.whiff)achieve('forge');R.end=120;if(R.ok)celebrate();else lament()}}
 function endRhythm(){mgOff();const R=RH;RH=null;$('smeltbar').classList.remove('on');try{BGM.stop();if(R.prev)BGM.play(R.prev)}catch(_){}mode='talk';
  const first=!QUEST.armor;if(R.ok){QUEST.armor=true;queue=[[R.ext.name,'훌륭하네! 망치질 솜씨가 제법이군. 이만한 덩이쇠라면 천신께 올릴 제물로도 손색이 없겠어!']]}
  else queue=[()=>askSmelt(R.ext,`${R.notes.length}번 중 ${R.hits}번밖에 맞히지 못했군. 망치질에도 장단이 있는 법이라네. 다시 덩이쇠를 두드려 보겠나?`)];if(R.ok&&first&&QUEST.gok)queue.push(BOTH_MSG);runQueue()}
@@ -2107,9 +2122,9 @@ function stepArch(){const A=AR;if(!A)return;const cw=LW;for(const f of A.fx){f.t
  for(const b of A.birds){if(b.fall){b.fall++;b.y+=1+b.fall*.12;b.x+=b.vx*.3}else{b.x+=b.vx;b.y+=Math.sin((A.t+b.ph*20)/18)*.25}}
  for(const a of A.arrows){if(!a.live)continue;a.x+=a.vx;a.y+=a.vy;if(a.y<-10||a.x<-10||a.x>cw+10){a.live=0;continue}
   const b=A.birds.find(b=>!b.fall&&Math.abs(b.x-a.x)<12&&Math.abs(b.y-a.y)<9);
-  if(b){a.live=0;b.fall=1;const v=BIRD[b.k].v;A.score=Math.max(0,A.score+v);if(v>0)A.hit++;A.fx.push({x:b.x,y:b.y-8,t:44,s:(v>0?'+':'')+v+' '+BIRD[b.k].nm+(v<0?'... 앗!':'!'),c:b.k==='gold'?'#ffd23a':v<0?'#ffb27a':'#fff'});try{knock(actx.currentTime+.01,v>0?.8:.5,v>0?900:300)}catch(_){}}}
+  if(b){a.live=0;b.fall=1;A.any=(A.any||0)+1;const v=BIRD[b.k].v;A.score=Math.max(0,A.score+v);if(v>0)A.hit++;A.fx.push({x:b.x,y:b.y-8,t:44,s:(v>0?'+':'')+v+' '+BIRD[b.k].nm+(v<0?'... 앗!':'!'),c:b.k==='gold'?'#ffd23a':v<0?'#ffb27a':'#fff'});try{knock(actx.currentTime+.01,v>0?.8:.5,v>0?900:300)}catch(_){}}}
  A.arrows=A.arrows.filter(a=>a.live);A.birds=A.birds.filter(b=>b.y<LH+10&&b.x>-30&&b.x<cw+30);
- if(!A.end&&A.left<=0&&!A.arrows.length){A.win=A.score>=ARCH_GOAL;A.end=130;if(A.win)celebrate();else lament()}
+ if(!A.end&&A.left<=0&&!A.arrows.length){A.win=A.score>=ARCH_GOAL;if(A.any===ARCH_N)achieve('arch');A.end=130;if(A.win)celebrate();else lament()}
  if(A.end&&!(!A.go&&A.end<=1)&&--A.end<=0)endArch()}
 function endArch(){mgOff();$('smeltbar').classList.remove('on');$('sbtn').textContent='풀무질';const A=AR;AR=null;mode='talk';const nm=A.ext.name;
  if(A.win){const firstW=!A.ext.won;A.ext.won=true;queue=[['안내',`단궁으로 ${A.score}마리의 새를 사냥하는 데 성공했습니다.`],[nm,!firstW?'역시나! 자넨 언제 봐도 단궁을 잘 다루는군.':A.score>=18?'하하하! 대단하군! ‘고구려’의 명궁인 ‘주몽’이 환생한 줄 알았네! 이 정도 실력이면 나도 긴장해야겠는걸?':'아직 내 실력에는 미치지 못하지만... 그래도 제법이군! ‘동예’의 단궁이 자네에게 잘 맞는 모양이야.']];
@@ -2138,7 +2153,7 @@ function drawArch(){const A=AR,cw=LW,ch=LH,f=frame;
  if(A.t<90&&!A.end&&!PRE){ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeText('새를 맞혀라!',cw/2,ch/2+10);ctx.fillStyle='#fff4a8';ctx.fillText('새를 맞혀라!',cw/2,ch/2+10);ctx.textAlign='left'}
  if(A.end&&A.end<100){ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(0,ch/2-14,cw,34);ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#1a1a1a';ctx.strokeText(A.win?`${A.score}마리! 사냥 성공!`:`${A.score}마리... 아쉬워요!`,cw/2,ch/2+9);ctx.fillStyle=A.win?'#ffd23a':'#cfd6dd';ctx.fillText(A.win?`${A.score}마리! 사냥 성공!`:`${A.score}마리... 아쉬워요!`,cw/2,ch/2+9);ctx.textAlign='left'}}
 function giveBow(){mode='talk';say('안내','중모가 ‘동예’의 단궁을 건네주었습니다. 단단하고 반짝이는 박달나무로 만들었습니다. 손에 들고 다닐까요?',{q:true,choice:{yesLabel:'손에 든다',noLabel:'받지 않는다',   // 단궁 받기
- onYes:()=>{heroLook={...heroLook,weapon:'bow'};queue=[['안내','동예의 단궁을 손에 들었습니다!']];runQueue()},
+ onYes:()=>{heroLook={...heroLook,weapon:'bow'};gotItem('bow');checkMissions();queue=[['안내','동예의 단궁을 손에 들었습니다!']];runQueue()},
  onNo:()=>{queue=[];runQueue()}}})}
 function bowShoot(){const d=[[0,1],[-1,0],[1,0],[0,-1]][P.dir];P.shots=P.shots||[];P.shoot=12;   // 단궁: 바라보는 쪽으로 화살을 쏨
  P.shots.push({x:P.x*T+8,y:P.y*T+8,dx:d[0],dy:d[1],n:0,stuck:0});try{ac();whoosh(actx.currentTime+.01,.22)}catch(_){}}
@@ -2166,7 +2181,7 @@ function askGang(ext){
   onYes:()=>startGang(ext),onNo:()=>{queue=[[ext.name,'언제든 함께 추고 싶으면 말씀하세요!']];runQueue()}}});
 }
 function gangSpace(n){const ms=area.extras.filter(e=>e.ring);ms.forEach(e=>{if(e.ang==null)e.ang=e.ring.i*2*Math.PI/e.ring.n});ms.sort((a,b)=>a.ang-b.ang);const base=ms[0].ang;ms.forEach((e,k)=>{e.ang=base+k*2*Math.PI/n;e.ring.n=n});return base}
-function startGang(ext){
+function startGang(ext){perform('gang');
  const base=gangSpace(9),g=ext.ring;
  GANG={g,nm:ext.name,ang:base+8*2*Math.PI/9,prev:BGM.name,back:[P.x,P.y,P.dir],px:null,py:null};
  mode='gang';cur=null;queue=[];held=null;clearInterval(typing);
@@ -2179,7 +2194,7 @@ function endGang(){
  [P.x,P.y,P.dir]=G.back;P.fx=P.x;P.fy=P.y;P.t=1;
  try{if(G.prev)BGM.play(G.prev)}catch(_){}
  mode='talk';queue=[['안내','춤을 마치고 무리 밖으로 나왔습니다.']];
- if(!QUEST.beadGiven){QUEST.beadGiven=true;queue.push([G.nm,'정녕... 가슴이 벅차오르는 춤사위였습니다...'],()=>say('안내','타마리가 알록달록한 구슬 목걸이를 건네주었습니다. 목에 걸까요?',{q:true,choice:{yesLabel:'목에 건다',noLabel:'걸지 않는다',onYes:()=>{heroLook={...heroLook,beads:'gok'};queue=[['안내','구슬 목걸이를 목에 걸었습니다!']];runQueue()},onNo:()=>{queue=[];runQueue()}}}))}
+ if(!QUEST.beadGiven){QUEST.beadGiven=true;queue.push([G.nm,'정녕... 가슴이 벅차오르는 춤사위였습니다...'],()=>say('안내','타마리가 알록달록한 구슬 목걸이를 건네주었습니다. 목에 걸까요?',{q:true,choice:{yesLabel:'목에 건다',noLabel:'걸지 않는다',onYes:()=>{heroLook={...heroLook,beads:'gok'};gotItem('beads');checkMissions();queue=[['안내','구슬 목걸이를 목에 걸었습니다!']];runQueue()},onNo:()=>{queue=[];runQueue()}}}))}
  runQueue();
 }
 /* 칼싸움 대련 (고구려 성 밖 수련장) */
@@ -2422,6 +2437,7 @@ const eul=w=>{const c=w.replace(/[^가-힣]+$/,'').slice(-1).charCodeAt(0)-0xac0
 function talk(){
  if(mode!=='play')return;
  faceNpc();mode='talk';const d=area.def,nm=d.npc.role?`${d.npc.name} (${d.npc.role})`:d.npc.name;
+ if(area.id!=='DONGYE'||leftTalk()<=0)metNpc(d.npc.name);
  if(area.id==='DONGYE'&&leftTalk()>0){queue=[['안내',`아직 이야기를 마무리하지 않은 사람이 ${leftTalk()}명 있습니다. 머리 위에 말풍선(...)이 있는 사람들과 모두 이야기를 나누면 ${eul(d.npc.nameQ||d.npc.name)} 만날 수 있어요.`]];runQueue();return}
  if(area.def.sub&&area.id!=='SODO'){queue=[...d.talk.map(t=>[nm,t]),()=>{area.talked=true;if(area.def.final)finishNation(area.def.final);else{mode='play';runQueue()}}];runQueue();return}
  if(area.def.sub){if(QUEST.caught){area.fortuneSeen=true;queue=[[nm,'자네 덕분에 신성한 소도를 더럽히던 죄인을 끌어낼 수 있었네. 천신께서도 기뻐하실 걸세. 참으로 고맙네!'],()=>askFortune(nm)];runQueue();return}
@@ -2436,7 +2452,7 @@ function answer(yes){
  if(!cur||!cur.q||!cur.done)return;sfxClick();
  if(cur.choice){const ch=cur.choice,c0=cur;$('ans').classList.remove('on');cur.q=false;cur.choice=null;(yes?ch.onYes:ch.onNo)();if(mode==='play'&&cur===c0)setIdle();return}
  const d=area.def,c=yes?d.yes:d.no;
- hist.push({q:area.id,yes});if(!PROG.seen.includes(area.id)){PROG.seen.push(area.id);saveProg()}area.answered=true;area.talked=true;area.open=yes?'yes':'no';
+ hist.push({q:area.id,yes});if(!PROG.seen.includes(area.id)){PROG.seen.push(area.id);saveProg()}checkMissions();area.answered=true;area.talked=true;area.open=yes?'yes':'no';
  $('ans').classList.remove('on');cur.q=false;
  if(d.ambush)BGM.play('field');   // 도적 고개: 선택하고 마로가 대답할 때 배경음을 원래대로
  queue=[[d.npc.role?`${d.npc.name} (${d.npc.role})`:d.npc.name,c.say],['안내',hist.length>=plan.length?`${yes?'빨간':'파란'} 화살표 쪽 길이 열렸습니다! 이제 나와 어울리는 나라를 확인하러 갑시다.`:`새로운 길이 열렸습니다. 통통 튀는 ${yes?'빨간':'파란'} 화살표를 향해 이동하세요.`]];
@@ -2445,7 +2461,9 @@ function answer(yes){
  if(d.ambush&&heroBase){   // 도적 고개: 그동안 받은 환두대도·투구·고비의 옷을 빼앗김
   const lost=[];if(heroLook.weapon==='sword')lost.push('철제 환두대도');if(heroLook.weapon==='bow')lost.push('동예의 단궁');if(heroLook.hat==='ironhelm')lost.push('철제 투구');if(heroLook.hat==='goldcrown')lost.push('불꽃무늬 금관');
   if(['top','bottom','skirt','skirtPattern','sash','dots'].some(k=>heroLook[k]!==heroBase[k]))lost.push('고비에게 받은 옷');
-  if(lost.length&&Math.random()<.6){const guide=queue.pop(),nm=`${d.npc.name} (${d.npc.role})`;   // 빼앗길 확률 60%
+  const robbed=lost.length&&Math.random()<.6;if(!robbed)achieve('beggar');   // 상거지: 빼앗기지 않고 통과
+  if(robbed){const guide=queue.pop(),nm=`${d.npc.name} (${d.npc.role})`;   // 빼앗길 확률 60%
+   loseItems();achieve('maro');
 
    queue.push([nm,'그래도 빈손으로 보내 줄 수는 없지! 걸치고 있는 쓸 만한 것들은 몽땅 내놓고 가라!'],()=>{heroLook={...heroBase};runQueue()},['안내',`마로 일당에게 ${lost.join(', ')}${batchim(lost[lost.length-1])?'을':'를'} 빼앗겼습니다.`],guide)}}
  if(d.ambush)queue.push(()=>{
@@ -2477,7 +2495,7 @@ function showPick(t){
   b.onclick=e=>{e.stopPropagation();box.classList.remove('on');tieChosen=k;tieFate=false;endTest(k)};box.append(b)}
  {const b=document.createElement('button');b.className='btn';b.style.background='#f2b84b';b.style.color='#2b1a14';b.style.setProperty('--bc','#f2b84b');   // 맨 아래: 운명에 맡기기 (점수가 같은 나라 중 무작위)
   b.textContent='운명에 맡기겠다';const sm=document.createElement('small');sm.textContent='하늘이 이끄시는 대로 결정된 나의 나라';b.append(sm);
-  b.onclick=e=>{e.stopPropagation();box.classList.remove('on');const k=t[Math.random()*t.length|0];tieChosen=k;tieFate=true;endTest(k)};box.append(b)}
+  b.onclick=e=>{e.stopPropagation();box.classList.remove('on');const k=t[Math.random()*t.length|0];tieChosen=k;tieFate=true;achieve('fate');endTest(k)};box.append(b)}
  box.classList.add('on');$('more').hidden=true;
 }
 function proceed(){   // 다음 마을로, 또는 마지막이면 나라로 (동점이면 학생이 직접 고름)
@@ -2602,10 +2620,10 @@ function resume(){const d=readSave();if(!d){contBtn();say('안내','아직 저�
 }
 /* ================= 진행 순서: 1부(심리테스트) → 결과 화면 → 2부(나의 나라 이해하기) =================
    PROG(오래 보관): unlock — 심리테스트 결과로 열린 나라와 그때의 주인공 / done — 지도자와 대화를 마친 나라 / tests — 끝까지 마친 심리테스트 수 */
-const PROG_KEY='ongo-nara-prog';let PROG={unlock:{},done:{},tests:0,seen:[]},RUN={skip:false};
-try{const o=JSON.parse(localStorage.getItem(PROG_KEY)||'null');if(o)PROG={unlock:o.unlock||{},done:o.done||{},tests:o.tests||0,seen:o.seen||[]}}catch(_){}
+const PROG_KEY='ongo-nara-prog';const progNew=()=>({unlock:{},done:{},tests:0,seen:[],closet:[],ach:{},rolls:0,played:{},met:{}});let PROG=progNew(),RUN={skip:false};   // closet: 장롱 속 치장 아이템 · ach: 달성한 미션 · met: 나라별 대화한 NPC
+try{const o=JSON.parse(localStorage.getItem(PROG_KEY)||'null');if(o)PROG={...progNew(),...o}}catch(_){}
 function saveProg(){try{localStorage.setItem(PROG_KEY,JSON.stringify(PROG))}catch(_){}}
-function endTest(k){   // 1부 끝 → 결과 화면 (나라 해금)
+function endTest(k){checkMissions();   // 1부 끝 → 결과 화면 (나라 해금)
  PROG.tests++;PROG.unlock[k]={name:heroName,girl:heroGirl,look:{...heroLook},base:{...heroBase}};saveProg();
  try{localStorage.removeItem(SAVE_KEY)}catch(_){}   // 끝난 심리테스트로는 이어하기로 돌아갈 수 없게 (동점에서 다른 나라를 또 고르는 일 방지)
  mode='result';held=null;const bo=$('blackout');bo.classList.add('on');   // ① 0.8초 동안 어두워짐
@@ -2621,7 +2639,7 @@ function finishNation(k){   // 지도자와 대화를 마침 → 정착 안내 �
 }
 function resetAll(){   // 지금까지의 여정 초기화: 해금한 나라·정착 기록·가 본 마을·이어하기 저장 (소리 설정은 그대로)
  say('안내','지금까지의 여정을 모두 지울까요? 해금한 나라, 정착 기록, 이어하기 저장이 모두 사라지고 되돌릴 수 없어요.',{q:true,choice:{yesLabel:'초기화하기',noLabel:'취소',
-  onYes:()=>{try{localStorage.removeItem(PROG_KEY);localStorage.removeItem(SAVE_KEY)}catch(_){}PROG={unlock:{},done:{},tests:0,seen:[]};natBtns();contBtn();say('안내','초기화했습니다. 처음부터 새롭게 여정을 시작해 보세요.')},
+  onYes:()=>{try{localStorage.removeItem(PROG_KEY);localStorage.removeItem(SAVE_KEY)}catch(_){}PROG=progNew();natBtns();contBtn();say('안내','초기화했습니다. 처음부터 새롭게 여정을 시작해 보세요.')},
   onNo:()=>say('안내','초기화를 취소했습니다.')}})}
 const NAT_BTN=['A','B','C','D'];   // 메인 화면 버튼 순서: 옥저·동예, 고구려, 부여, 삼한
 function natBtns(){const box=$('natBox');if(!box)return;box.innerHTML='';
@@ -2877,14 +2895,15 @@ function diceSound(ms){
 }
 function fitHint(){const h=$('hint');h.style.fontSize='';let f=parseFloat(getComputedStyle(h).fontSize);while(h.scrollWidth>h.clientWidth+1&&f>10.5){f-=.5;h.style.fontSize=f+'px'}}
 function roll(){
- if(rolling||rolled)return;rolling=true;diceSound(1400);
+ if(rolling)return;rolling=true;diceSound(1400);   // 마음에 드는 이름이 나올 때까지 여러 번 굴릴 수 있음
  const list=NAMES[heroGirl?'girl':'boy'],pool=list.filter(x=>x!==rolled),pick=pool[Math.floor(Math.random()*pool.length)];
  $('roll').disabled=true;$('go').hidden=true;$('hint').style.fontSize='';$('hint').textContent='데구르르...';
  const rnd=a=>a[Math.floor(Math.random()*a.length)];
  const tick=setInterval(()=>{setJr(rnd(list).n);$('jrTop').textContent=rnd(JR_FACES);$('jrSide').textContent=rnd(JR_FACES)},70);
  const done=()=>{clearInterval(tick);rolling=false;rolled=pick;heroName=pick.n;setJr(pick.n);
   const h=$('hint');h.textContent='';const b=document.createElement('b');b.textContent=pick.k;b.style.background=KCOL[pick.k]||'#b9ad8f';const t=document.createElement('span');t.textContent=pick.d;h.append(b,t);fitHint();
-  $('roll').hidden=true;$('go').hidden=false;$('go').focus()};
+  $('roll').hidden=false;$('roll').disabled=false;$('roll').textContent='다시 굴리기';$('go').hidden=false;$('go').focus();
+  PROG.rolls=(PROG.rolls||0)+1;saveProg();if(PROG.rolls>=8)achieve('rolls')};
  const el=$('jr');
  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!el.animate){setTimeout(done,400);return}
  const turns=(2+Math.floor(Math.random()*2))*360;
@@ -2899,7 +2918,8 @@ function roll(){
 function start(){
  BGM.play('field');
  try{localStorage.removeItem(SAVE_KEY)}catch(_){}SUBRET=null;RUN.skip=PROG.tests>=1;   // 새 게임: 이전 저장 지움 · 두 번째 심리테스트부터 대사 건너뛰기
- hist=[];plan=makePlan();tieChosen=null;homeRes=null;natDone.clear();QUEST={armor:false,gok:false,caught:false,chun:false,gol:{on:false,map:{},dug:{},placed:{},carry:null,bones:false,pot:false,done:false}};$('title').classList.remove('on');$('res').classList.remove('on');
+ PROG.played[heroGirl?'girl':'boy']=1;PROG.lastGirl=heroGirl;saveProg();if(PROG.played.boy&&PROG.played.girl)achieve('both');
+ hist=[];plan=makePlan();tieChosen=null;homeRes=null;natDone.clear();QUEST={fresh:[],armor:false,gok:false,caught:false,chun:false,gol:{on:false,map:{},dug:{},placed:{},carry:null,bones:false,pot:false,done:false}};$('title').classList.remove('on');$('res').classList.remove('on');
  load('q1');mode='talk';queue=INTRO.map(t=>['나레이션',t]);
  queue.push(['안내','방향키로 걷다가 마을 또는 나라별 NPC 옆에 서면 대화가 시작됩니다.']);runQueue();
 }
@@ -2907,8 +2927,8 @@ function start(){
 $('boy').onclick=()=>pickGender(false);$('girl').onclick=()=>pickGender(true);
 $('roll').onclick=roll;
 $('qok').onclick=quizOk;
-/* 편집 정보 창 */
-function creditOpen(){$('credit').classList.add('on');try{sfxClick()}catch(_){}setTimeout(()=>$('creditOk').focus(),0)}
+/* 개발 정보 창 */
+function creditOpen(){$('credit').classList.add('on');achieve('dev');try{sfxClick()}catch(_){}setTimeout(()=>$('creditOk').focus(),0)}
 function creditClose(){$('credit').classList.remove('on');try{$('infoBtn').focus()}catch(_){}}
 $('infoBtn').onclick=creditOpen;$('creditX').onclick=creditClose;$('creditOk').onclick=creditClose;
 $('credit').addEventListener('click',e=>{if(e.target===$('credit'))creditClose()});
@@ -2935,8 +2955,57 @@ if($('testGog'))$('testGog').onclick=()=>{   // [시험용] 고구려 맵 바로
  $('title').classList.remove('on');$('res').classList.remove('on');mode='play';load('B')};
 $('go').onclick=()=>{if(rolled&&!rolling){$('title').classList.remove('naming');start()}};
 $('cont').onclick=()=>{try{sfxClick()}catch(_){}resume()};$('resetBtn').onclick=()=>{if(mode==='title')resetAll()};contBtn();natBtns();
+/* ===== 장롱 속 치장 아이템 · 미션 ===== */
+const ITEMS=[{id:'crown',nm:'불꽃무늬 금관',slot:'hat',v:'goldcrown'},{id:'sword',nm:'철제 환두대도',slot:'weapon',v:'sword'},{id:'helm',nm:'철제 투구',slot:'hat',v:'ironhelm'},{id:'white',nm:'흰옷',slot:'cloth'},
+ {id:'saekdong',nm:'색동주름치마',slot:'cloth',girlOnly:true},{id:'black',nm:'검은 옷',slot:'cloth'},{id:'bow',nm:'동예의 단궁',slot:'weapon',v:'bow'},{id:'beads',nm:'구슬 목걸이',slot:'beads',v:'gok'}];
+const CLOTH={white:{boy:{top:'#f6f3ea',bottom:'#e6e0cf'},girl:{top:'#f6f3ea',bottom:'#efe9da',skirtPattern:null,sash:'#d8cfb8'}},black:{boy:{top:'#26252a',bottom:'#1c1b20'},girl:{top:'#26252a',bottom:'#1c1b20'}},saekdong:{girl:{skirtPattern:'saekdong',sash:'#c0392b'}}};
+function dressItem(dr){return dr.hat==='goldcrown'?'crown':dr.hat==='ironhelm'?'helm':dr.weapon==='sword'?'sword':dr.skirtPattern==='saekdong'?'saekdong':dr.top==='#26252a'?'black':dr.top==='#f6f3ea'?'white':null}
+function gotItem(id){if(!id)return;if(!PROG.closet.includes(id)){PROG.closet.push(id);(QUEST.fresh=QUEST.fresh||[]).push(id);saveProg()}}   // 이번 판에 처음 얻은 것은 fresh에 표시 (도적 고개에서 빼앗기면 장롱에서 빠짐)
+function loseItems(){const L=heroLook,ids=[];if(L.weapon==='sword')ids.push('sword');if(L.weapon==='bow')ids.push('bow');if(L.hat==='ironhelm')ids.push('helm');if(L.hat==='goldcrown')ids.push('crown');
+ if(L.skirtPattern==='saekdong')ids.push('saekdong');else if(L.top==='#26252a')ids.push('black');else if(L.top==='#f6f3ea')ids.push('white');
+ const fr=QUEST.fresh||[];for(const id of ids)if(fr.includes(id)){PROG.closet=PROG.closet.filter(x=>x!==id);QUEST.fresh=fr.filter(x=>x!==id)}saveProg()}
+const MISSIONS=[
+ ['wear','오늘 뭐 입지?','치장 아이템 8가지 모두 수집하기'],['iron','철기 문화의 보급','‘철제 환두대도’와 ‘철제 투구’를 모두 수집하기'],
+ ['adv7','모험의 끝','7개 마을을 방문하기'],['adv12','진정한 모험의 끝','12개의 마을을 모두 방문하기'],['fate','이 나라는 내운명','‘운명에 맡기겠다’에 따라 나의 나라 결정하기'],
+ ['natC','‘부여’ 만세','‘부여’의 모든 NPC와 대화하기'],['natB','‘고구려’ 만세','‘고구려’의 모든 NPC와 대화하기'],['natD','‘삼한’ 만세','‘삼한’의 모든 NPC와 대화하기'],
+ ['natA','‘옥저 · 동예’ 만세','‘옥저’와 ‘동예’의 모든 NPC와 대화하기'],['natAll','여러 나라의 성장','모든 나라의 모든 NPC와 대화하기'],
+ ['maro','괴도 마로','최초로 도적 고개에서 마로 일당에게 아이템 뺏기기'],['beggar','상거지','도적 고개에서 마로 일당에게 아이템 뺏기지 않은 채 통과하기'],
+ ['rolls','너의 ‘진짜’ 이름은?','주령구 굴리기 8회 실시하기'],['both','정체성의 혼란','소년과 소녀 모두 플레이하기'],['dev','위대하신(?) 창조자','개발 정보 누르기'],
+ ['forge','최고급 덩이쇠','삼한에서 덩이쇠 제련할 때, ‘헛방’ 없이 모두 명중하기'],['arch','백발백중','동예에서 단궁을 쏠 때, 새를 한 번도 놓치지 않기'],
+ ['music','음악의 신','게임에 구현된 춤과 북 연주를 모두 수행하기']];
+function perform(k){const pf=PROG.perf=PROG.perf||{};if(!pf[k]){pf[k]=1;saveProg()}if(pf.dance&&pf.drum&&pf.gang)achieve('music')}   // 음악의 신: 춤·북·강강술래
+const NAT_MAPS={C:['C'],B:['B'],D:['D','SODO'],A:['A','DONGYE']};let NPC_ALL=null;
+function npcAll(){if(NPC_ALL)return NPC_ALL;NPC_ALL={};const keep=area,kh=H;
+ for(const id of['A','B','C','D','DONGYE','SODO']){try{const a=buildArea(id),set=new Set();if(a.def.npc&&a.def.npc.name)set.add(a.def.npc.name);for(const e of a.extras)if(e.line&&e.name)set.add(e.name);NPC_ALL[id]=[...set]}catch(_){NPC_ALL[id]=[]}}
+ area=keep;H=kh;return NPC_ALL}
+function metNpc(nm){if(!area||!nm||!['A','B','C','D','DONGYE','SODO'].includes(area.id))return;const m=PROG.met[area.id]=PROG.met[area.id]||[];if(!m.includes(nm)){m.push(nm);saveProg();checkMissions()}}
+function natMet(k){const all=npcAll();return NAT_MAPS[k].every(id=>(all[id]||[]).length>0&&all[id].every(n=>(PROG.met[id]||[]).includes(n)))}
+// 미션 확인: 심리테스트 중에 새로 얻은 아이템은 1부가 끝난 뒤(도적 고개를 지난 뒤)에 인정
+function checkMissions(){const fr=(typeof QUEST!=='undefined'&&QUEST&&QUEST.fresh)||[],safe=plan&&hist&&hist.length>=plan.length&&plan.length>0,c=PROG.closet.filter(id=>safe||!fr.includes(id));if(ITEMS.every(it=>c.includes(it.id)))achieve('wear');if(c.includes('sword')&&c.includes('helm'))achieve('iron');
+ if(PROG.seen.length>=7)achieve('adv7');if(PROG.seen.length>=12)achieve('adv12');
+ let all=true;for(const k of'CBDA'){if(natMet(k))achieve('nat'+k);else all=false}if(all)achieve('natAll')}
+function achieve(id){if(PROG.ach[id])return;PROG.ach[id]=Date.now();saveProg();const m=MISSIONS.find(x=>x[0]===id);if(!m)return;   // 한 번 달성한 미션은 그대로 남음
+ const t=document.createElement('div');t.className='achT';t.innerHTML='<b>🏅 미션 달성!</b>';const sp=document.createElement('span');sp.textContent=m[1];t.append(sp);$('achBox').append(t);
+ try{jingle()}catch(_){}setTimeout(()=>t.classList.add('out'),2600);setTimeout(()=>t.remove(),3200)}
+/* 방 안 장롱·탁자 창 */
+function roomZone(){const cx=ROOM.x+15;return cx<72?'closet':cx>134&&cx<212?'table':null}
+function roomLook(){const g=ROOM.girl,L={...(g?ROOM_LOOK.girl:ROOM_LOOK.boy)},W=ROOM.wear;
+ for(const it of ITEMS){if(W[it.slot]!==it.id)continue;if(it.slot==='cloth')Object.assign(L,CLOTH[it.id][g?'girl':'boy']||{});else L[it.slot]=it.v}return L}
+function rpOpen(kind){const P2=$('rpanel'),B=$('rpB');B.textContent='';held=null;ROOM.panel=kind;P2.classList.add('on');
+ if(kind==='closet'){$('rpH').textContent='장롱 — 치장 아이템 입어 보기';
+  const gs=document.createElement('div');gs.className='rpg';for(const[g,nm]of[[false,'소년'],[true,'소녀']]){const b=document.createElement('button');b.type='button';b.className='rpbtn'+(ROOM.girl===g?' sel':'');b.textContent=nm;b.onclick=()=>{ROOM.girl=g;if(!g&&ROOM.wear.cloth==='saekdong')ROOM.wear.cloth=null;rpOpen('closet')};gs.append(b)}B.append(gs);
+  const grid=document.createElement('div');grid.className='rpgrid';
+  for(const it of ITEMS){const own=PROG.closet.includes(it.id),b=document.createElement('button');b.type='button';const on=ROOM.wear[it.slot]===it.id,no=it.girlOnly&&!ROOM.girl;
+   b.className='rpbtn'+(on?' sel':'');b.disabled=!own||no;b.textContent=(own?'':'🔒 ')+it.nm;const sm=document.createElement('small');sm.textContent=!own?'아직 얻지 못했어요':no?'소녀만 입을 수 있어요':on?'입는 중 (누르면 벗기)':'누르면 입기';b.append(sm);
+   b.onclick=()=>{ROOM.wear[it.slot]=on?null:it.id;rpOpen('closet')};grid.append(b)}
+  B.append(grid);const n=document.createElement('p');n.className='rpn';n.textContent=`모은 치장 아이템 ${PROG.closet.length} / ${ITEMS.length}`;B.append(n)}
+ else{checkMissions();const n=MISSIONS.filter(m=>PROG.ach[m[0]]).length;$('rpH').textContent=`탁자 — 미션 달성 ${n} / ${MISSIONS.length}`;
+  const ul=document.createElement('ul');ul.className='rplist';for(const[id,nm,ds]of MISSIONS){const li=document.createElement('li'),ok=!!PROG.ach[id];li.className=ok?'ok':'';
+   const b=document.createElement('b');b.textContent=(ok?'🏅 ':'⬜ ')+nm;const sm=document.createElement('small');sm.textContent=ds;li.append(b,sm);ul.append(li)}B.append(ul)}
+ setTimeout(()=>{try{$('rpX').focus({preventScroll:true});document.querySelector('.rpbox').scrollTop=0}catch(_){}},0)}
+function rpClose(){$('rpanel').classList.remove('on');ROOM.panel=null;held=null}
 /* ===== 임시 시험: 앞에서 본(옆 스크롤) 삼국시대 방 안 — 좌우로만 걷고, 위·아래는 제자리에서 뒤·앞으로 돌기 ===== */
-const ROOM={x:100,dir:2,walk:0,girl:false,bg:null};
+const ROOM={x:100,dir:2,walk:0,girl:false,bg:null,wear:{},panel:null,zone:'-'};
 const ROOM_LOOK={boy:{skin:'#f2c7a0',hair:'#2a1d14',style:'topknot',top:'#d8cfb8',bottom:'#8a7a5a'},girl:{skin:'#f2c7a0',hair:'#2a1d14',style:'braid',top:'#d8cfb8',bottom:'#a8584a',skirt:true,sash:'#e8c76a'}};
 const ROOM_S=3,ROOM_FLOOR=146;   // 캐릭터 3배 크기, 발이 닿는 바닥 높이
 function roomBg(){if(ROOM.bg)return ROOM.bg;const c=document.createElement('canvas');c.width=LW;c.height=LH;const g=c.getContext('2d');
@@ -2963,16 +3032,18 @@ function roomBg(){if(ROOM.bg)return ROOM.bg;const c=document.createElement('canv
  R(216,70,2,64,'#5a3a20');R(212,132,10,3,'#5a3a20');R(211,70,12,2,'#5a3a20');R(214,66,6,4,'#e8dcc0');   // 등잔걸이
  return ROOM.bg=c}
 function enterRoom(){try{sfxClick()}catch(_){}clearInterval(typing);queue=[];cur=null;held=null;
- $('title').classList.remove('on');mode='room';ROOM.x=100;ROOM.dir=2;ROOM.walk=0;
+ $('title').classList.remove('on');mode='room';ROOM.x=100;ROOM.dir=2;ROOM.walk=0;ROOM.zone='-';ROOM.girl=!!PROG.lastGirl;checkMissions();
  $('place').firstChild.textContent='방 안';$('step').textContent='시험용';
- $('who').textContent='안내';$('txt').textContent='◀ ▶ 좌우로 걷기 · ▲ 뒤돌기 · ▼ 앞보기 · [행동] 소년/소녀 바꾸기 · [뒤로] 메인 화면';$('more').hidden=true}
-function stepRoom(){const w=10*ROOM_S;
+ $('who').textContent='안내';$('more').hidden=true}
+function stepRoom(){const w=10*ROOM_S;if(ROOM.panel){ROOM.walk=0;return}
+ {const z=roomZone();if(z!==ROOM.zone){ROOM.zone=z;$('who').textContent='안내';$('txt').textContent=z==='closet'?'장롱 앞이에요. [행동]을 누르면 장롱을 열어 지금까지 모은 치장 아이템을 입어 볼 수 있어요.':z==='table'?'탁자 앞이에요. [행동]을 누르면 미션 달성 현황을 볼 수 있어요.':'◀ ▶ 좌우로 걷기 · ▲ 뒤돌기 · ▼ 앞보기\n장롱이나 탁자 앞에서 [행동]을 눌러 보세요. · [뒤로] 메인 화면'}}
  if(held==='left'){ROOM.dir=1;ROOM.x=Math.max(6,ROOM.x-.6);ROOM.walk++}
  else if(held==='right'){ROOM.dir=2;ROOM.x=Math.min(240-6-w-6,ROOM.x+.6);ROOM.walk++}
  else{if(held==='up')ROOM.dir=3;else if(held==='down')ROOM.dir=0;ROOM.walk=0}}
 function drawRoom(){ctx.drawImage(roomBg(),0,0);
  const fl=(frame>>4)&1;r(216,62-fl,2,4+fl,'#ffcc33');r(216,60-fl,2,2,'#ff8a2a');r(169,96-fl,1,3+fl,'#ffcc33');r(169,94-fl,1,2,'#ff8a2a');   // 등잔 불꽃
- const st=ROOM.walk?((ROOM.walk>>4)&1)+1:0;ctx.save();ctx.translate(Math.round(ROOM.x)-3*ROOM_S,ROOM_FLOOR-16*ROOM_S);ctx.scale(ROOM_S,ROOM_S);person(0,0,ROOM.dir,st,ROOM.girl?ROOM_LOOK.girl:ROOM_LOOK.boy);ctx.restore()}
+ const st=ROOM.walk?((ROOM.walk>>4)&1)+1:0;ctx.save();ctx.translate(Math.round(ROOM.x)-3*ROOM_S,ROOM_FLOOR-16*ROOM_S);ctx.scale(ROOM_S,ROOM_S);person(0,0,ROOM.dir,st,roomLook());ctx.restore();
+ if(ROOM.zone&&!ROOM.panel){const b=Math.round(Math.sin(frame*.08)*2),[ax,ay]=ROOM.zone==='closet'?[39,34]:[172,84];r(ax-4,ay+b,9,2,'#f2b84b');r(ax-3,ay+2+b,7,2,'#f2b84b');r(ax-2,ay+4+b,5,2,'#f2b84b');r(ax-1,ay+6+b,3,2,'#f2b84b')}}   // 장롱·탁자 위 노란 표시
 function toTitle(msg){
  FOL=null;
  try{BGM.play('field')}catch(_){}   // 메인 화면에서도 마을 배경음
@@ -2984,7 +3055,7 @@ function toTitle(msg){
 }
 function goBack(){
  if(rolling||fadeDir)return;
- if(mode==='room'){toTitle();return}   // 방 안 → 메인 화면
+ if(mode==='room'){if(ROOM.panel){rpClose();return}toTitle();return}   // 방 안 → 메인 화면
  if(mode==='title'){if(!$('st2').hidden)toTitle();return}
  if(mode==='result')return;
  clearInterval(typing);queue=[];cur=null;held=null;$('ans').classList.remove('on');$('more').hidden=true;
@@ -2994,7 +3065,7 @@ function goBack(){
  mode='fade';fadeDir=1;fadeCb=()=>{load(h.q);P.x=P.fx=7;P.y=P.fy=6;P.dir=3;mode='play';
   say('안내','한 걸음 되돌아왔다. 다시 말을 걸어 대답을 바꿔 보자.')};
 }
-$('hback').onclick=goBack;$('roomBtn').onclick=enterRoom;
+$('hback').onclick=goBack;$('roomBtn').onclick=enterRoom;$('rpX').onclick=rpClose;
 $('snd').onclick=()=>setSound(!soundOn);setSound(soundOn);
 window.onIntroEnd=()=>{if(mode==='title'){try{BGM.play('field')}catch(_){}}};   // 로고 영상이 끝나면 메인 화면 배경음
 {const t=()=>{if(document.getElementById('splash'))return;if(mode==='title'){try{BGM.play('field')}catch(_){}}removeEventListener('pointerdown',t,true);removeEventListener('keydown',t,true)};   // 메인 화면 배경음: 브라우저가 소리를 막으므로 처음 누를 때 시작
@@ -3147,6 +3218,7 @@ const KEY={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'
 function choiceBtns(){if($('ans').classList.contains('on'))return[$('ay'),$('an')];if($('pick').classList.contains('on'))return[...$('pick').querySelectorAll('button')];return null}
 addEventListener('keydown',e=>{
  if(e.target.closest&&e.target.closest('input,textarea'))return;
+ if(mode==='room'&&ROOM.panel){if(e.key==='Escape'){e.preventDefault();rpClose()}return}
  
  if(PRE&&['duel','smith','bubble','arch'].includes(mode)){if([' ','Enter','z','Z'].includes(e.key)){e.preventDefault();if(!e.repeat)mgGo()}else if(KEY[e.key])e.preventDefault();return}
  if(mode==='smith'){if([' ','Enter','z','Z'].includes(e.key)){e.preventDefault();if(!e.repeat)rhythmHit()}return}
@@ -3171,7 +3243,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(KEY[e.key]===held)held=null;if(DU&&'xXkK'.includes(e.key))DU.g.k=false});
 addEventListener('blur',()=>held=null);
 
-area=buildArea('q1');
+try{npcAll()}catch(_){}area=buildArea('q1');   // 나라별 NPC 명단은 시작할 때 한 번만 만들어 둠
 (function loop(){try{const now=performance.now();if(loop.last==null){loop.last=now;loop.acc=1000/120}loop.acc+=Math.min(now-loop.last,250);loop.last=now;let n=0;while(loop.acc>=1000/120&&n<10){update();loop.acc-=1000/120;n++}if(n===10)loop.acc=0;render()}catch(err){console.error(err)}requestAnimationFrame(loop)})();   // 화면 주사율과 상관없이 1초에 120번 움직임(갤럭시 120Hz와 같은 빠르기)
 }
 </script>
