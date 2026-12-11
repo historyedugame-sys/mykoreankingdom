@@ -235,7 +235,8 @@ ol.log i.pt{font:400 13px "Do Hyeon";font-style:normal;color:#14110d;padding:0 6
 .bkx{position:absolute;top:10px;right:12px;appearance:none;border:2px solid var(--gold);background:var(--win2);color:var(--ink);border-radius:50%;width:44px;height:44px;font:700 20px system-ui;cursor:pointer;z-index:2}
 footer{text-align:center;color:var(--sub);font-size:13.5px;margin-top:10px}
 footer strong{font:400 17px "Do Hyeon";color:var(--ink)}
-#splash{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:#14110d;transition:opacity .5s ease}#splash img{width:61.3vw;max-width:300px;height:auto;transform:translateY(1.8vw)}#splash.out{opacity:0;pointer-events:none}   /* 앱 실행 화면: 휴대폰 실행 화면(둥근 남색 귀면문)과 같은 크기·위치로 이어서 보여 줌 */
+footer .copy{display:block;font-size:min(11.5px,3vw);letter-spacing:.2px;white-space:nowrap;opacity:.85}   /* 저작권 문구: 한 줄 */
+#splash{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:#14110d;transition:opacity .5s ease,background .4s ease}#splash img{width:61.3vw;max-width:300px;height:auto;transform:translateY(1.8vw);transition:opacity .4s ease}#splash video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:0;transition:opacity .4s ease}#splash.vid{background:#000}#splash.vid img{opacity:0}#splash.vid video{opacity:1}#splash.out{opacity:0;pointer-events:none}   /* 앱 실행 화면: 휴대폰 실행 화면(둥근 남색 귀면문)과 같은 크기·위치로 이어서 보여 줌 */
 @media (prefers-reduced-motion:reduce){.banner.show{animation:none;opacity:1}.msg .more{animation:none}}
 
 /* 스마트폰 미니게임 조작 */
@@ -269,11 +270,20 @@ body.mgon canvas{touch-action:none}
 </style>
 </head>
 <body>
-<script>(function(){var app=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;if(!app)return;   // 앱(홈 화면)으로 실행할 때만: 휴대폰 실행 화면이 사라진 뒤에도 똑같은 화면을 2.5초 더 보여 줌
- document.write('<div id="splash"><img src="splash.png" alt="나의 나라"></div>');
- var t0=performance.now(),done=false;function hide(){if(done)return;done=true;var el=document.getElementById("splash");if(!el)return;el.classList.add("out");setTimeout(function(){el.remove()},600)}
- window.addEventListener("load",function(){setTimeout(hide,Math.max(0,2500-(performance.now()-t0)))});   // 게임 화면이 준비된 때부터 2.5초
- document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest("#splash"))hide()},true);   // 화면을 누르면 바로 넘어감
+<script>(function(){var mm=window.matchMedia,app=(mm&&mm("(display-mode: standalone)").matches)||navigator.standalone,pc=!app&&mm&&mm("(hover:hover) and (pointer:fine)").matches;if(!app&&!pc)return;
+ // 휴대폰 앱: ① 휴대폰 실행 화면에 이어 귀면문(splash.png) → 모두 3초쯤 ② 蘊故 로고 영상(세로, 5초) → ③ 메인 화면
+ // PC: 蘊故 로고 영상(가로, 5초) → 메인 화면
+ document.write('<div id="splash"'+(pc?' class="vid"':'')+'>'+(pc?'':'<img src="splash.png" alt="나의 나라">')+'<video id="logoV" src="'+(pc?'ongo-logo-pc.mp4':'ongo-logo.mp4')+'" playsinline preload="auto"></video></div>');
+ var el=document.getElementById("splash"),v=document.getElementById("logoV"),step=0,done=false;
+ function hide(){if(done)return;done=true;try{v.pause()}catch(_){}el.classList.add("out");setTimeout(function(){el.remove()},600)}
+ function logo(){if(step)return;step=1;el.classList.add("vid");   // 로고 영상 시작
+  var p;try{v.muted=false;p=v.play()}catch(_){}
+  if(p&&p.catch)p.catch(function(){v.muted=true;var q=v.play();if(q&&q.catch)q.catch(hide)});   // 소리 자동재생이 막히면 소리 없이
+  setTimeout(hide,7000)}   // 영상이 멈추거나 못 읽어도 7초 뒤엔 메인 화면으로
+ v.addEventListener("ended",hide);v.addEventListener("error",hide);
+ if(pc)logo();else window.addEventListener("load",function(){setTimeout(logo,Math.max(0,2400-performance.now()))});   // 휴대폰: 앱을 누른 때부터 약 3초(휴대폰 실행 화면 포함)
+ document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest("#splash")){if(step)hide();else logo()}},true);   // 누르면 다음 단계로 넘어감
+ document.addEventListener("keydown",function(e){if(!done&&document.getElementById("splash")){e.preventDefault();e.stopPropagation();if(step)hide();else logo()}},true);   // PC: 아무 키나 눌러도 넘어감
 })();</script>
 <div class="wrap">
  <div class="hud">
@@ -323,7 +333,7 @@ body.mgon canvas{touch-action:none}
   </div>
   <button class="abtn" id="abtn"><span id="abl">행동</span><small id="abs">[대화하기]</small></button>
  </div>
- <footer><strong>蘊故</strong> · ONGO EDU BOARD GAME</footer>
+ <footer><small class="copy">Copyright © 2026. by 蘊故. All rights reserved.</small></footer>
 </div>
 
 <div class="credit" id="credit" role="dialog" aria-modal="true" aria-labelledby="creditH"><div class="cbox">
