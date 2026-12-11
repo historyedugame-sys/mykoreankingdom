@@ -109,8 +109,13 @@ ol.log b,ol.log i.pt,.evp .src,.pick .btn{-webkit-text-stroke:.5px var(--bc);pai
 .step{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}.step[hidden]{display:none}
 .title .startbox{display:grid;gap:10px;width:max-content;max-width:100%}.title .startbox .row{flex-wrap:nowrap}.title .startbox .row .btn{flex:1 1 auto;white-space:nowrap}   /* 이어하기 버튼을 소년~소녀 버튼 너비에 맞춤 */
 .title .contb{width:100%;background:#2e7d32;border:2px solid var(--gold);color:#fff;min-height:46px;font-size:20px;padding:4px 14px;line-height:1.15}.title .contb small{font-size:14px;opacity:.9}.title .contb[hidden]{display:none}   /* 이어하기 */
+.title .natbox{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(100%,330px);margin-top:4px}.title .natbox .btn{min-height:34px;padding:3px 8px;font-size:16px;line-height:1.15;color:#fff;border:2px solid rgba(255,255,255,.25)}.title .natbox .btn small{display:block;font-size:11.5px;opacity:.9}.title .natbox .btn.lock{background:#4a4a4a;color:#cfcfcf;border-color:#666}   /* 해금된 나라로 바로 가기 */
+@media (hover:hover) and (pointer:fine){.title:not(.naming) .natbox{grid-template-columns:repeat(4,1fr);width:min(100%,600px);gap:8px;margin-top:2px}.title:not(.naming) .natbox .btn{min-height:48px;font-size:20px;padding:3px 6px}.title:not(.naming) .natbox .btn small{font-size:13px}.title:not(.naming) .infob{margin-top:6px}.title:not(.naming){gap:clamp(10px,2.2vh,22px)}}   /* PC: 나라 버튼 한 줄 */
+#rbtns{display:grid;gap:10px;margin-top:14px}#rbtns .btn{min-height:50px;font-size:19px}   /* 결과 화면 버튼 */
+.title #boy{background:#111!important;color:#fff!important;border:2px solid #fff;--bc:#111}.title #girl{background:#fff!important;color:#111!important;border:2px solid #111;--bc:#fff}   /* 소년: 검정 바탕·흰 글씨 / 소녀: 흰 바탕·검정 글씨 */
+.title .contb,#rgo,#again{background:#f5c518!important;color:#111!important;border:2px solid #b38b00!important;--bc:#f5c518}.title .contb small{opacity:.8}   /* 이어하기·결과 화면 버튼: 노란 바탕·검정 글씨 */
 @media (hover:hover) and (pointer:fine){.title:not(.naming) .contb{font-size:28px;min-height:64px;border-radius:14px}.title:not(.naming) .contb small{font-size:18px}.title .startbox{gap:14px}}   /* PC: 시작 버튼 크기에 맞춤 */
-@media (hover:none),(pointer:coarse){.title:has(#cont:not([hidden])){gap:6px;padding-top:4px;padding-bottom:4px;justify-content:safe center}.title:has(#cont:not([hidden])) .startbox{gap:6px}.title:has(#cont:not([hidden])) .infob{min-height:34px;padding:2px 16px;font-size:16px}.title:has(#cont:not([hidden])) h1{font-size:clamp(34px,10vw,60px)}}   /* 스마트폰: 이어하기가 있을 때 첫 화면 안에 다 들어가도록 간격을 줄임 */
+@media (hover:none),(pointer:coarse){.title:not(.naming){gap:5px;padding-top:3px;padding-bottom:3px;justify-content:safe center}.title:not(.naming) .k{font-size:15px}.title:not(.naming) h1{font-size:clamp(30px,9vw,54px)}.title:not(.naming) .startbox{gap:5px}.title:not(.naming) .row .btn{min-height:40px;font-size:18px}.title:not(.naming) .contb{min-height:40px;font-size:18px}.title:not(.naming) .contb small{font-size:12.5px}.title:not(.naming) .infob{min-height:30px;padding:1px 16px;font-size:15px;margin-top:2px}.title .natbox{grid-template-columns:repeat(4,1fr);gap:4px;width:min(100%,360px);margin-top:0}.title .natbox .btn{min-height:32px;padding:2px 3px;font-size:14px;border-width:1.5px;min-width:0}.title .natbox .btn small{font-size:10px}}   /* 스마트폰: 메인 화면 버튼이 한 화면에 다 들어가도록 간격을 줄이고 나라 버튼은 한 줄로 */
 .step h2{font:400 clamp(20px,5.4vw,30px)/1.1 "Do Hyeon";margin:0}
 .title .row .btn.dice{background:#7a4e2a;border:2px solid var(--gold);min-width:0}
 .title.naming .row .btn{min-width:0;padding:6px 14px;font-size:19px;min-height:44px}
@@ -297,7 +302,7 @@ body.mgon canvas{touch-action:none}
   <div class="over title on" id="title">
    <p class="k" id="tk">심리테스트 RPG</p>
    <h1 id="th">나의 <span class="c1">나</span><span class="c3">라</span></h1>
-      <div class="step" id="st1"><div class="startbox"><div class="row"><button class="btn" id="boy">소년으로 시작</button><button class="btn g2" id="girl">소녀로 시작</button></div><button type="button" class="btn contb" id="cont" hidden>💾 이어하기 <small id="contSub"></small></button></div><button type="button" class="btn infob" id="infoBtn">편집 정보</button></div>
+      <div class="step" id="st1"><div class="startbox"><div class="row"><button class="btn" id="boy">소년으로 시작</button><button class="btn g2" id="girl">소녀로 시작</button></div><button type="button" class="btn contb" id="cont" hidden>💾 이어하기 <small id="contSub"></small></button></div><div class="natbox" id="natBox"></div><button type="button" class="btn infob" id="infoBtn">편집 정보</button></div>
       <div class="step" id="st2" hidden>
        <h2 id="nmTitle">주령구를 굴려 이름을 정해요</h2>
        <div class="jr-stage"><div class="jr" id="jr"><svg viewBox="0 0 120 120" aria-hidden="true">
@@ -352,8 +357,7 @@ body.mgon canvas{touch-action:none}
  <div class="blk"><h3>역사 한 조각</h3><p id="rfact" style="white-space:pre-line"></p></div>
  <div class="blk"><h3>나라별 점수</h3><div id="rmap" class="scores"></div></div>
  <div class="blk"><h3>내가 걸어온 길</h3><ol class="log" id="rlog"></ol></div>
- <div class="blk" id="rvisitBox"><h3>다른 나라도 방문해 보기</h3><div id="rvisit" style="display:grid;gap:8px"></div></div>
- <button class="btn again" id="again">처음부터 다시 하기</button>
+ <div id="rbtns"><button class="btn" id="rgo">나의 나라로 여행하기</button><button class="btn again" id="again">메인 화면 돌아가기</button></div>
 </div></div>
 
 <script>
@@ -2295,7 +2299,7 @@ function say(who,text,{q=false,act=null,choice=null,pick=null}={}){
  if(!isTouch())text=text.replace(/‘행동’ 버튼을 누르면/g,'스페이스바 또는 엔터키를 누르면');   // PC: 키보드 안내
  if(!isTouch())text=text.replace(/\n(남자 (중|고등)학생: [^\n]+)\n(여자 \2학생: [^\n]+)/g,'\n$1 / $3');   // PC: 키 기준표를 남자 / 여자 한 줄로
  clearInterval(typing);shown='';let i=0;const tx=$('txt');tx.textContent='';
- cur={who,text,q,done:false,choice,pick};
+ cur={who,text,q,done:false,choice,pick,t0:performance.now()};
  if(act==='inspect'){startInspect();cur.leave=stopInspect}
  const fin=()=>{clearInterval(typing);tx.textContent=text;cur.done=true;cur.doneAt=performance.now();if(pick)showPick(pick);if(q){const d=choice||area.def;$('ay').textContent=(d.yesLabel||'예');$('an').textContent=(d.noLabel||'아니오');const L=Math.max((d.yesLabel||'').length,(d.noLabel||'').length);$('ans').classList.toggle('long',L>6);$('ans').classList.toggle('stack',L>14);$('ans').classList.add('on')}else if(mode==='talk'&&!pick)$('more').hidden=false};
  cur.fin=fin;
@@ -2356,6 +2360,7 @@ function quizOk(){if(!QZ)return;
 function quizWin(){{QZ.solved=true;if(QZ.q.blankStem&&!QZ.q.order){const A=QZ.q.ans.map(i=>QZ.q.opts[i]);$('qs').innerHTML=QZ.q.blankStem.replace('{0}',A[0]).replace('{1}',A[1])}$('qfb').textContent=QZ.q.ok;$('qfb').className='qfb ok';$('qok').textContent='계속하기';try{ac();const t=actx.currentTime;[523,659,784].forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.12,t+i*.09);g.gain.exponentialRampToValueAtTime(.001,t+i*.09+.3);o.connect(g).connect(master());o.start(t+i*.09);o.stop(t+i*.09+.32)})}catch(_){}}}
 function runQueue(){
  if(cur&&cur.leave){const l=cur.leave;cur.leave=null;l()}
+ if(skipping){while(queue.length&&plainLine(queue[0]))queue.shift();skipping=false}   // 남은 대사 건너뛰기
  const n=queue.shift();
  if(!n&&area&&((area.isEnd&&!area.def.sub&&area.th.tall)||area.id==='DONGYE')&&!area.kingOpen&&!area.talked&&leftTalk()===0&&!questLeft()){area.kingOpen=true;say('안내',area.id==='DONGYE'?`모든 사람과 이야기를 나누었습니다! 이제 ${eul(area.def.npc.nameQ)} 만날 수 있어요.`:`모든 사람과 이야기를 나누었습니다! 이제 ${eul(area.def.npc.nameQ||area.def.npc.name)} 만나러 가 보세요.`);return}
  if(!n){mode='play';$('more').hidden=true;coolUntil=performance.now()+1000;clearInterval(typing);cur=null;$('msg').classList.add('idle');return}   // 대화가 끝나면 대화창에 귀면문을 띄움 (1초 동안은 같은 사람에게 다시 말을 걸지 않음)
@@ -2363,19 +2368,21 @@ function runQueue(){
  say(n[0],n[1],n[2]||{});
 }
 /* 대사: 글자가 다 나오기 전에는 넘길 수 없음 */
-function advance(){if(!cur)return;if(!cur.done)return;if(performance.now()-(cur.doneAt||0)<300)return;if(cur.q||cur.pick)return;sfxClick();runQueue()}
+function advance(){if(!cur)return;
+ if(canSkip()&&!cur.q&&!cur.pick&&!cur.choice&&mode==='talk'&&performance.now()-(cur.t0||0)>200){clearInterval(typing);sfxClick();skipping=true;runQueue();return}   // 대사 건너뛰기: 그 사람의 남은 대사를 한 번에
+ if(!cur.done)return;if(performance.now()-(cur.doneAt||0)<300)return;if(cur.q||cur.pick)return;sfxClick();runQueue()}
 const leftTalk=()=>area&&((area.isEnd&&!area.def.sub&&area.th.tall)||area.id==='DONGYE')?area.extras.filter(e=>e.line&&(!e.talked||(e.golQ&&!QUEST.gol.done))&&!e.needKing&&!e.tollG&&!e.voyageBack).length:0;   // 동예도 말풍선 있는 사람과 모두 이야기해야 읍군을 만남   // 아직 이야기를 나누지 않은 사람 수
 const eul=w=>{const c=w.replace(/[^가-힣]+$/,'').slice(-1).charCodeAt(0)-0xac00;return w+(c>=0&&c%28?'을':'를')};   // 받침에 따라 을/를
 function talk(){
  if(mode!=='play')return;
  faceNpc();mode='talk';const d=area.def,nm=d.npc.role?`${d.npc.name} (${d.npc.role})`:d.npc.name;
  if(area.id==='DONGYE'&&leftTalk()>0){queue=[['안내',`아직 이야기를 마무리하지 않은 사람이 ${leftTalk()}명 있습니다. 머리 위에 말풍선(...)이 있는 사람들과 모두 이야기를 나누면 ${eul(d.npc.nameQ||d.npc.name)} 만날 수 있어요.`]];runQueue();return}
- if(area.def.sub&&area.id!=='SODO'){queue=[...d.talk.map(t=>[nm,t]),()=>{area.talked=true;if(area.def.final)showResult(area.def.final);else{mode='play';runQueue()}}];runQueue();return}
+ if(area.def.sub&&area.id!=='SODO'){queue=[...d.talk.map(t=>[nm,t]),()=>{area.talked=true;if(area.def.final)finishNation(area.def.final);else{mode='play';runQueue()}}];runQueue();return}
  if(area.def.sub){if(QUEST.caught){area.fortuneSeen=true;queue=[[nm,'자네 덕분에 신성한 소도를 더럽히던 죄인을 끌어낼 수 있었네. 천신께서도 기뻐하실 걸세. 참으로 고맙네!'],()=>askFortune(nm)];runQueue();return}
   queue=[...d.talk.map(t=>[nm,t]),()=>{QUEST.chun=true;area.talked=true;heroLook={...heroLook,gok:false};mode='play';runQueue()}];runQueue();return}   // 소도의 천군 귀례사질지
  if(area.isEnd&&leftTalk()>0){queue=[['안내',`아직 이야기를 마무리하지 않은 사람이 ${leftTalk()}명 있습니다. 머리 위에 말풍선(...)이 있는 사람들과 모두 이야기를 나누면 ${eul(d.npc.nameQ||d.npc.name)} 만날 수 있어요.`]];runQueue();return}   // 모두와 이야기한 뒤에 국왕을 만남
  if(area.isEnd&&questLeft()){queue=[['안내','아직 ‘소도’로 도망친 죄인이 붙잡히지 않았습니다. 두미지를 도와 소도의 일을 해결하면 ‘목지국’의 왕을 만날 수 있어요.']];runQueue();return}
- if(area.isEnd){const fin=area.th.kingThen?()=>{area.talked=true;mode='talk';queue=[['안내',area.th.kingThen]];runQueue()}:()=>{area.talked=true;showResult(area.id)};queue=[...d.talk.map(t=>typeof t==='string'?[nm,t]:[nm,t.t,{act:t.act}]),d.quiz?()=>showQuiz(d.quiz,()=>{queue=[...(d.quiz.after||[]).map(t=>[nm,t]),fin];runQueue()}):fin];runQueue();return}
+ if(area.isEnd){const fin=area.th.kingThen?()=>{area.talked=true;mode='talk';queue=[['안내',area.th.kingThen]];runQueue()}:()=>{area.talked=true;finishNation(area.id)};queue=[...d.talk.map(t=>typeof t==='string'?[nm,t]:[nm,t.t,{act:t.act}]),d.quiz?()=>showQuiz(d.quiz,()=>{queue=[...(d.quiz.after||[]).map(t=>[nm,t]),fin];runQueue()}):fin];runQueue();return}
  if(area.answered){const c=area.open==='yes';queue=[[nm,(c?d.yes:d.no).say],['안내',`서둘러 ${c?'빨간 깃발':'파란 깃발'}이 있는 길로 이동하세요.`]];runQueue();return}
  queue=[...d.talk.map(t=>typeof t==='string'?[nm,t]:[nm,t.t,{act:t.act}]),[nm,d.q,{q:true}]];runQueue();
 }
@@ -2421,13 +2428,13 @@ function showPick(t){
 
  for(const k of t){const R=RESULTS[k],b=document.createElement('button');b.className='btn';b.style.background=R.color;b.style.setProperty('--bc',R.color);
   b.textContent=ro(R.name)+' 간다';const sm=document.createElement('small');sm.textContent=R.tag;b.append(sm);
-  b.onclick=e=>{e.stopPropagation();box.classList.remove('on');tieChosen=k;go(k)};box.append(b)}
+  b.onclick=e=>{e.stopPropagation();box.classList.remove('on');tieChosen=k;endTest(k)};box.append(b)}
  box.classList.add('on');$('more').hidden=true;
 }
 function proceed(){   // 다음 마을로, 또는 마지막이면 나라로 (동점이면 학생이 직접 고름)
  if(hist.length<plan.length){go(nextStop());return}
  const t=tiedCountries();
- if(t.length===1){tieChosen=null;go(t[0]);return}
+ if(t.length===1){tieChosen=null;endTest(t[0]);return}
  mode='talk';held=null;queue=[];
  const names=t.map(k=>'‘'+RESULTS[k].name+'’').join(', ');
  say('안내',`점수가 같은 나라가 있습니다! ${names}${batchim(RESULTS[t[t.length-1]].name)?'이':'가'} 모두 당신을 기다리고 있어요. 어느 나라로 가겠습니까?`,{pick:t});
@@ -2449,7 +2456,7 @@ function load(id){
 function arriveMsg(){
  if(!(area.id in RESULTS&&natDone.has(area.id)))saveGame();   // 자동 저장: 다음 마을, 나라에 처음 도착했을 때만
  if(area.th.boatArrive){const b=$('banner');$('bannerTxt').textContent=`${area.def.mapName||area.def.name}에 도착했다`;b.classList.remove('show');void b.offsetWidth;b.classList.add('show')}
- say('안내',area.isEnd&&area.def.arrive?area.def.arrive:area.isEnd?(area.th.tall?`드디어 ${area.def.mapName||area.def.name}에 도착했습니다! 머리 위에 말풍선(...)이 있는 사람들에게 말을 걸어 이 나라의 풍습을 둘러보세요. 말풍선이 있는 사람들과 모두 이야기를 나누면 국왕을 만날 수 있어요.`:'드디어 새 나라에 도착했습니다. 길 끝에 서 있는 사람에게 말을 걸어 보세요.'):'머리 위에 말풍선(...)이 있는 사람에게 말을 걸어 보세요.');
+ say('안내',(area.isEnd&&PROG.done[area.id]?'이미 정착한 나라라서 이번에는 대사를 건너뛸 수 있어요. ':'')+(area.isEnd&&area.def.arrive?area.def.arrive:area.isEnd?(area.th.tall?`드디어 ${area.def.mapName||area.def.name}에 도착했습니다! 머리 위에 말풍선(...)이 있는 사람들에게 말을 걸어 이 나라의 풍습을 둘러보세요. 말풍선이 있는 사람들과 모두 이야기를 나누면 국왕을 만날 수 있어요.`:'드디어 새 나라에 도착했습니다. 길 끝에 서 있는 사람에게 말을 걸어 보세요.'):'머리 위에 말풍선(...)이 있는 사람에게 말을 걸어 보세요.'));
 }
 let SUBRET=null;
 function usePortal(pt){   // 성벽 포털 ↔ 소도
@@ -2505,16 +2512,13 @@ function showResult(k){
  const R=RESULTS[k];mode='result';
  $('rhero').style.background=R.color;
  $('rhero').innerHTML=`<p class="who"></p><h2>${R.name} 타입</h2><p>${R.line}</p><p class="nt">${R.tag}</p>`;
- $('rhero').querySelector('.who').textContent=fillName('{이름은} 이 나라에 정착했어요');
+ $('rhero').querySelector('.who').textContent=`당신에게 어울리는 나라는 ‘${R.name}’입니다.`;
  if(tieChosen===k){const n=document.createElement('p');n.style.cssText='font-size:14px;opacity:.9;margin-top:6px';n.textContent='점수가 같은 나라 가운데 직접 고른 나라예요.';$('rhero').append(n)}
  $('rdesc').textContent=R.desc;$('rfact').textContent=R.fact;
  $('rlog').innerHTML=hist.map(h=>`<li>${STORY[h.q].area} — ${STORY[h.q].q.replace(/\n/g,' ')}<div class="lrow"><b style="background:${h.yes?'#e8453c':'#1a86dd'};--bc:${h.yes?'#e8453c':'#1a86dd'}">${(STORY[h.q][h.yes?'yesLabel':'noLabel']||(h.yes?'예':'아니오')).replace(/\n/g,' ')}</b>${STORY[h.q][h.yes?'yes':'no'].score.map(c=>`<i class="pt" style="background:${RESULTS[c].color};--bc:${RESULTS[c].color}">${RESULTS[c].name} +1</i>`).join('')}${evidHTML(h.q,h.yes)}</div></li>`).join('');
  const{sc}=scores(),mx=Math.max(1,...Object.values(sc));
  $('rmap').innerHTML=Object.entries(RESULTS).map(([x,v])=>`<div class="sc ${x===k?'hit':''}"><span>${v.name}</span><i><b style="width:${sc[x]/mx*100}%;background:${v.color}"></b></i><em>${sc[x]}점</em></div>`).join('');
- $('rvisit').innerHTML='';const st=NAT_ORDER.indexOf(k);for(let i=1;i<4;i++){const x=NAT_ORDER[(st+i)%4],v=RESULTS[x],pv=NAT_ORDER[(st+i+3)%4],open=natDone.has(pv),done=natDone.has(x);const b=document.createElement('button');b.className='btn';
-  if(open){b.style.cssText=`background:${v.color};color:#fff;min-height:44px;font-size:17px`;b.innerHTML=done?`${v.name} 다시 방문하기 <small style="opacity:.85">✓ 다녀옴</small>`:`${v.name} 방문하기`;b.onclick=()=>visitNation(x)}
-  else{b.disabled=true;b.style.cssText='background:#5b5b5b;color:#ddd;min-height:44px;font-size:15px;opacity:.85;cursor:default';b.textContent=`🔒 ${v.name} (${gwa(LEADER[pv])} 이야기하면 열려요)`}
-  $('rvisit').append(b)}   // 다른 나라 둘러보기: 차례대로 열림   // 다른 나라 둘러보기
+ $('rgo').onclick=()=>{try{sfxClick()}catch(_){}travelTo(k)};   // 나의 나라로 여행하기 (2부)
  $('res').classList.add('on');$('res').scrollTop=0;
 }
 /* ================= 자동 저장 · 이어하기 =================
@@ -2523,7 +2527,7 @@ const SAVE_KEY='ongo-nara-save';
 function saveGame(){try{
  if(mode==='title'||!area)return;const A=SUBRET?SUBRET.area:area;if(!A||!A.id||!(A.id in STORY||A.id in RESULTS))return;   // 소도·동예 같은 작은 맵에서는 들어온 나라에 저장
  const sub=!!SUBRET,resOn=$('res').classList.contains('on');
- const d={v:1,t:Date.now(),name:heroName,girl:heroGirl,look:heroLook,base:heroBase,plan,hist,tie:tieChosen,home:homeRes,nat:[...natDone],quest:QUEST,
+ const d={v:1,t:Date.now(),skip:RUN.skip,name:heroName,girl:heroGirl,look:heroLook,base:heroBase,plan,hist,tie:tieChosen,home:homeRes,nat:[...natDone],quest:QUEST,
   at:A.id,x:sub?SUBRET.x:P.x,y:sub?SUBRET.y:P.y,dir:sub?SUBRET.dir:P.dir,talked:!!A.talked,king:!!A.kingOpen,ex:A.extras.map(e=>e.talked?1:0),
   res:resOn?homeRes:null,place:A.isEnd?(A.def.mapName||A.def.name):A.def.area};
  localStorage.setItem(SAVE_KEY,JSON.stringify(d));
@@ -2532,7 +2536,7 @@ function readSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null
 function contBtn(){const b=$('cont'),d=readSave();b.hidden=!d;if(d)$('contSub').textContent=`(${d.name} · ${d.place})`}
 function resume(){const d=readSave();if(!d){contBtn();return}
  try{
-  heroName=d.name;heroGirl=d.girl;heroLook=d.look;heroBase=d.base;plan=d.plan;hist=d.hist;tieChosen=d.tie;homeRes=d.home;natDone.clear();d.nat.forEach(x=>natDone.add(x));QUEST=d.quest;SUBRET=null;
+  RUN.skip=!!d.skip;heroName=d.name;heroGirl=d.girl;heroLook=d.look;heroBase=d.base;plan=d.plan;hist=d.hist;tieChosen=d.tie;homeRes=d.home;natDone.clear();d.nat.forEach(x=>natDone.add(x));QUEST=d.quest;SUBRET=null;
   $('title').classList.remove('on','naming');$('res').classList.remove('on');
   mode='title';load(d.at);   // 'title' 상태로 불러와 배 도착 장면은 건너뜀
   try{BGM.play(d.at in RESULTS?d.at:(STORY[d.at].bgm||'field'))}catch(_){}
@@ -2546,6 +2550,33 @@ function resume(){const d=readSave();if(!d){contBtn();return}
   mode='talk';queue=[['안내',fillName('{이름}, 다시 오셨군요! 지난번에 멈춘 곳에서 이어서 시작합니다.')]];runQueue();
  }catch(e){try{localStorage.removeItem(SAVE_KEY)}catch(_){}toTitle('저장된 게임을 불러오지 못했어요. 주인공을 골라 새로 시작해 주세요.')}
 }
+/* ================= 진행 순서: 1부(심리테스트) → 결과 화면 → 2부(나의 나라 이해하기) =================
+   PROG(오래 보관): unlock — 심리테스트 결과로 열린 나라와 그때의 주인공 / done — 지도자와 대화를 마친 나라 / tests — 끝까지 마친 심리테스트 수 */
+const PROG_KEY='ongo-nara-prog';let PROG={unlock:{},done:{},tests:0},RUN={skip:false};
+try{const o=JSON.parse(localStorage.getItem(PROG_KEY)||'null');if(o)PROG={unlock:o.unlock||{},done:o.done||{},tests:o.tests||0}}catch(_){}
+function saveProg(){try{localStorage.setItem(PROG_KEY,JSON.stringify(PROG))}catch(_){}}
+function endTest(k){   // 1부 끝 → 결과 화면 (나라 해금)
+ PROG.tests++;PROG.unlock[k]={name:heroName,girl:heroGirl,look:{...heroLook},base:{...heroBase}};saveProg();
+ mode='fade';fadeDir=1;fadeCb=()=>{showResult(k);mode='result'};
+}
+function travelTo(k){   // 2부: 나의 나라로 여행 (결과 화면 또는 메인 화면의 나라 버튼)
+ SUBRET=null;homeRes=k;natDone.clear();QUEST={armor:false,gok:false,caught:false,chun:false,gol:{on:false,map:{},dug:{},placed:{},carry:null,bones:false,pot:false,done:false}};
+ $('res').classList.remove('on');$('title').classList.remove('on','naming');mode='fade';fadeDir=1;fadeCb=()=>{load(k);mode='play'};
+}
+function finishNation(k){   // 지도자와 대화를 마침 → 정착 안내 → 메인 화면
+ PROG.done[k]=true;saveProg();try{localStorage.removeItem(SAVE_KEY)}catch(_){}
+ const n=RESULTS[k].name;mode='talk';queue=[['안내',`당신은 오랜 방황 끝에 ‘${n}’에 정착했습니다. ‘${n}’의 진정한 백성으로 거듭난 것을 축하드립니다.`],()=>{SUBRET=null;toTitle()}];runQueue();
+}
+const NAT_BTN=['A','B','C','D'];   // 메인 화면 버튼 순서: 옥저·동예, 고구려, 부여, 삼한
+function natBtns(){const box=$('natBox');if(!box)return;box.innerHTML='';
+ for(const k of NAT_BTN){const R=RESULTS[k],u=PROG.unlock[k],b=document.createElement('button');b.type='button';b.className='btn'+(u?'':' lock');
+  if(u){b.style.background=R.color;b.innerHTML=`${R.name}<small>${PROG.done[k]?'✓ ':''}${u.name}</small>`;b.onclick=()=>{try{sfxClick()}catch(_){}heroName=u.name;heroGirl=u.girl;heroLook={...u.look};heroBase={...u.base};hist=[];plan=makePlan();tieChosen=null;RUN.skip=false;travelTo(k)}}
+  else{b.innerHTML=`🔒 ${R.name}`;b.onclick=()=>{try{sfxClick()}catch(_){}say('안내',`심리테스트 결과가 ‘${R.name}’${batchim(R.name)?'으로':'로'} 나오면 이 나라로 바로 갈 수 있어요.`)}}
+  box.append(b)}}
+/* 대사 건너뛰기: 두 번째 심리테스트부터, 그리고 이미 정착한(지도자와 대화를 마친) 나라에 다시 왔을 때만 */
+let skipping=false;
+function canSkip(){const A=SUBRET?SUBRET.area:area;if(!A)return false;if(A.id in STORY)return RUN.skip;if(A.id in RESULTS)return !!PROG.done[A.id];return false}
+const plainLine=n=>Array.isArray(n)&&!(n[2]&&(n[2].q||n[2].pick||n[2].choice));
 function visitNation(x){$('res').classList.remove('on');mode='play';load(x)}
 function pickGender(girl){
  heroGirl=girl;heroLook=girl?{skin:'#f2c7a0',hair:'#2a1d14',style:'braid',top:'#d8cfb8',bottom:'#a8584a',skirt:true,sash:'#e8c76a'}:{skin:'#f2c7a0',hair:'#2a1d14',style:'topknot',top:'#d8cfb8',bottom:'#8a7a5a'};heroBase={...heroLook};
@@ -2553,8 +2584,9 @@ function pickGender(girl){
  $('nmTitle').textContent='주령구로 당신 이름 정하기';
  $('jrName').textContent='?';$('jrName').setAttribute('font-size','26');
  $('hint').textContent='당신의 이름을 정해 줄 14면체 주사위, 주령구!';
- $('roll').hidden=false;$('roll').textContent='주령구 굴리기';$('go').hidden=true;rolled=null;
- say('안내','‘주령구’는 경주의 ‘동궁과 월지’에서 나온 신라의 14면체 주사위예요. 면마다 ‘노래 없이 춤추기(禁聲作舞)’ 같은 벌칙이 적혀 있었죠. 이 게임 속 주령구는 여러분에게 어울리는(?) 고대 이름을 추천해 드립니다.');
+ $('roll').hidden=false;$('roll').disabled=false;$('roll').textContent='주령구 굴리기';$('go').hidden=true;rolled=null;   // 두 번째 판에서도 주령구를 굴릴 수 있게
+ if(PROG.tests>=1)say('안내',`지금부터는 대사를 건너뛸 수 있어요! 대화 중에 ${isTouch()?'‘다음’ 버튼이나 대화창을 누르면':'스페이스바나 엔터키를 누르면'} 그 사람의 남은 대사를 한 번에 건너뜁니다. (예·아니오 질문, 퀴즈, 미니게임은 건너뛸 수 없어요.)`);   // 두 번째 심리테스트부터
+ else say('안내','‘주령구’는 경주의 ‘동궁과 월지’에서 나온 신라의 14면체 주사위예요. 면마다 ‘노래 없이 춤추기(禁聲作舞)’ 같은 벌칙이 적혀 있었죠. 이 게임 속 주령구는 여러분에게 어울리는(?) 고대 이름을 추천해 드립니다.');
 }
 function setJr(name){const t=$('jrName');t.textContent=name;t.setAttribute('font-size',name.length>=4?'14':name.length===3?'17':'21')}
 let actx=null,mgain=null,soundOn=true;
@@ -2809,7 +2841,7 @@ function roll(){
 }
 function start(){
  BGM.play('field');
- try{localStorage.removeItem(SAVE_KEY)}catch(_){}SUBRET=null;   // 새 게임: 이전 저장 지움
+ try{localStorage.removeItem(SAVE_KEY)}catch(_){}SUBRET=null;RUN.skip=PROG.tests>=1;   // 새 게임: 이전 저장 지움 · 두 번째 심리테스트부터 대사 건너뛰기
  hist=[];plan=makePlan();tieChosen=null;homeRes=null;natDone.clear();QUEST={armor:false,gok:false,caught:false,chun:false,gol:{on:false,map:{},dug:{},placed:{},carry:null,bones:false,pot:false,done:false}};$('title').classList.remove('on');$('res').classList.remove('on');
  load('q1');mode='talk';queue=INTRO.map(t=>['나레이션',t]);
  queue.push(['안내','방향키로 걷다가 마을 또는 나라별 NPC 옆에 서면 대화가 시작됩니다.']);runQueue();
@@ -2845,14 +2877,14 @@ if($('testGog'))$('testGog').onclick=()=>{   // [시험용] 고구려 맵 바로
 
  $('title').classList.remove('on');$('res').classList.remove('on');mode='play';load('B')};
 $('go').onclick=()=>{if(rolled&&!rolling){$('title').classList.remove('naming');start()}};
-$('cont').onclick=()=>{try{sfxClick()}catch(_){}resume()};contBtn();
+$('cont').onclick=()=>{try{sfxClick()}catch(_){}resume()};contBtn();natBtns();
 function toTitle(msg){
  try{BGM.play('field')}catch(_){}   // 메인 화면에서도 마을 배경음
  clearInterval(typing);queue=[];cur=null;held=null;fade=0;fadeDir=0;fadeCb=null;
  $('res').classList.remove('on');$('title').classList.add('on');$('title').classList.remove('naming');
  $('st1').hidden=false;$('st2').hidden=true;mode='title';hist=[];area=buildArea('q1');
  $('place').firstChild.textContent='나의 나라';$('step').textContent='심리테스트 RPG';
- say('안내',msg||'주인공을 고르면 여행이 시작됩니다.');contBtn();
+ say('안내',msg||'주인공을 고르면 여행이 시작됩니다.');contBtn();natBtns();
 }
 function goBack(){
  if(rolling||fadeDir)return;
@@ -2901,21 +2933,25 @@ function bookPages(pc){
 <div class="shot"><div class="smsg"><b>${q.npc.name} <small>${q.npc.role}</small></b><p>${q.q}</p><div class="yn"><span style="background:#e8453c">${q.yesLabel}</span><span style="background:#1a86dd">${q.noLabel}</span></div></div></div><p class="note" style="text-align:center;margin-top:6px">▲ 빨간 버튼과 파란 버튼 가운데 하나를 골라요.</p>`,
 `<span class="part">1부</span>
 <h4 style="margin-top:6px">3) 나와 어울리는 나라의 점수 획득</h4><p>질문마다 어떤 대답을 선택했느냐에 따라 <span style="color:${C.C}">부여</span>, <span style="color:${C.B}">고구려</span>, <span style="color:${C.A}">옥저·동예</span>, <span style="color:${C.D}">삼한</span> 가운데 나와 어울리는 나라의 점수를 획득합니다. <span class="note">(간혹 내 캐릭터를 꾸밀 수 있는 치장 아이템도 받을 수 있어요!)</span></p>
-<h4>4) 최종 ‘나의 나라’ 찾기</h4><p>7곳의 마을을 모두 지나면 지금까지 얻은 나라별 점수를 합산해서 ‘가장 높은 점수’를 받은 나라로 이동합니다.</p>
+<h4>4) 최종 ‘나의 나라’ 찾기</h4><p>7곳의 마을을 모두 지나면 지금까지 얻은 나라별 점수를 합산해서 ‘가장 높은 점수’를 받은 나라가 ‘나의 나라’로 정해집니다.</p>
 ${bars([1,3,2,2],'▲ 고구려가 3점으로 가장 높기 때문에 고구려가 ‘나의 나라’로 선택됩니다.')}
 <!--split--><span class="part">1부</span><h4>4) 최종 ‘나의 나라’ 찾기</h4><p>점수가 같은 나라가 여럿이면 그중에서 직접 골라요.</p>
 ${bars([3,3,1,2],'▲ 부여와 고구려가 3점으로 공동 1위이므로 두 나라 가운데 하나를 직접 골라요.')}`,
+`<span class="part">1부</span>
+<h4 style="margin-top:6px">5) 결과 확인하기</h4><p>‘나의 나라’가 정해지면 결과 화면이 나옵니다. 나의 나라에 대한 소개와 1부에서 내가 고른 대답에 따라 획득한 나라별 점수 등을 확인하실 수 있습니다.</p>
+<p>대답 옆의 <b>📜 근거 기록</b>을 ${pc?'마우스로 가리키면':'누르면'} 그 대답과 관련한 역사 기록을 확인할 수 있습니다.</p>
+<div class="pic" style="display:block;text-align:left;background:#1c2748;border-style:solid;border-color:#d2ad55;color:#f3ead2"><p style="margin:0 0 6px;font:400 16px 'Do Hyeon';color:#d2ad55">내가 걸어온 길</p><p style="margin:0;font-size:14px">가배마을 — 당신도 평소에 ‘흰색 옷’을 즐겨 입는 편인가요? <span class="tb" style="background:#e8453c;font-size:13px">예</span> <span class="tb" style="background:${C.C};font-size:13px">부여 +1</span> <span class="tb" style="background:#2a2216;border:2px solid #d2ad55;color:#d2ad55;font-size:13px">📜 근거 기록</span></p>
+<div style="margin-top:8px;background:#f6efdc;color:#2a1d14;border:3px solid #6b4426;border-radius:10px;padding:8px 10px;font-size:13.5px"><span class="tb" style="background:${C.C};font-size:12px">부여 · 『삼국지』 오환선비동이전 부여조</span><p style="margin:4px 0;font-family:serif;color:#6b4426">在國衣尙白 白布大袂 …</p><p style="margin:0">나라 안에 있을 때, 의복은 흰색을 숭상하여 …</p></div></div>
+<!--split--><span class="part">1부</span><p>결과 화면 맨 아래의 <b>나의 나라로 여행하기</b>를 누르면 2부가 시작되고, <b>메인 화면 돌아가기</b>를 누르면 처음 화면으로 돌아갑니다.</p>
+<p>심리테스트로 찾은 나라는 메인 화면의 나라 버튼 <span class="tb" style="background:${C.A};font-size:13px">옥저·동예</span> <span class="tb" style="background:${C.B};font-size:13px">고구려</span> <span class="tb" style="background:${C.C};font-size:13px">부여</span> <span class="tb" style="background:${C.D};font-size:13px">삼한</span> 가운데 하나로 열려서, 언제든 바로 여행을 떠날 수 있어요. 다른 나라도 열고 싶다면 심리테스트를 다시 해 보세요.</p>
+<p class="tip"><b>※ 두 번째 심리테스트부터는</b> ${pc?'스페이스바나 엔터키':'‘다음’ 버튼이나 대화창'}로 그 사람의 남은 대사를 한 번에 건너뛸 수 있어요. (예·아니오 질문, 퀴즈, 미니게임은 건너뛸 수 없어요.)</p>`,
 `<span class="part">2부</span><h3>‘나의 나라’ 이해하기</h3>
 <h4>1) 목표: 지도자 NPC와 대화하기</h4><p>‘나의 나라’에 도착하면 그 나라의 백성 NPC들과 대화를 나누며 나라별 특징과 생활 풍습을 배웁니다. 백성들은 나라의 풍속을 들려주기도 하고 이런저런 일을 부탁하기도 해요.</p>
 <div class="chips"><span class="chip">📜 풍속 이야기</span><span class="chip">❓ 퀴즈</span><span class="chip">🧭 미션</span><span class="chip">🎮 미니게임</span></div>
-<!--split--><span class="part">2부</span><p>모든 백성 NPC와 대화를 마치면 그 나라를 이끄는 지도자 NPC와 이야기를 나누고 게임을 마무리할 수 있습니다. <span class="note">(게임을 마친 뒤에 다른 나라로도 여행을 떠날 수 있어요!)</span></p>
+<!--split--><span class="part">2부</span><p>모든 백성 NPC와 대화를 마치면 그 나라를 이끄는 지도자 NPC와 이야기를 나눌 수 있습니다. 지도자와 이야기를 마치면 그 나라에 ‘정착’하고 메인 화면으로 돌아갑니다.</p>
 <div class="pic ldr"><div class="spr" data-look="king" data-dir="0">부여<br>국왕</div><div class="spr" data-look="gKing" data-dir="0">고구려<br>국왕</div><div class="spr" data-look="mokji" data-dir="0">삼한<br>목지국의 왕</div><div class="spr" data-look="samro" data-dir="0">옥저<br>현후</div><div class="spr" data-look="uphgun" data-dir="0">동예<br>삼로</div></div>
-<p class="tip"><b>※ 옥저와 동예 사이를 이동하는 법</b><br>이 게임은 옥저와 동예를 하나로 묶어 다루지만 옥저 지역과 동예 지역이 각각의 맵으로 나뉘어 있어요. 두 나라를 오가려면 맵 아래쪽 선착장에 있는 선장 NPC(오사, 오로)에게 말을 걸어 주세요.</p>`,
-`<span class="part">2부</span>
-<h4 style="margin-top:6px">2) 결과 확인하기</h4><p>지도자 NPC와 대화를 마치면 게임의 최종 결과 화면이 나옵니다. 나의 나라에 대한 소개와 1부에서 내가 고른 대답에 따라 획득한 나라별 점수 등을 확인하실 수 있습니다.</p>
-<p>대답 옆의 <b>📜 근거 기록</b>을 ${pc?'마우스로 가리키면':'누르면'} 그 대답과 관련한 역사 기록을 확인할 수 있습니다.</p>
-<div class="pic" style="display:block;text-align:left;background:#1c2748;border-style:solid;border-color:#d2ad55;color:#f3ead2"><p style="margin:0 0 6px;font:400 16px 'Do Hyeon';color:#d2ad55">내가 걸어온 길</p><p style="margin:0;font-size:14px">가배마을 — 당신도 평소에 ‘흰색 옷’을 즐겨 입는 편인가요? <span class="tb" style="background:#e8453c;font-size:13px">예</span> <span class="tb" style="background:${C.C};font-size:13px">부여 +1</span> <span class="tb" style="background:#2a2216;border:2px solid #d2ad55;color:#d2ad55;font-size:13px">📜 근거 기록</span></p>
-<div style="margin-top:8px;background:#f6efdc;color:#2a1d14;border:3px solid #6b4426;border-radius:10px;padding:8px 10px;font-size:13.5px"><span class="tb" style="background:${C.C};font-size:12px">부여 · 『삼국지』 오환선비동이전 부여조</span><p style="margin:4px 0;font-family:serif;color:#6b4426">在國衣尙白 白布大袂 …</p><p style="margin:0">나라 안에 있을 때, 의복은 흰색을 숭상하여 …</p></div></div>`,
+<p class="tip"><b>※ 옥저와 동예 사이를 이동하는 법</b><br>이 게임은 옥저와 동예를 하나로 묶어 다루지만 옥저 지역과 동예 지역이 각각의 맵으로 나뉘어 있어요. 두 나라를 오가려면 맵 아래쪽 선착장에 있는 선장 NPC(오사, 오로)에게 말을 걸어 주세요.</p>
+<p class="note">이미 정착한 나라에 다시 가면 대사를 건너뛸 수 있어요. 미션은 처음처럼 다시 해야 지도자를 만날 수 있어요.</p>`,
 `<div class="endpg"><img src="${$('emb').src}" alt=""><p>나의 나라를 찾아 떠나 볼까요?</p></div>`]}
 function addSprites(root){ const base={...heroLook,hat:undefined,weapon:undefined},L={...LOOK,hero:base,heroCrown:{...base,hat:'goldcrown'},heroSword:{...base,weapon:'sword'},heroHelm:{...base,hat:'ironhelm'},heroWhite:{...base,top:'#f6f3ea',bottom:'#e6e0cf'}};
  root.querySelectorAll('.spr').forEach(el=>{const lk=L[el.dataset.look];if(!lk)return;el.prepend(sprite(lk,+el.dataset.dir,!!el.dataset.bubble))});}
