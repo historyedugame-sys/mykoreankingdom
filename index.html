@@ -123,6 +123,7 @@ ol.log b,ol.log i.pt,.evp .src,.pick .btn{-webkit-text-stroke:.5px var(--bc);pai
 .achT b{display:block;font:400 18px "Do Hyeon",system-ui;color:#f2b84b}.achT.out{opacity:0;transform:translateY(-8px)}@keyframes achIn{from{opacity:0;transform:translateY(-12px)}}
 .credit{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(8,8,14,.72);padding:18px}
 .credit.on{display:flex}
+.stsum{font-size:16px;line-height:1.5;margin:0 0 12px;text-align:center}.stbars{display:grid;gap:10px;margin:0 0 12px}.strow{display:grid;grid-template-columns:5.6em 1fr 6.6em;align-items:center;gap:8px;font-size:15px}.strow b{font:400 17px "Do Hyeon",system-ui}.strow .bar{height:22px;background:#e4d9bf;border-radius:6px;overflow:hidden}.strow .bar i{display:block;height:100%;border-radius:6px;transition:width .6s}.strow .stn{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.strow.me b::after{content:' ★';color:#c0392b}.stnote{font-size:13px;opacity:.7;text-align:center;margin:0 0 14px}
 .credit .cbox{position:relative;width:min(520px,100%);background:#f6efdc;color:#2a1d14;border:4px solid #6b4426;border-radius:14px;padding:26px 24px 22px;box-shadow:0 10px 30px rgba(0,0,0,.5);text-align:left;word-break:keep-all}
 .credit h2{font:400 26px "Do Hyeon",system-ui;margin:0 0 16px;color:#7a2a1e;text-align:center}
 .credit dl{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:8px 14px;margin:0 0 16px;font-size:16px;line-height:1.5}.credit dd .nw{display:inline-block;white-space:nowrap}.credit dd .bk2{font-feature-settings:'halt'}   /* 항목 이름과 내용의 글줄을 맞추고, 책 이름은 끊기지 않게 */
@@ -143,7 +144,7 @@ ol.log b,ol.log i.pt,.evp .src,.pick .btn{-webkit-text-stroke:.5px var(--bc);pai
 /* ===== 메인 화면 버튼 (단색, 테두리 없음) ===== */
 .title .startbox{display:grid!important;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;width:min(100%,380px)!important}
 .title .startbox .btn{width:100%!important;min-width:0!important;margin:0!important;border:0!important;border-radius:10px!important;min-height:42px!important;font-size:18px!important;line-height:1.15;padding:4px 8px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap}
-.title .startbox #roomBtn{grid-column:1 / span 2;background:#6b4426!important;color:#fff!important;--bc:#6b4426}   /* 아담한 나의 집 버튼 (소년·소녀 버튼 두 칸 너비) */
+.title .startbox #roomBtn{background:#6b4426!important;color:#fff!important;--bc:#6b4426}.title .startbox #statBtn{background:#2f6b5e!important;color:#fff!important;--bc:#2f6b5e}   /* 아담한 나의 집 버튼 (소년·소녀 버튼 두 칸 너비) */
 .title .startbox .btn small{display:block;font-size:11.5px;opacity:.85;font-weight:400}
 .title #boy{background:#2e3d86!important;color:#fff!important;--bc:#2e3d86}
 .title #girl{background:#fd8a69!important;color:#fff!important;--bc:#fd8a69}
@@ -347,7 +348,7 @@ body.mgon canvas{touch-action:none}
   <div class="over title on" id="title">
    <p class="k" id="tk">심리테스트 RPG</p>
    <h1 id="th">나의 <span class="c1">나</span><span class="c3">라</span></h1>
-      <div class="step" id="st1"><div class="startbox"><button class="btn" id="boy">소년으로 시작</button><button class="btn g2" id="girl">소녀로 시작</button><button type="button" class="btn roomb" id="roomBtn">🛖 아담한 나의 집</button><button type="button" class="btn contb" id="cont">💾 이어하기<small id="contSub"></small></button><button type="button" class="btn infob" id="infoBtn">개발 정보</button></div><div class="natbox" id="natBox"></div></div>
+      <div class="step" id="st1"><div class="startbox"><button class="btn" id="boy">소년으로 시작</button><button class="btn g2" id="girl">소녀로 시작</button><button type="button" class="btn roomb" id="roomBtn">🛖 아담한 나의 집</button><button type="button" class="btn statb" id="statBtn">📊 세력 현황</button><button type="button" class="btn contb" id="cont">💾 이어하기<small id="contSub"></small></button><button type="button" class="btn infob" id="infoBtn">개발 정보</button></div><div class="natbox" id="natBox"></div></div>
       <div class="step" id="st2" hidden>
        <h2 id="nmTitle">주령구를 굴려 이름을 정해요</h2>
        <div class="jr-stage"><div class="jr" id="jr"><svg viewBox="0 0 120 120" aria-hidden="true">
@@ -395,6 +396,14 @@ body.mgon canvas{touch-action:none}
  <dl><dt>편집자</dt><dd>이주환 (수원 영덕중학교)</dd><dt>참고문헌</dt><dd><span class="nw">국사편찬위원회,</span> <span class="nw bk2">『중국정사조선전』</span></dd></dl>
  <p class="lic">본 콘텐츠는 역사 학습에 대한 흥미와 이해를 높이기 위해 제작된 교육용 게임입니다. 비영리 교육 목적의 활용은 허용하나 제작자의 사전 동의 없는 무단 수정, 재배포 및 상업적 이용을 금합니다.</p>
  <button type="button" class="btn cok" id="creditOk">닫기</button>
+</div></div>
+<div class="credit" id="stat" role="dialog" aria-modal="true" aria-labelledby="statH"><div class="cbox">
+ <button type="button" class="cx" id="statX" aria-label="닫기">✕</button>
+ <h2 id="statH">세력 현황</h2>
+ <p class="stsum" id="statSum">불러오는 중…</p>
+ <div class="stbars" id="statBars"></div>
+ <p class="stnote">각자 처음 한 심리테스트의 결과만 셉니다.</p>
+ <button type="button" class="btn cok" id="statOk">닫기</button>
 </div></div>
 <div class="book" id="book" role="dialog" aria-modal="true" aria-label="게임 방법"><button type="button" class="bkx" id="bkx" aria-label="닫기">✕</button><div class="bk" id="bk"></div><div class="bknav"><button type="button" id="bkp">◀ 이전</button><span class="cnt" id="bkc"></span><button type="button" id="bkn">다음 ▶</button></div></div>
 <div class="quiz" id="quiz"><div class="qbox"><div class="qtag">문제</div><p class="qq" id="qq"></p><p class="qs" id="qs"></p><div class="qopts" id="qopts"></div><p class="qfb" id="qfb"></p><button class="btn" id="qok">확인</button></div></div>
@@ -1869,7 +1878,7 @@ if(mode==='play'&&lastTalk){lastTalk.seenKey=npcKey(lastTalk);lastTalk=null}
  if(P.swing>0)P.swing--;
  stepShots();
  if(!fadeDir)stepRoam();
- const inGame=(mode==='play'||mode==='talk')&&!document.body.classList.contains('mgon'),hb=$('hback'),hide=!((mode==='title'&&!$('st2').hidden&&!rolled)||mode==='room'||mode==='field'||inGame);if(hb.hidden!==hide)hb.hidden=hide;hb.disabled=rolling||!!fadeDir||(inGame&&mode!=='play');const sb=$('snd'),sh=mode==='title'||mode==='room'||mode==='field';if(sb.hidden!==sh)sb.hidden=sh;const rb=$('resetBtn'),rh=!(mode==='title'&&$('st2').hidden);if(rb.hidden!==rh)rb.hidden=rh;   // 초기화: 메인 화면에서만
+ const inGame=(mode==='play'||mode==='talk')&&!document.body.classList.contains('mgon'),hb=$('hback'),hide=!((mode==='title'&&!$('st2').hidden&&!rolled)||mode==='room'||mode==='field'||inGame);if(hb.hidden!==hide)hb.hidden=hide;hb.disabled=rolling||!!fadeDir||(inGame&&mode!=='play');const sb=$('snd');if(sb.hidden)sb.hidden=false;const rb=$('resetBtn'),rh=!(mode==='title'&&$('st2').hidden);if(rb.hidden!==rh)rb.hidden=rh;   // 초기화: 메인 화면에서만
  if(mode==='room'){stepRoom();return}
  if(mode==='rtalk'){stepRT();return}
  if(mode==='field'){if(PRE){stepPre();return}stepField();return}
@@ -2985,7 +2994,17 @@ $('qok').onclick=quizOk;
 /* 개발 정보 창 */
 function creditOpen(){$('credit').classList.add('on');achieve('dev');try{sfxClick()}catch(_){}setTimeout(()=>$('creditOk').focus(),0)}
 function creditClose(){$('credit').classList.remove('on');try{$('infoBtn').focus()}catch(_){}}
-$('infoBtn').onclick=creditOpen;$('creditX').onclick=creditClose;$('creditOk').onclick=creditClose;
+$('infoBtn').onclick=creditOpen;
+function statOpen(){const box=$('stat'),bars=$('statBars'),sum=$('statSum');box.classList.add('on');try{sfxClick()}catch(_){}setTimeout(()=>$('statOk').focus(),0);
+ sum.textContent='불러오는 중…';bars.innerHTML='';
+ fetch(STAT_URL).then(r=>r.json()).then(c=>{const N={A:'옥저·동예',B:'고구려',C:'부여',D:'삼한'},tot=NAT_BTN.reduce((a,k)=>a+(+c[N[k]]||0),0),me=PROG.first&&PROG.first.k;
+  sum.textContent=tot?`지금까지 ${tot}명이 자신의 나라를 찾았어요.`+(me?` (★ 나의 첫 나라)`:''):'아직 기록이 없어요. 첫 번째 백성이 되어 보세요!';
+  for(const k of NAT_BTN){const n=+c[N[k]]||0,pc=tot?Math.round(n/tot*100):0,row=document.createElement('div');row.className='strow'+(k===me?' me':'');
+   row.innerHTML=`<b></b><span class="bar"><i style="width:0;background:${RESULTS[k].color}"></i></span><span class="stn">${n}명 · ${pc}%</span>`;row.querySelector('b').textContent=N[k];bars.append(row);requestAnimationFrame(()=>requestAnimationFrame(()=>row.querySelector('i').style.width=pc+'%'))}})
+ .catch(()=>{sum.textContent='세력 현황을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'})}
+function statClose(){$('stat').classList.remove('on');try{$('statBtn').focus()}catch(_){}}
+$('statBtn').onclick=statOpen;$('statX').onclick=statClose;$('statOk').onclick=statClose;$('stat').addEventListener('click',e=>{if(e.target===$('stat'))statClose()});
+addEventListener('keydown',e=>{if(!$('stat').classList.contains('on'))return;e.stopImmediatePropagation();if(e.key==='Escape'||e.key===' '||e.key==='Enter'){e.preventDefault();statClose()}},true);   /* 세력 현황: 선생님 시트에서 나라별 인원을 불러와 막대로 보여 줌 */$('creditX').onclick=creditClose;$('creditOk').onclick=creditClose;
 $('credit').addEventListener('click',e=>{if(e.target===$('credit'))creditClose()});
 addEventListener('keydown',e=>{if(!$('credit').classList.contains('on'))return;e.stopImmediatePropagation();if(e.key==='Escape'||e.key===' '||e.key==='Enter'){e.preventDefault();creditClose()}},true);
 if($('testBuyeo'))$('testBuyeo').onclick=()=>{   // [시험용] 부여 맵 바로 가 보기
