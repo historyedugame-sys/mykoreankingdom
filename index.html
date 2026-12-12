@@ -1610,7 +1610,8 @@ function animal(e,ax,ay){
 let camY=null;
 function render(){ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=false;
  if(mode==='room'){drawRoom();return}
- if(BF&&BF.on){drawField();return}
+ if(mode==='rtalk'){if(BF&&BF.on)drawField();else drawRoom();rtOverlay();return}
+ if(BF&&BF.on){drawField();drawPre();return}
  
  if(mode==='smith'&&RH){drawRhythm();drawPre();drawConf();drawWinHint();return}
  if(mode==='bubble'&&BB){drawBubble();drawPre();drawConf();drawWinHint();return}
@@ -1862,7 +1863,7 @@ function askDrum(){   // 동예 무천: 빈 진고 앞에서 북을 칠지 묻�
 function setIdle(){clearInterval(typing);cur=null;$('more').hidden=true;$('ans').classList.remove('on');$('pick').classList.remove('on');$('msg').classList.add('idle')}   // 대화창에 귀면문만 띄움
 let lastTalk=null;   // 대화가 끝나면 그때의 상황을 기억해, 새 대사가 생기면 말풍선을 다시 띄움
 function npcKey(e){let k=(e.line||[]).filter(t=>t&&t.cond).map(t=>CONDS[t.cond]&&CONDS[t.cond]()?1:0).join('');if(e.golQ){const g=QUEST.gol;k+=[g.on,g.bones,g.pot,g.done].map(v=>v?1:0).join('')}return k}
-function update(){if(mode!=='play'&&mode!=='fade'&&$('msg').classList.contains('idle'))$('msg').classList.remove('idle');{const ab=document.getElementById('abl'),t=mode==='talk'?'다음':'행동';if(ab.textContent!==t){ab.textContent=t;$('abs').hidden=t!=='행동'}}   // 걸을 때 [행동], 대사 중 [다음]
+function update(){if(mode!=='play'&&mode!=='fade'&&!(mode==='rtalk'&&RT&&RT.idle)&&$('msg').classList.contains('idle'))$('msg').classList.remove('idle');{const ab=document.getElementById('abl'),t=mode==='talk'||(mode==='rtalk'&&cur)?'다음':'행동';if(ab.textContent!==t){ab.textContent=t;$('abs').hidden=t!=='행동'}}   // 걸을 때 [행동], 대사 중 [다음]
 if(mode==='play'&&lastTalk){lastTalk.seenKey=npcKey(lastTalk);lastTalk=null}
  frame++;DYF+=heroDrum()?2:1;
  if(P.swing>0)P.swing--;
@@ -1870,7 +1871,8 @@ if(mode==='play'&&lastTalk){lastTalk.seenKey=npcKey(lastTalk);lastTalk=null}
  if(!fadeDir)stepRoam();
  const inGame=(mode==='play'||mode==='talk')&&!document.body.classList.contains('mgon'),hb=$('hback'),hide=!((mode==='title'&&!$('st2').hidden&&!rolled)||mode==='room'||mode==='field'||inGame);if(hb.hidden!==hide)hb.hidden=hide;hb.disabled=rolling||!!fadeDir||(inGame&&mode!=='play');const sb=$('snd'),sh=mode==='title'||mode==='room'||mode==='field';if(sb.hidden!==sh)sb.hidden=sh;const rb=$('resetBtn'),rh=!(mode==='title'&&$('st2').hidden);if(rb.hidden!==rh)rb.hidden=rh;   // 초기화: 메인 화면에서만
  if(mode==='room'){stepRoom();return}
- if(mode==='field'){stepField();return}
+ if(mode==='rtalk'){stepRT();return}
+ if(mode==='field'){if(PRE){stepPre();return}stepField();return}
  if(fadeDir){fade+=fadeDir*.08;if(fade>=1&&fadeDir>0){fade=1;fadeDir=-1;fadeCb&&fadeCb();fadeCb=null}else if(fade<=0&&fadeDir<0){fade=0;fadeDir=0}}
  stepNpc();stepMobs();stepFerry();
  {const hd=heroDrum();   // 진고 앞에 서면 배경음이 테크노로 바뀌고 박자에 맞춰 신명 나게 북을 침
@@ -1909,7 +1911,8 @@ function arrive(){
 }
 function action(){
  if(mode==='room'){if(ROOM.panel){rpClose();return}const z=roomZone();if(z)rpOpen(z);else roomAttack();return}
- if(mode==='field'){fieldAttack();return}   // 방 안: 장롱 앞 → 치장 아이템, 탁자 앞 → 미션
+ if(mode==='rtalk'){if(RT&&cur)advance();return}
+ if(mode==='field'){if(PRE){mgGo();return}fieldAttack();return}   // 방 안: 장롱 앞 → 치장 아이템, 탁자 앞 → 미션
  if(mode==='talk'){advance();return}
  if(PRE&&['duel','smith','bubble','arch'].includes(mode)){mgGo();return}
  if(mode==='duel'){duelAtk();return}
@@ -2458,7 +2461,7 @@ function runQueue(){
 }
 /* 대사: 글자가 다 나오기 전에는 넘길 수 없음 */
 function advance(){if(!cur)return;
- if(canSkip()&&!cur.done){if(performance.now()-(cur.t0||0)>120&&cur.fin){cur.fin();cur.doneAt=performance.now()-200}return}   // 빨리 넘기기: 글자가 다 나오기 전에 누르면 그 대사를 바로 완성 → 다시 누르면 다음 대사
+ if((canSkip()||(mode==='rtalk'&&RT&&RT.skip))&&!cur.done){if(performance.now()-(cur.t0||0)>120&&cur.fin){cur.fin();cur.doneAt=performance.now()-200}return}   // 빨리 넘기기: 글자가 다 나오기 전에 누르면 그 대사를 바로 완성 → 다시 누르면 다음 대사
  if(!cur.done)return;if(performance.now()-(cur.doneAt||0)<300)return;if(cur.q||cur.pick)return;sfxClick();runQueue()}
 const leftTalk=()=>area&&((area.isEnd&&!area.def.sub&&area.th.tall)||area.id==='DONGYE')?area.extras.filter(e=>e.line&&(!e.talked||(e.golQ&&!QUEST.gol.done))&&!e.needKing&&!e.tollG&&!e.voyageBack).length:0;   // 동예도 말풍선 있는 사람과 모두 이야기해야 읍군을 만남   // 아직 이야기를 나누지 않은 사람 수
 const eul=w=>{const c=w.replace(/[^가-힣]+$/,'').slice(-1).charCodeAt(0)-0xac00;return w+(c>=0&&c%28?'을':'를')};   // 받침에 따라 을/를
@@ -3142,14 +3145,14 @@ function stepRoom(){const w=10*ROOM_S;if(ROOM.swing>0)ROOM.swing--;if(ROOM.shoot
  if(ROOM.panel){ROOM.walk=0;return}
  {const z=roomZone();if(z!==ROOM.zone){ROOM.zone=z;$('who').textContent='안내';$('txt').textContent=pcKeys('방향키를 눌러 내 캐릭터를 이동시키거나 바라보는 방향을 바꿀 수 있습니다.\n장롱이나 탁상 앞에서 행동 버튼을 누르면 치장 아이템을 착용하거나 자신의 미션 달성 현황을 확인할 수 있습니다.')}}
  if(held==='left'){ROOM.dir=1;ROOM.lastH=1;ROOM.x=Math.max(6,ROOM.x-.6);ROOM.walk++}
- else if(held==='right'){ROOM.dir=2;ROOM.lastH=2;const wp=!!ROOM.wear.weapon;ROOM.x=Math.min(240-6-w-(wp?-8:6),ROOM.x+.6);ROOM.walk++;if(wp&&ROOM.x>=240-6-w+8){startField();return}}   // 무기를 들고 오른쪽 끝까지 가면 숨겨진 전장
+ else if(held==='right'){ROOM.dir=2;ROOM.lastH=2;const wp=!!ROOM.wear.weapon;ROOM.x=Math.min(240-6-w-(wp?-8:6),ROOM.x+.6);ROOM.walk++;if(wp&&ROOM.x>=240-6-w+8){fieldIntro();return}}   // 무기를 들고 오른쪽 끝까지 가면 숨겨진 전장
  else{if(held==='up')ROOM.dir=3;else if(held==='down')ROOM.dir=0;ROOM.walk=0}}
 function drawRoom(){ctx.drawImage(roomBg(),0,0);
  const fl=(frame>>4)&1,th=ROOM.theme||'house';if(th!=='camp'){r(216,62-fl,2,4+fl,'#ffcc33');r(216,60-fl,2,2,'#ff8a2a')}else{for(const[fx,h]of[[213,6],[217,9],[221,6]]){r(fx,111-h-fl,3,h+fl,'#ff8a2a');r(fx+1,111-h+2-fl,1,h-3,'#ffd23a')}}if(th==='camp'){const em=$('emb');if(em&&em.complete&&em.naturalWidth){if(!ROOM.embT){const c2=document.createElement('canvas');c2.width=em.naturalWidth;c2.height=em.naturalHeight;const g2=c2.getContext('2d');g2.drawImage(em,0,0);g2.globalCompositeOperation='source-in';g2.fillStyle='#f3ead2';g2.fillRect(0,0,c2.width,c2.height);ROOM.embT=c2}   // 군기의 귀면문 (밝은 색으로)
   const E=ROOM.embT,h=40,w=h*E.width/E.height;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(E,Math.round((171-w/2)*SC),Math.round((62-h/2)*SC),Math.round(w*SC),h*SC);ctx.restore()}}
  if(th==='palace'&&MURAL.complete&&MURAL.naturalWidth){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(MURAL,134*SC,36*SC,72*SC,56*SC);ctx.restore()}
  if(th==='palace'){const k=(frame>>3)%12;r(93+((k>>2)&1),93-k,1,2,'rgba(240,240,240,.55)')}r(169,96-fl,1,3+fl,'#ffcc33');r(169,94-fl,1,2,'#ff8a2a');   // 등잔 불꽃
- const st=ROOM.walk?((ROOM.walk>>4)&1)+1:0;ctx.save();ctx.translate(Math.round(ROOM.x)-3*ROOM_S,ROOM_FLOOR-16*ROOM_S);ctx.scale(ROOM_S,ROOM_S);if(ROOM.swing>0)swingDraw(0,0,ROOM.dir,ROOM.swing,roomLook());else person(0,0,ROOM.dir,st,roomLook());ctx.restore();
+ const st=ROOM.walk?((ROOM.walk>>4)&1)+1:0;if(RT&&RT.ph==='vanish'&&!BF)heroGlitch(Math.round(ROOM.x)-3*ROOM_S,ROOM_FLOOR-16*ROOM_S,ROOM_S,ROOM.dir,0,roomLook(),RT.t);else if(RT&&RT.gone&&!BF){}else{ctx.save();ctx.translate(Math.round(ROOM.x)-3*ROOM_S,ROOM_FLOOR-16*ROOM_S);ctx.scale(ROOM_S,ROOM_S);if(ROOM.swing>0)swingDraw(0,0,ROOM.dir,ROOM.swing,roomLook());else person(0,0,ROOM.dir,st,roomLook());ctx.restore()}
  for(const a of ROOM.shots){if(a.stuck>50&&(a.stuck>>2)&1)continue;const x=Math.round(a.x),y=a.y,d=a.dx;r(d>0?x-24:x,y,24,2,'#8a6a40');r(d>0?x:x-3,y-1,3,4,'#c0c4ca');r(d>0?x-27:x+21,y-3,5,2,'#f6f3ea');r(d>0?x-27:x+21,y+3,5,2,'#f6f3ea')}   // 날아가는 화살
 
  if(ROOM.zone&&!ROOM.panel){const b=Math.round(Math.sin(frame*.08)*2),[ax,ay]=ROOM.zone==='closet'?[39,34]:[172,84];r(ax-4,ay+b,9,2,'#f2b84b');r(ax-3,ay+2+b,7,2,'#f2b84b');r(ax-2,ay+4+b,5,2,'#f2b84b');r(ax-1,ay+6+b,3,2,'#f2b84b')}}   // 장롱·탁자 위 노란 표시
@@ -3157,13 +3160,48 @@ function drawRoom(){ctx.drawImage(roomBg(),0,0);
 let BF=null,PAUSE=false;const NPC_SKIP=['white','sKidB','sKidG','okAk','okWk','bandit','thief','soldier','soldier2'],NPC_BOSS=['king','gKing','sChief','uga','jeoga','guga','maga','daega','mokji','cheongun','sGen','captain'].filter(k=>LOOK[k]),NPC_POOL=Object.keys(LOOK).filter(k=>!NPC_SKIP.includes(k)&&!NPC_BOSS.includes(k));
 const CFG={jump:true,jumpH:56,sw:false,aim:true,quiver:4,reload:1.5,bowCd:.28,swordCd:.22,reach:66,shield:false,shieldN:3,spd:.8,gap:1.35,ramp:.6,vmax:2,fg:4,asp:1.7,t2:true,t3:true,t4:true,start:0};   /* 숨겨진 맵 설정: 밸런스 실험실에서 중학생 기준으로 맞춘 값 */
 const BF_T={bandit:{hp:1,sp:.45,look:'bandit',sc:2,pt:10},soldier:{hp:2,sp:.15,look:'soldier2',sc:2,pt:20},crow:{hp:1,sp:.7,sc:2,pt:10},general:{hp:3,sp:-.1,look:'captain',sc:2.6,pt:50},t1:{hp:1,sp:.35,sc:2,pt:3},t2:{hp:1,sp:1.7,sc:2,pt:3},t3:{hp:1,sp:.35,sc:2,pt:3},t4:{hp:1,sp:.35,sc:2,pt:3},shield:{hp:1,sp:.2,look:'soldier2',sc:2,pt:30}};
-function startField(){try{BGM.play('danger')}catch(_){}clearInterval(typing);queue=[];cur=null;held=null;$('ans').classList.remove('on');$('more').hidden=true;
+
+/* ===== 숨겨진 맵(??????) 들어가는 장면: 시스템 오류 대화 → 주인공이 치지직 사라짐 → 어두워졌다 숨겨진 맵 → 안내 → 설명 → 3·2·1 ===== */
+let RT=null;
+const RT_WHO='?????? (시스템 오류)';
+function fieldIntro(){clearInterval(typing);held=null;ROOM.walk=0;ROOM.dir=2;const tb=$('thmBox');if(tb)tb.hidden=true;
+ RT={ph:'talk',t:0,f:0,glitch:false,gb:0,idle:false,gone:false,skip:!!PROG.ach.field};mode='rtalk';
+ queue=[[RT_WHO,'반갑습니■■■… 다시 시도합니다.'],()=>{RT.glitch=true;runQueue()},
+  [RT_WHO,'여섯 번째 나라를 불러오는 중입니다… 오류가 발생했습니다.'],
+  [RT_WHO,'나는 NPC가 아니야! 나는 NPC가 아니야! 나는 NPC가 아니야!'],
+  [RT_WHO,'당신의 이름은 ‘NULL’입니다. 올바른 이름을 입력해 주십시오.'],
+  [RT_WHO,'오류 코드: 404. 존재하지 않는 백성입니다. 그 자리는... 그 자리는...'],
+  ()=>{try{BGM.stop()}catch(_){}runQueue()},
+  [RT_WHO,'원래 내꺼였을지도?'],
+  ()=>{clearInterval(typing);cur=null;$('more').hidden=true;RT.idle=true;$('msg').classList.add('idle');RT.ph='vanish';RT.t=0}];
+ runQueue()}
+function stepRT(){const R=RT;if(!R)return;R.t++;
+ if(R.glitch){if(R.gb>0)R.gb--;else if(Math.random()<.018)R.gb=6+Math.floor(Math.random()*18)}
+ if(R.ph==='vanish'){if(R.t%9===0)try{ac();knock(actx.currentTime+.01,.12,300+Math.random()*2400)}catch(_){}if(R.t>=110){R.gone=true;R.ph='out';R.t=0}}
+ else if(R.ph==='out'){R.f=Math.min(1,R.t/60);if(R.t>=90){R.glitch=false;R.gb=0;startField(true);mode='rtalk';R.ph='in';R.t=0;R.f=1;$('msg').classList.add('idle')}}
+ else if(R.ph==='in'){R.f=Math.max(0,1-R.t/60);if(R.f<=0){R.ph='guide';R.idle=false;$('msg').classList.remove('idle');queue=[['안내','이런… ‘개발자_주환’이 우려했던 오류와 버그가 나타났나 봅니다. 옆 세계관의 주머니 괴물들에게 일어났던 ‘미싱노 사태’와 비슷한 거려나…'],['안내','아무튼 저 요망한(?) 데이터의 환영들이 ‘부여’, ‘고구려’, ‘삼한’, ‘옥저’, ‘동예’를 침범하지 못하도록 최대한 막아 주세요. 행운을 빕니다!'],()=>fieldDesc()];runQueue()}}}
+function fieldDesc(){RT=null;cur=null;mode='field';const sw=BF&&BF.wpn==='sword';
+ $('who').textContent='??????';
+ $('txt').textContent=devTxt('• 주인공은 저절로 달려 나갑니다. 다가오는 데이터의 환영과 한 번이라도 부딪히면 끝!\n• 오래 버틸수록 점수가 오르고, 환영을 쓰러뜨리면 점수를 더 받습니다.\n• 작은 환영 = 3점\n• 큰 환영 = 5점\n• (주의) 시간이 지날수록 환영이 빨라지지만, 쓰러뜨렸을 때 받는 점수도 커집니다.\n'+(sw?'• 환두대도: 가까이 다가온 환영을 벱니다. 날아오는 화살도 쳐낼 수 있어요.\n':'• 단궁: 멀리 있는 환영을 쏩니다. 화살 4발을 다 쏘면 잠깐 다시 메겨야 해요.\n')+'• 컴퓨터로 플레이하는 경우 : 스페이스바(공격), 위 방향키(점프)\n• 스마트폰으로 플레이하는 경우 : ‘행동’ 버튼(공격), ▲ 버튼(점프)');
+ preWait(null,()=>{if(BF){BF.wait=false;BF.ready=60}},'환영에 부딪히기 전에 '+(sw?'베거나':'쏘거나')+', 뛰어넘으세요!')}
+function heroGlitch(X,Y,S,dir,st,L,t){const c=document.createElement('canvas');c.width=28;c.height=32;const o=ctx;ctx=c.getContext('2d');try{person(6,12,dir,st,L)}finally{ctx=o}
+ const k=Math.min(1,t/110),dx=X-6*S,dy=Y-12*S,dw=28*S,dh=32*S,sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;
+ const tint=col=>{const d=document.createElement('canvas');d.width=28;d.height=32;const g=d.getContext('2d');g.drawImage(c,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,28,32);return d};
+ const a=1+k*6*Math.random();ctx.globalAlpha=.55;ctx.drawImage(tint('#28e0ff'),dx-a,dy,dw,dh);ctx.drawImage(tint('#ff2a9a'),dx+a,dy,dw,dh);ctx.globalAlpha=1;
+ if(Math.random()>k*.7){for(let i=0;i<4;i++){const off=Math.round((Math.random()-.5)*k*16);ctx.globalAlpha=Math.max(0,1-k*Math.random());ctx.drawImage(c,0,i*8,28,8,dx+off,dy+i*8*S,dw,8*S)}}
+ ctx.globalAlpha=1;ctx.imageSmoothingEnabled=sm}
+function rtOverlay(){const R=RT;if(!R)return;
+ if(R.gb>0){ctx.save();ctx.setTransform(1,0,0,1,0,0);const W=cv.width,H=cv.height;for(let i=0;i<3+Math.floor(Math.random()*4);i++){const y=Math.floor(Math.random()*H),h=6+Math.floor(Math.random()*40),off=Math.round((Math.random()-.5)*60);ctx.drawImage(cv,0,y,W,h,off,y,W,h)}
+  ctx.globalAlpha=.35;for(let i=0;i<4;i++){ctx.fillStyle=Math.random()<.5?'#28e0ff':'#ff2a9a';ctx.fillRect(0,Math.floor(Math.random()*H),W,2+Math.floor(Math.random()*4))}
+  ctx.globalAlpha=.8;for(let i=0;i<10;i++){ctx.fillStyle=['#28e0ff','#ff2a9a','#f6f3ea','#1a1a1a'][i%4];ctx.fillRect(Math.floor(Math.random()*W),Math.floor(Math.random()*H),6+Math.floor(Math.random()*18),3+Math.floor(Math.random()*9))}ctx.restore();ctx.globalAlpha=1}
+ if(R.f>0){ctx.fillStyle=`rgba(0,0,0,${R.f})`;ctx.fillRect(0,0,LW,LH)}}
+function startField(intro){try{BGM.play('danger')}catch(_){}clearInterval(typing);queue=[];cur=null;held=null;$('ans').classList.remove('on');$('more').hidden=true;
  const tb=$('thmBox');if(tb)tb.hidden=true;mode='field';achieve('field');
  BF={on:true,t:0,sp:.9,score:0,kills:0,en:[],ar:[],fx:[],cd:0,swing:0,next:90,over:false,scroll:0,ready:120,wpn:ROOM.wear.weapon||'sword',best:0,q:CFG.quiver,rl:0,pd:true,ea:[],jy:0,vy:0,pu:true,jq:0,sq:0};BF.w0=BF.wpn;if(CFG.start>0){BF.score=CFG.start;BF.ts=CFG.start;BF.dist=CFG.start/.025;BF.t=Math.round(CFG.start*12)}BF.best=PROG.bfBest||0;ROOM.wear.weapon=BF.wpn;
  $('place').firstChild.textContent='??????';$('step').textContent=`최고 ${BF.best}점`;
- $('who').textContent='안내';$('msg').classList.remove('idle');$('txt').textContent='??????'}
-function exitField(){BF=null;mode='room';try{BGM.play('room')}catch(_){}ROOM.x=160;ROOM.dir=1;ROOM.lastH=1;ROOM.zone='-';$('place').firstChild.textContent='아담한 나의 집';roomTheme(ROOM.theme);const tb=$('thmBox');if(tb)tb.hidden=false;$('msg').classList.remove('idle')}
-function fieldAttack(){const B=BF;if(!B||B.over||B.ready>0||B.cd>0||PAUSE)return;
+ $('who').textContent='안내';$('msg').classList.remove('idle');$('txt').textContent='??????';if(intro){BF.wait=true;BF.ready=0}}
+function exitField(){BF=null;RT=null;if(PRE){PRE=null;$('startbar').classList.remove('on')}mode='room';try{BGM.play('room')}catch(_){}ROOM.x=160;ROOM.dir=1;ROOM.lastH=1;ROOM.zone='-';$('place').firstChild.textContent='아담한 나의 집';roomTheme(ROOM.theme);const tb=$('thmBox');if(tb)tb.hidden=false;$('msg').classList.remove('idle')}
+function fieldAttack(){const B=BF;if(!B||B.over||B.wait||B.ready>0||B.cd>0||PAUSE)return;
  if(B.wpn==='sword'){B.swing=20;B.cd=Math.round(CFG.swordCd*120);try{ac();whoosh(actx.currentTime+.01,.2)}catch(_){}
   let tg=null;for(const e of B.en){if(e.dead||e.kb||(e.high&&B.jy>-14)||(!e.high&&B.jy<-30))continue;const L=e.x+6*e.sc/2*2/2+6;if(L>52&&L<52+CFG.reach&&(!tg||e.x<tg.x))tg=e}if(tg)fieldHit(tg,tg.k==='shield'?9:2)}
  else{if(CFG.quiver>0&&B.q<=0){try{ac();knock(actx.currentTime+.01,.15,400)}catch(_){}return}
@@ -3206,7 +3244,7 @@ function glitchDraw(e){const sc=e.sc,st=e.dead?0:((e.step>>4)&1)+1,S=gSpr(e.look
  else if(Math.random()>.03)ctx.drawImage(S.n,dx,dy,dw,dh);
  ctx.globalAlpha=1;ctx.imageSmoothingEnabled=sm}
 function glitchBurst(e){if(e.dead<10&&e.k!=='crow')glitchDraw(e);if(!e.bits)return;for(const p of e.bits){p.x+=p.vx;p.y+=p.vy;p.vy+=.03;ctx.globalAlpha=Math.max(0,1-e.dead/30);ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.x),Math.round(p.y),p.s,p.s)}ctx.globalAlpha=1}
-function stepField(){const B=BF;if(!B||B.over||PAUSE)return;B.t++;
+function stepField(){const B=BF;if(!B||B.over||PAUSE||B.wait)return;B.t++;
  {const dn=held==='down',sq=B.sq;B.sq=0;if(CFG.sw&&((dn&&!B.pd)||sq)&&B.ready<=0){B.wpn=B.wpn==='bow'?'sword':'bow';ROOM.wear.weapon=B.wpn;B.swing=0;try{ac();knock(actx.currentTime+.01,.3,1200)}catch(_){}}B.pd=dn}
  if(B.rl>0&&--B.rl===0)B.q=CFG.quiver;{const up=held==='up',jq=B.jq;B.jq=0;if(CFG.jump&&((up&&!B.pu)||jq)&&B.jy===0&&B.ready<=0){B.vy=-Math.sqrt(2*.1*CFG.jumpH);try{ac();whoosh(actx.currentTime+.01,.12)}catch(_){}}B.pu=up;if(B.vy||B.jy){B.vy+=.1;B.jy+=B.vy;if(B.jy>=0){B.jy=0;B.vy=0}}}
  if(B.ready>0){B.ready--;return}
@@ -3244,7 +3282,7 @@ function drawField(){const B=BF,R2=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,
  if(B.ready>0){ctx.textAlign='center';ctx.font='bold 16px sans-serif';ctx.fillStyle='#fff';ctx.strokeStyle='#1a1a1a';ctx.lineWidth=3;const tt=B.ready>60?'준비!':'달려라!';ctx.strokeText(tt,120,80);ctx.fillText(tt,120,80)}
  ctx.textAlign='left'}
 function toTitle(msg){
- FOL=null;BF=null;{const tb=$('thmBox');if(tb)tb.hidden=true}
+ FOL=null;BF=null;RT=null;{const tb=$('thmBox');if(tb)tb.hidden=true}
  try{BGM.play('field')}catch(_){}   // 메인 화면에서도 마을 배경음
  clearInterval(typing);queue=[];cur=null;held=null;fade=0;fadeDir=0;fadeCb=null;
  $('res').classList.remove('on');$('title').classList.add('on');$('title').classList.remove('naming');
@@ -3408,7 +3446,7 @@ $('rlog').addEventListener('click',e=>{const b=e.target.closest('.evb');if(!b)re
 $('res').addEventListener('click',e=>{if(!e.target.closest('.ev'))$('rlog').querySelectorAll('.ev.open').forEach(x=>{x.classList.remove('open');x.querySelector('.evb').setAttribute('aria-expanded','false')})});   // 바깥을 누르면 닫힘
 $('again').onclick=()=>{$('res').classList.remove('on');$('title').classList.add('on');mode='title';$('title').classList.remove('naming');$('st1').hidden=false;$('st2').hidden=true;toTitle('주인공을 고르면 여행이 다시 시작됩니다.')};
 $('ay').onclick=e=>{e.stopPropagation();answer(true)};$('an').onclick=e=>{e.stopPropagation();answer(false)};
-$('msg').onclick=()=>{if(mode==='talk')advance()};
+$('msg').onclick=()=>{if(mode==='talk'||(mode==='rtalk'&&cur))advance()};
 $('abtn').onclick=action;
 cv.addEventListener('pointerdown',e=>{if(!['smith','bubble','duel','arch'].includes(mode))return;e.preventDefault();
  if(PRE){mgGo();return}
@@ -3448,7 +3486,7 @@ addEventListener('keydown',e=>{
   if(nb&&/^Arrow/.test(e.key)){e.preventDefault();spatialNav(nb,KEY[e.key]);return}
   if(nb&&(e.key===' '||e.key==='Enter')&&document.activeElement&&document.activeElement.tagName==='BUTTON'&&nb.contains(document.activeElement)){e.preventDefault();if(!e.repeat)document.activeElement.click();return}}
  
- if(PRE&&['duel','smith','bubble','arch'].includes(mode)){if([' ','Enter','z','Z'].includes(e.key)){e.preventDefault();if(!e.repeat)mgGo()}else if(KEY[e.key])e.preventDefault();return}
+ if(PRE&&['duel','smith','bubble','arch','field'].includes(mode)){if([' ','Enter','z','Z'].includes(e.key)){e.preventDefault();if(!e.repeat)mgGo()}else if(KEY[e.key])e.preventDefault();return}
  if(mode==='smith'){if([' ','Enter','z','Z'].includes(e.key)){e.preventDefault();if(!e.repeat)rhythmHit()}return}
  if(mode==='arch'){if([' ','Enter','z','Z'].includes(e.key)){e.preventDefault();if(!e.repeat)archShoot()}else if(KEY[e.key]){e.preventDefault();held=KEY[e.key]}return}
  if(mode==='bubble'){if([' ','Enter','z','Z'].includes(e.key)){e.preventDefault();if(!e.repeat)bubbleShoot()}else if(KEY[e.key]){e.preventDefault();held=KEY[e.key]}return}
