@@ -2657,7 +2657,7 @@ try{const o=JSON.parse(localStorage.getItem(PROG_KEY)||'null');if(o)PROG={...pro
 function saveProg(){try{localStorage.setItem(PROG_KEY,JSON.stringify(PROG))}catch(_){}}
 function endTest(k){checkMissions();   // 1부 끝 → 결과 화면 (나라 해금)
  if(!PROG.first)PROG.first={k,t:Date.now(),fate:!!tieFate};   /* 통계용: 이 기기의 첫 심리테스트 결과 */
- PROG.tests++;PROG.unlock[k]={name:heroName,girl:heroGirl,look:{...heroLook},base:{...heroBase}};saveProg();
+ PROG.tests++;setTimeout(sendFirst,0);PROG.unlock[k]={name:heroName,girl:heroGirl,look:{...heroLook},base:{...heroBase}};saveProg();
  try{localStorage.removeItem(SAVE_KEY)}catch(_){}   // 끝난 심리테스트로는 이어하기로 돌아갈 수 없게 (동점에서 다른 나라를 또 고르는 일 방지)
  mode='result';held=null;const bo=$('blackout');bo.classList.add('on');   // ① 0.8초 동안 어두워짐
  setTimeout(()=>{homeRes=null;showResult(k);setTimeout(()=>bo.classList.remove('on'),1000)},800);   // ② 검은 화면 1초 → ③ 결과 화면이 0.8초 동안 나타남
@@ -2666,6 +2666,10 @@ function travelTo(k){   // 2부: 나의 나라로 여행 (결과 화면 또는 �
  SUBRET=null;FOL=null;homeRes=k;natDone.clear();QUEST={armor:false,gok:false,caught:false,chun:false,gol:{on:false,map:{},dug:{},placed:{},carry:null,bones:false,pot:false,done:false}};
  $('res').classList.remove('on');$('title').classList.remove('on','naming');mode='fade';fadeDir=1;fadeCb=()=>{load(k);mode='play'};
 }
+const STAT_URL='https://script.google.com/macros/s/AKfycbx3V_tg-0EK-mZw-476p1qsndgeiDtFjtwBuDLSNPBziYM6ypW7Qw9A9Scqx50pJZdVzw/exec';   /* 선생님 구글 시트(통계) 받는 주소 */
+function sendFirst(){const f=PROG.first;if(!f||PROG.sent||!STAT_URL||!navigator.onLine)return;   /* 기기마다 첫 결과 한 번만 보냄 (나라·운명 여부만, 개인 정보 없음) */
+ try{fetch(STAT_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({k:f.k,fate:!!f.fate})}).then(()=>{PROG.sent=Date.now();saveProg()}).catch(()=>{})}catch(_){}}
+addEventListener('online',()=>sendFirst());setTimeout(()=>sendFirst(),3000);   /* 그때 인터넷이 끊겨 있었으면 다음에 다시 시도 */
 function nextNat(k){let i=NAT_ORDER.indexOf(k);for(let n=0;n<3;n++){i=(i+1)%4;const c=NAT_ORDER[i];if(!PROG.unlock[c])return c}return null}   /* 다음에 열 나라: 옥저·동예 → 고구려 → 부여 → 삼한 → 옥저·동예 순서로 아직 안 열린 곳 */
 function finishNation(k){   // 지도자와 대화를 마침 → 정착 안내 → 메인 화면
  PROG.done[k]=true;const nx=nextNat(k);if(nx)PROG.unlock[nx]={name:heroName,girl:heroGirl,look:{...heroLook},base:{...heroBase}};saveProg();try{localStorage.removeItem(SAVE_KEY)}catch(_){}
