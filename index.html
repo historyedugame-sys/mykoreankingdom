@@ -1426,7 +1426,7 @@ function exitMark(x0,y0,w,h,dx,dy,k){   // 갈림길 문·소도 길: 나가는 
  ctx.fillStyle='#1a1a1a';for(const[x,y]of pts)ctx.fillRect(ax+x-1,y-1,3,3);
  for(const[x,y]of pts){ctx.fillStyle=lt;ctx.fillRect(ax+x,y,1,1)}
  ctx.fillStyle='#ffffff';for(let y=tipY-9;y<=tipY-2;y++)ctx.fillRect(ax-(y>tipY-5?0:1),y,1,1)}
-function person(X,Y,dir,step,L){
+function person(X,Y,dir,step,L){const EC=L.eyeC||'#1a1410';
  const o=(x,y,w,h,c)=>r(X+x,Y+y,w,h,c);
  ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(X+3,Y+14,10,2);
  const l1=step===1?2:3,l2=step===2?2:3;
@@ -1449,9 +1449,9 @@ function person(X,Y,dir,step,L){
  const h=L.hair;
  if(L.style==='wild'){o(3,-1,10,3,h);o(3,-2,2,1,h);o(7,-2,2,1,h);o(11,-2,2,1,h)}else o(4,0,8,2,h);
  if(dir===3)o(4,0,8,7,h);
- else if(dir===0){o(3,1,1,4,h);o(12,1,1,4,h);if(L.kidEyes){o(5,3,2,2,'#1a1410');o(9,3,2,2,'#1a1410');o(5,3,1,1,'#fff');o(9,3,1,1,'#fff')}else{o(6,4,1,1,'#1a1410');o(9,4,1,1,'#1a1410')}}
- else if(dir===1){o(8,1,5,5,h);L.kidEyes?(o(4,3,2,2,'#1a1410'),o(4,3,1,1,'#fff')):o(5,4,1,1,'#1a1410')}
- else{o(3,1,5,5,h);L.kidEyes?(o(10,3,2,2,'#1a1410'),o(11,3,1,1,'#fff')):o(10,4,1,1,'#1a1410')}
+ else if(dir===0){o(3,1,1,4,h);o(12,1,1,4,h);if(L.kidEyes){o(5,3,2,2,EC);o(9,3,2,2,EC);o(5,3,1,1,'#fff');o(9,3,1,1,'#fff')}else{o(6,4,1,1,EC);o(9,4,1,1,EC)}}
+ else if(dir===1){o(8,1,5,5,h);L.kidEyes?(o(4,3,2,2,EC),o(4,3,1,1,'#fff')):o(5,4,1,1,EC)}
+ else{o(3,1,5,5,h);L.kidEyes?(o(10,3,2,2,EC),o(11,3,1,1,'#fff')):o(10,4,1,1,EC)}
  if(L.beads&&dir!==3){const C=['#2e6fbf','#f1c40f','#c0392b','#2f9e5b','#8e44ad'];if(dir===0)for(let i=0;i<6;i++)o(5+i,7+(i===0||i===5?0:1),1,1,C[i%5]);else o(dir===1?6:8,8,2,1,'#2e6fbf');if(L.beads==='gok'){const gx=dir===0?7:dir===1?6:8;o(gx,8,2,2,'#3fbf7a');o(gx+1,10,1,1,'#3fbf7a');o(gx,8,1,1,'#bff0d0')}}   // 구슬 목걸이 (삼한에서 받은 것은 가운데 곡옥)
  if(L.gok&&dir!==3){const gx=dir===0?7:dir===1?6:8;o(gx,8,2,2,'#3fbf7a');o(gx+1,10,1,1,'#3fbf7a');o(gx,8,1,1,'#bff0d0')}   // 신성한 곡옥
  if(L.ftat&&dir!==3){const c='#2c4a80';if(dir===0){o(7,2,2,1,c);o(5,6,1,1,c);o(10,6,1,1,c);o(6,7,1,1,c);o(9,7,1,1,c)}else{const fx=dir===1?5:10;o(fx,6,1,1,c);o(fx+(dir===1?1:-1),7,1,1,c);o(dir===1?6:9,2,1,1,c)}}   // 얼굴 문신
@@ -2891,6 +2891,7 @@ const BGM=(()=>{
   play(name){
    ac();if(cur&&cur.name===name)return;
    const now=actx.currentTime;
+   if(cur&&cur.gx){try{cur.gx.lfo.stop()}catch(_){}}
    if(cur){const old=cur.bus;old.gain.cancelScheduledValues(now);old.gain.setTargetAtTime(0,now,.35);setTimeout(()=>{try{old.disconnect()}catch(_){}},4000)}
    const bus=actx.createGain();bus.gain.setValueAtTime(0,now);bus.gain.linearRampToValueAtTime(LVL[name]||1,now+1.2);bus.connect(master());
    cur={name,song:SONGS[name],bus,step:0,next:now+.15,t0:now+.15};tick();if(!timer)timer=setInterval(tick,60);
@@ -2898,7 +2899,15 @@ const BGM=(()=>{
   get name(){return cur&&cur.name},
   beat(){if(!cur||!actx)return null;return(actx.currentTime-cur.t0)/(cur.song.e8*3)},   // 박(점 4분음표) 단위 위상 — 소리를 예약할 때
   heard(){if(!cur||!actx)return null;return(actx.currentTime-audioLag()-cur.t0)/(cur.song.e8*3)},   // 귀에 들리는 박 — 판정·그림을 맞출 때
-  stop(){if(cur&&actx){const b=cur.bus;b.gain.setTargetAtTime(0,actx.currentTime,.2);setTimeout(()=>{try{b.disconnect()}catch(_){}},2000)}cur=null;clearInterval(timer);timer=null}
+  glitch(on){if(!cur||!actx)return;const b=cur.bus;
+   if(on&&!cur.gx){const d=actx.createDelay(1),g=actx.createGain(),lfo=actx.createOscillator(),lg=actx.createGain();d.delayTime.value=.05;lfo.frequency.value=.4;lg.gain.value=.003;lfo.connect(lg).connect(d.delayTime);lfo.start();try{b.disconnect()}catch(_){}b.connect(d);d.connect(g);g.connect(master());cur.gx={d,g,lfo}}
+   else if(!on&&cur.gx){try{cur.gx.lfo.stop()}catch(_){}try{b.disconnect()}catch(_){}b.connect(master());cur.gx=null}},
+  gburst(){if(!cur||!cur.gx||!actx)return;const c=actx,t=c.currentTime,{d,g}=cur.gx,r=Math.random();
+   if(r<.4){const up=Math.random()<.5,dt=.06+Math.random()*.08,T=.25+Math.random()*.35;d.delayTime.cancelScheduledValues(t);d.delayTime.setValueAtTime(.05,t);d.delayTime.linearRampToValueAtTime(up?.05:.05+dt,t+T);d.delayTime.linearRampToValueAtTime(.05,t+T*2.2)}   /* 음이 쭉 처졌다 돌아옴 */
+   else if(r<.7){g.gain.cancelScheduledValues(t);let k=t;for(let i=0;i<6+Math.floor(Math.random()*8);i++){g.gain.setValueAtTime(i%2?1:.05,k);k+=.03+Math.random()*.04}g.gain.setValueAtTime(1,k)}   /* 뚝뚝 끊김 */
+   const n=c.createBufferSource(),bp=c.createBiquadFilter(),ng=c.createGain(),L=.15+Math.random()*.4;n.buffer=noiseBuf(L);bp.type='bandpass';bp.frequency.value=900+Math.random()*2600;bp.Q.value=.8;ng.gain.setValueAtTime(.0001,t);ng.gain.linearRampToValueAtTime(.06+Math.random()*.05,t+.02);ng.gain.setValueAtTime(.06,t+L*.8);ng.gain.linearRampToValueAtTime(.0001,t+L);n.connect(bp).connect(ng).connect(master());n.start(t);n.stop(t+L+.02);   /* 지지직 */
+   if(Math.random()<.35){const o=c.createOscillator(),og=c.createGain();o.type='square';o.frequency.setValueAtTime(1800+Math.random()*1500,t);o.frequency.linearRampToValueAtTime(400+Math.random()*600,t+L);og.gain.setValueAtTime(.015,t);og.gain.linearRampToValueAtTime(.0001,t+L);o.connect(og).connect(master());o.start(t);o.stop(t+L+.02)}},   /* 전파 삐익 */
+  stop(){if(cur&&cur.gx){try{cur.gx.lfo.stop()}catch(_){}}if(cur&&actx){const b=cur.bus;b.gain.setTargetAtTime(0,actx.currentTime,.2);setTimeout(()=>{try{b.disconnect()}catch(_){}},2000)}cur=null;clearInterval(timer);timer=null}
  };
 })();
 function setSound(v){soundOn=v;try{localStorage.setItem('ongo-nara-sound',v?'on':'off')}catch(_){}
@@ -3047,7 +3056,9 @@ function rpClose(){$('rpanel').classList.remove('on');ROOM.panel=null;held=null}
 /* ===== 임시 시험: 앞에서 본(옆 스크롤) 삼국시대 방 안 — 좌우로만 걷고, 위·아래는 제자리에서 뒤·앞으로 돌기 ===== */
 const ROOM={x:100,dir:2,walk:0,girl:false,bg:null,wear:{},panel:null,zone:'-',theme:'house',lastH:2,swing:0,shoot:0,shots:[]};
 const ROOM_TH=[['house','민가','#e8453c','#fff'],['camp','막사','#1a86dd','#fff'],['palace','왕궁','#f2b84b','#2b1a14']];
-function roomTheme(t){ROOM.theme=t;PROG.roomTheme=t;saveProg();$('step').textContent=ROOM_TH.find(x=>x[0]===t)[1];const box=$('thmBox');if(box)box.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b.dataset.t===t))}   // 집 안 분위기: 민가·막사·왕궁
+function thOK(t){const c=PROG.closet||[];return t==='camp'?c.includes('sword')||c.includes('helm'):t==='palace'?c.includes('crown'):true}   /* 막사: 환두대도나 철제 방어구 / 왕궁: 불꽃무늬 금관 (도적 고개에서 빼앗기면 장롱에서 빠지므로 다시 잠김) */
+const TH_HINT={camp:'‘철제 환두대도’나 ‘철제 방어구’를 얻으면 ‘막사’로 꾸밀 수 있어요.',palace:'‘불꽃무늬 금관’을 얻으면 ‘왕궁’으로 꾸밀 수 있어요.'};
+function roomTheme(t,user){if(!thOK(t)){if(user){$('who').textContent='안내';$('txt').textContent=TH_HINT[t];return}t='house'}ROOM.theme=t;PROG.roomTheme=t;saveProg();$('step').textContent=ROOM_TH.find(x=>x[0]===t)[1];const box=$('thmBox');if(box)box.querySelectorAll('button').forEach(b=>{b.classList.toggle('sel',b.dataset.t===t);const ok=thOK(b.dataset.t),nm=ROOM_TH.find(x=>x[0]===b.dataset.t)[1];b.textContent=ok?nm:'🔒 '+nm;b.style.opacity=ok?'':'.5'})}   // 집 안 분위기: 민가·막사·왕궁
 function roomAttack(){const w=ROOM.wear.weapon;if(!w)return;if(ROOM.dir===0||ROOM.dir===3)ROOM.dir=ROOM.lastH||2;   // 장롱·탁자 앞이 아니면: 환두대도 휘두르기 / 단궁 쏘기
  if(w==='sword'&&!(ROOM.swing>0)){ROOM.swing=20;try{ac();whoosh(actx.currentTime+.01,.2)}catch(_){}}
  if(w==='bow'&&!(ROOM.shoot>0)){ROOM.shoot=14;const d=ROOM.dir===2?1:-1;ROOM.shots.push({x:ROOM.x+15+d*14,y:ROOM_FLOOR-24,dx:d,stuck:0});try{ac();whoosh(actx.currentTime+.01,.22)}catch(_){}}}
@@ -3137,7 +3148,7 @@ function roomBg(){const th=ROOM.theme||'house',BG=ROOM.bgs=ROOM.bgs||{};if(BG[th
  return BG[th]=c}
 function enterRoom(){try{sfxClick()}catch(_){}clearInterval(typing);queue=[];cur=null;held=null;
  $('title').classList.remove('on');try{BGM.play('room')}catch(_){}mode='room';ROOM.x=100;ROOM.dir=2;ROOM.walk=0;ROOM.zone='-';ROOM.girl=!!PROG.lastGirl;ROOM.shots=[];ROOM.swing=0;ROOM.theme=PROG.roomTheme||'house';checkMissions();$('msg').classList.remove('idle');
- {let box=$('thmBox');if(!box){box=document.createElement('div');box.id='thmBox';box.className='thm';for(const[t,n,bg,fg]of ROOM_TH){const b=document.createElement('button');b.type='button';b.className='btn';b.dataset.t=t;b.textContent=n;b.style.background=bg;b.style.color=fg;b.onclick=e=>{e.stopPropagation();roomTheme(t);b.blur()};box.append(b)}$('txt').after(box)}box.hidden=false}
+ {let box=$('thmBox');if(!box){box=document.createElement('div');box.id='thmBox';box.className='thm';for(const[t,n,bg,fg]of ROOM_TH){const b=document.createElement('button');b.type='button';b.className='btn';b.dataset.t=t;b.textContent=n;b.style.background=bg;b.style.color=fg;b.onclick=e=>{e.stopPropagation();roomTheme(t,true);b.blur()};box.append(b)}$('txt').after(box)}box.hidden=false}
  $('place').firstChild.textContent='아담한 나의 집';roomTheme(ROOM.theme);
  $('who').textContent='안내';$('more').hidden=true}
 function stepRoom(){const w=10*ROOM_S;if(ROOM.swing>0)ROOM.swing--;if(ROOM.shoot>0)ROOM.shoot--;
@@ -3145,7 +3156,7 @@ function stepRoom(){const w=10*ROOM_S;if(ROOM.swing>0)ROOM.swing--;if(ROOM.shoot
  if(ROOM.panel){ROOM.walk=0;return}
  {const z=roomZone();if(z!==ROOM.zone){ROOM.zone=z;$('who').textContent='안내';$('txt').textContent=pcKeys('방향키를 눌러 내 캐릭터를 이동시키거나 바라보는 방향을 바꿀 수 있습니다.\n장롱이나 탁상 앞에서 행동 버튼을 누르면 치장 아이템을 착용하거나 자신의 미션 달성 현황을 확인할 수 있습니다.')}}
  if(held==='left'){ROOM.dir=1;ROOM.lastH=1;ROOM.x=Math.max(6,ROOM.x-.6);ROOM.walk++}
- else if(held==='right'){ROOM.dir=2;ROOM.lastH=2;const wp=!!ROOM.wear.weapon;ROOM.x=Math.min(240-6-w-(wp?-8:6),ROOM.x+.6);ROOM.walk++;if(wp&&ROOM.x>=240-6-w+8){fieldIntro();return}}   // 무기를 들고 오른쪽 끝까지 가면 숨겨진 전장
+ else if(held==='right'){ROOM.dir=2;ROOM.lastH=2;const wp=!!ROOM.wear.weapon&&NAT_ORDER.every(k=>PROG.unlock[k]);ROOM.x=Math.min(240-6-w-(wp?-8:6),ROOM.x+.6);ROOM.walk++;if(wp&&ROOM.x>=240-6-w+8){fieldIntro();return}}   // 무기를 들고 오른쪽 끝까지 가면 숨겨진 전장
  else{if(held==='up')ROOM.dir=3;else if(held==='down')ROOM.dir=0;ROOM.walk=0}}
 function drawRoom(){ctx.drawImage(roomBg(),0,0);
  const fl=(frame>>4)&1,th=ROOM.theme||'house';if(th!=='camp'){r(216,62-fl,2,4+fl,'#ffcc33');r(216,60-fl,2,2,'#ff8a2a')}else{for(const[fx,h]of[[213,6],[217,9],[221,6]]){r(fx,111-h-fl,3,h+fl,'#ff8a2a');r(fx+1,111-h+2-fl,1,h-3,'#ffd23a')}}if(th==='camp'){const em=$('emb');if(em&&em.complete&&em.naturalWidth){if(!ROOM.embT){const c2=document.createElement('canvas');c2.width=em.naturalWidth;c2.height=em.naturalHeight;const g2=c2.getContext('2d');g2.drawImage(em,0,0);g2.globalCompositeOperation='source-in';g2.fillStyle='#f3ead2';g2.fillRect(0,0,c2.width,c2.height);ROOM.embT=c2}   // 군기의 귀면문 (밝은 색으로)
@@ -3165,32 +3176,34 @@ const BF_T={bandit:{hp:1,sp:.45,look:'bandit',sc:2,pt:10},soldier:{hp:2,sp:.15,l
 let RT=null;const BF_MS=[100,300,500,700,1000];   /* 시스템 오류 점수 미션 */
 const RT_WHO='?????? (시스템 오류)';
 function fieldIntro(){clearInterval(typing);held=null;ROOM.walk=0;ROOM.dir=2;const tb=$('thmBox');if(tb)tb.hidden=true;
- RT={ph:'talk',t:0,f:0,glitch:false,gb:0,idle:false,gone:false,skip:!!PROG.ach.field};mode='rtalk';
+ RT={ph:'talk',t:0,f:0,glitch:false,gb:0,idle:false,gone:false,skip:!!PROG.ach.field};mode='rtalk';try{BGM.glitch(true)}catch(_){}RT.ab=60;
  queue=[[RT_WHO,'반갑습니■■■… 다시 시도합니다.'],()=>{RT.glitch=true;runQueue()},
-  [RT_WHO,'여섯 번째 나라를 불러오는 중입니다… 오류가 발생했습니다.'],
+  [RT_WHO,'여섯 번째 나라를 불러오는 중입니다…\n오류가 발생했습니다.'],
   ()=>say(RT_WHO,rtFill('','나는 NPC가 아니야!')),
-  [RT_WHO,'당신의 이름은 ‘NULL’입니다. 올바른 이름을 입력해 주십시오.'],
+  [RT_WHO,'당신의 이름은 ‘NULL’입니다.\n올바른 이름을 입력해 주십시오.'],
   ()=>say(RT_WHO,rtFill('오류 코드: 404. 존재하지 않는 백성입니다.','그 자리는...')),
   ()=>{try{BGM.stop()}catch(_){}runQueue()},
   [RT_WHO,'원래 내꺼였을지도?'],
-  ()=>{clearInterval(typing);cur=null;$('more').hidden=true;RT.idle=true;$('msg').classList.add('idle');RT.ph='vanish';RT.t=0}];
+  ()=>{clearInterval(typing);cur=null;$('more').hidden=true;RT.idle=true;$('msg').classList.add('idle');RT.ph='vanish';RT.t=0;rtBeep(true)}];
  runQueue()}
 function rtFill(head,rep){const m=$('msg'),tx=$('txt'),prev=tx.textContent,h0=m.clientHeight,mb=m.getBoundingClientRect().bottom-parseFloat(getComputedStyle(m).paddingBottom),mk=k=>(head?head+'\n':'')+Array(k).fill(rep).join('\n');let n=2;
  for(let k=2;k<60;k++){tx.textContent=mk(k);if(tx.getBoundingClientRect().bottom>mb-1||m.clientHeight>h0+1||m.scrollHeight>m.clientHeight+1)break;n=k}
  tx.textContent=prev;return mk(n)}   /* 대화창 끝까지 같은 말을 줄바꿈하며 되풀이 (기기마다 대화창 크기에 맞춤) */
+function rtBeep(on){try{if(on){ac();const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.type='sine';o.frequency.value=980;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.13,t+.01);o.connect(g).connect(master());o.start(t);RT.bp={o,g}}else if(RT&&RT.bp){const{o,g}=RT.bp,t=actx.currentTime;g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.06);o.stop(t+.08);RT.bp=null}}catch(_){}}   /* 사망선고 때의 ‘삐———’ */
 function stepRT(){const R=RT;if(!R)return;R.t++;
- if(R.glitch){if(R.gb>0)R.gb--;else if(Math.random()<.018)R.gb=6+Math.floor(Math.random()*18)}
- if(R.ph==='vanish'){if(R.t%9===0)try{ac();knock(actx.currentTime+.01,.12,300+Math.random()*2400)}catch(_){}if(R.t>=110){R.gone=true;R.ph='out';R.t=0}}
+ if(R.glitch){if(R.gb>0)R.gb--;else if(Math.random()<.018){R.gb=6+Math.floor(Math.random()*18);try{BGM.gburst()}catch(_){}}}
+ if(R.ph==='talk'||R.ph==='vanish'){if(--R.ab<=0){R.ab=150+Math.floor(Math.random()*330);try{BGM.gburst()}catch(_){}}}
+ if(R.ph==='vanish'){if(R.t%9===0)try{ac();knock(actx.currentTime+.01,.12,300+Math.random()*2400)}catch(_){}if(R.t>=220){R.gone=true;R.ph='out';R.t=0;rtBeep(false)}}
  else if(R.ph==='out'){R.f=Math.min(1,R.t/60);if(R.t>=90){R.glitch=false;R.gb=0;startField(true);mode='rtalk';R.ph='in';R.t=0;R.f=1;$('msg').classList.add('idle')}}
  else if(R.ph==='rout'){R.f=Math.min(1,R.t/90);if(R.t>=130){exitField();RT=R;mode='rtalk';R.ph='rin';R.t=0;R.f=1;const tb=$('thmBox');if(tb)tb.hidden=true;$('msg').classList.add('idle')}}
  else if(R.ph==='rin'){R.f=Math.max(0,1-R.t/90);if(R.f<=0){R.ph='narr';R.idle=false;$('msg').classList.remove('idle');queue=[['나레이션','알 수 없는 꿈을 꾸었다. 시스템? 오류 코드 404? 하나 같이 ‘부여’, ‘고구려’, ‘삼한’, ‘옥저’와 ‘동예’에서 들어본 적 없는 헛소리다.'],['나레이션','대체 무슨 꿈을 꾼 것일까...'],()=>{RT=null;cur=null;$('more').hidden=true;mode='room';ROOM.zone='-';const tb=$('thmBox');if(tb)tb.hidden=false}];runQueue()}}
- else if(R.ph==='in'){R.f=Math.max(0,1-R.t/60);if(R.f<=0){R.ph='guide';R.idle=false;$('msg').classList.remove('idle');queue=[['안내','이런… 원인을 알 수 없는 시스템 오류가 나타났습니다.'],['안내','저 요망한(?) 데이터의 환영들이 ‘부여’, ‘고구려’, ‘삼한’, ‘옥저’, ‘동예’를 침범하지 못하도록 최대한 막아 주세요. 행운을 빕니다!'],()=>fieldDesc()];runQueue()}}}
+ else if(R.ph==='in'){R.f=Math.max(0,1-R.t/60);if(R.f<=0){R.ph='guide';R.idle=false;$('msg').classList.remove('idle');queue=[['안내','원인을 알 수 없는 시스템 오류가 나타났습니다.'],['안내','저 요망한(?) 데이터의 환영들이 ‘부여’, ‘고구려’, ‘삼한’, ‘옥저’, ‘동예’를 침범하지 못하도록 최대한 막아 주세요. 행운을 빕니다!'],()=>fieldDesc()];runQueue()}}}
 function fieldDesc(){RT=null;cur=null;mode='field';
  $('who').textContent='시스템 오류';
  $('txt').textContent=devTxt('• 달려오는 환영을 공격해서 제거하거나 점프해서 회피해야 합니다.\n• 컴퓨터로 플레이하는 경우: 방향키(점프), 스페이스(공격) 사용\n• 스마트폰으로 플레이하는 경우: ▲버튼(점프), ‘공격’ 버튼 사용');
  preWait(null,()=>{if(BF){BF.wait=false;BF.ready=60}},'환영을 최대한 많이 제거하거나 피하세요. 많이 버틸수록 환영을 상대하기 어려워집니다.')}
 function heroGlitch(X,Y,S,dir,st,L,t){const c=document.createElement('canvas');c.width=28;c.height=32;const o=ctx;ctx=c.getContext('2d');try{person(6,12,dir,st,L)}finally{ctx=o}
- const k=Math.min(1,t/110),dx=X-6*S,dy=Y-12*S,dw=28*S,dh=32*S,sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;
+ const k=Math.min(1,t/220),dx=X-6*S,dy=Y-12*S,dw=28*S,dh=32*S,sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;
  const tint=col=>{const d=document.createElement('canvas');d.width=28;d.height=32;const g=d.getContext('2d');g.drawImage(c,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,28,32);return d};
  const a=1+k*6*Math.random();ctx.globalAlpha=.55;ctx.drawImage(tint('#28e0ff'),dx-a,dy,dw,dh);ctx.drawImage(tint('#ff2a9a'),dx+a,dy,dw,dh);ctx.globalAlpha=1;
  if(Math.random()>k*.7){for(let i=0;i<4;i++){const off=Math.round((Math.random()-.5)*k*16);ctx.globalAlpha=Math.max(0,1-k*Math.random());ctx.drawImage(c,0,i*8,28,8,dx+off,dy+i*8*S,dw,8*S)}}
@@ -3236,7 +3249,7 @@ function stepEA(){const B=BF;for(const a of B.ea){a.x+=a.vx;
  B.ea=B.ea.filter(a=>!a.hit&&a.x>-20&&a.x<260);return false}
 const GSPR={};
 function gSpr(look,st){const id=look+'|'+st;if(GSPR[id])return GSPR[id];const mkc=()=>{const c=document.createElement('canvas');c.width=28;c.height=32;return c};
- const n=mkc(),o=ctx;ctx=n.getContext('2d');try{const[lk,f]=look.split('|');person(6,12,1,st,f==='b'?{...LOOK[lk],weapon:'bow'}:f==='a'?{...LOOK[lk],armor:true,hat:'ironhelm'}:LOOK[lk])}finally{ctx=o}
+ const n=mkc(),o=ctx;ctx=n.getContext('2d');try{const[lk,f]=look.split('|');person(6,12,1,st,{...(f==='b'?{...LOOK[lk],weapon:'bow'}:f==='a'?{...LOOK[lk],armor:true,hat:'ironhelm'}:LOOK[lk]),eyeC:'#ffffff'})}finally{ctx=o}
  const tint=col=>{const c=mkc(),g=c.getContext('2d');g.drawImage(n,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,28,32);return c};
  return GSPR[id]={n,c:tint('#28e0ff'),m:tint('#ff2a9a')}}
 function glitchBits(e){const a=[],cx=e.x+8*e.sc,cy=e.k==='crow'?e.y+4:e.y+8*e.sc,C=['#28e0ff','#ff2a9a','#f6f3ea','#ffd23a','#1a1a1a'];for(let i=0;i<16;i++){const t=Math.random()*7;a.push({x:cx+(Math.random()-.5)*10*e.sc,y:cy+(Math.random()-.5)*12*e.sc,vx:Math.cos(t)*(.4+Math.random()*1.4),vy:Math.sin(t)*(.4+Math.random()*1.4)-.4,c:C[i%5],s:1+Math.floor(Math.random()*3)})}return a}
@@ -3370,7 +3383,7 @@ ${bars([3,3,1,2],'▲ 부여와 고구려가 3점으로 공동 1위이므로 두
 `<span class="part">나의 집</span><h3>🛖 아담한 나의 집</h3><p>메인 화면의 <b>🛖 아담한 나의 집</b> 버튼을 누르면 나만의 초가집에 들어갑니다. <span style="white-space:nowrap">${pc?'← → 방향키':'◀ ▶ 버튼'}</span>로 좌우로 걷고, <span style="white-space:nowrap">${pc?'↑ ↓ 방향키':'▲ ▼ 버튼'}</span>로 뒤돌거나 앞을 볼 수 있어요.</p>
 <h4>장롱 — 치장 아이템 입어 보기</h4><p>장롱 앞에서 ${pc?'스페이스바나 엔터키를':'행동 버튼을'} 누르면 지금까지 수집한 치장 아이템을 골라 입어 볼 수 있어요. 도적 고개에서 빼앗긴 아이템은 장롱에 들어가지 않아요.</p>
 <h4>탁자 — 미션 확인하기</h4><p>탁자 앞에서 ${pc?'스페이스바나 엔터키를':'행동 버튼을'} 누르면 ${MISSIONS.length}가지 미션의 달성 현황을 볼 수 있어요. 아직 달성하지 않은 미션은 설명이 가려져 있다가, 달성하면 공개됩니다.</p>
-<p class="note">대화창의 <b>민가 · 막사 · 왕궁</b> 버튼${pc?'(또는 숫자 1·2·3)':''}으로 집 안 분위기를 바꿀 수 있어요. 철제 환두대도나 동예의 단궁을 들고 있으면, 장롱·탁자 앞이 아닌 곳에서 ${pc?'스페이스바나 엔터키를':'행동 버튼을'} 눌러 휘두르거나 쏠 수 있어요.</p>`,
+<p class="note">대화창의 <b>민가 · 막사 · 왕궁</b> 버튼${pc?'(또는 숫자 1·2·3)':''}으로 집 안 분위기를 바꿀 수 있어요. 막사는 ‘철제 환두대도’나 ‘철제 방어구’를, 왕궁은 ‘불꽃무늬 금관’을 얻으면 열려요. 철제 환두대도나 동예의 단궁을 들고 있으면, 장롱·탁자 앞이 아닌 곳에서 ${pc?'스페이스바나 엔터키를':'행동 버튼을'} 눌러 휘두르거나 쏠 수 있어요.</p>`,
 `<div class="endpg"><img src="${$('emb').src}" alt=""><p>나의 나라를 찾아 떠나 볼까요?</p></div>`]}
 function addSprites(root){ const base={...heroLook,hat:undefined,weapon:undefined},L={...LOOK,hero:base,heroCrown:{...base,hat:'goldcrown'},heroSword:{...base,weapon:'sword'},heroHelm:{...base,hat:'ironhelm'},heroWhite:{...base,top:'#f6f3ea',bottom:'#e6e0cf'}};
  root.querySelectorAll('.spr').forEach(el=>{const lk=L[el.dataset.look];if(!lk)return;el.prepend(sprite(lk,+el.dataset.dir,!!el.dataset.bubble))});}
@@ -3483,7 +3496,7 @@ function devTxt(t){return t.split('\n').filter(l=>!(isTouch()?/컴퓨터로 플�
 function choiceBtns(){if($('ans').classList.contains('on'))return[$('ay'),$('an')];if($('pick').classList.contains('on'))return[...$('pick').querySelectorAll('button')];return null}
 addEventListener('keydown',e=>{
  if(e.target.closest&&e.target.closest('input,textarea'))return;
- if(mode==='room'&&!ROOM.panel&&/^[123]$/.test(e.key)){roomTheme(ROOM_TH[+e.key-1][0]);return}   // 집 안: 1·2·3으로 민가·막사·왕궁
+ if(mode==='room'&&!ROOM.panel&&/^[123]$/.test(e.key)){roomTheme(ROOM_TH[+e.key-1][0],true);return}   // 집 안: 1·2·3으로 민가·막사·왕궁
  if(mode==='room'&&ROOM.panel){if(e.key==='Escape'){e.preventDefault();rpClose()}else if(KEY[e.key]&&/^Arrow/.test(e.key)){e.preventDefault();spatialNav(navBox(),KEY[e.key])}return}
  {const nb=navBox();   // 메인 화면·결과 화면: 방향키로 버튼 고르기
   if(nb&&/^Arrow/.test(e.key)){e.preventDefault();spatialNav(nb,KEY[e.key]);return}
