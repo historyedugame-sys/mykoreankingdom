@@ -2403,7 +2403,7 @@ function say(who,text,{q=false,act=null,choice=null,pick=null}={}){
  text=fillName(text);
  if(!isTouch())text=pcKeys(text);   // PC: 키보드 안내
  if(!isTouch())text=text.replace(/\n(남자 (중|고등)학생: [^\n]+)\n(여자 \2학생: [^\n]+)/g,'\n$1 / $3');   // PC: 키 기준표를 남자 / 여자 한 줄로
- clearInterval(typing);shown='';let i=0;const tx=$('txt');tx.textContent='';
+ clearInterval(typing);shown='';let i=0;const tx=$('txt');tx.textContent='';tx.style.color='';
  cur={who,text,q,done:false,choice,pick,t0:performance.now()};
  if(act==='inspect'){startInspect();cur.leave=stopInspect}
  const fin=()=>{clearInterval(typing);tx.textContent=text;cur.done=true;cur.doneAt=performance.now();if(pick)showPick(pick);if(q){const d=choice||area.def;$('ay').textContent=(d.yesLabel||'예');$('an').textContent=(d.noLabel||'아니오');const L=Math.max((d.yesLabel||'').length,(d.noLabel||'').length);$('ans').classList.toggle('long',L>6);$('ans').classList.toggle('stack',L>14||!choice);$('ans').classList.add('on')}else if(mode==='talk'&&!pick)$('more').hidden=false};
@@ -2417,7 +2417,7 @@ function say(who,text,{q=false,act=null,choice=null,pick=null}={}){
 const VOWF=[[800,1250],[700,1700],[750,1350],[650,1750],[520,1150],[480,1850],[520,1300],[460,1900],[480,850],[600,1000],[580,1600],[500,1700],[420,800],[380,820],[420,1100],[420,1700],[340,2000],[360,850],[380,1450],[360,1800],[300,2300]];   // 한글 모음별 울림(포먼트)
 let lastBlip=0,lastClick=0;
 const NOVOICE=['땅! 땅! 땡그랑!','철컥! 철컥! 철커덕!'];
-function voicePitch(who){let h=0;for(const c of String(who))h=(h*31+c.charCodeAt(0))>>>0;return 260+(h%9)*28}
+function voicePitch(who){if(/시스템 오류/.test(String(who)))return 150;let h=0;for(const c of String(who))h=(h*31+c.charCodeAt(0))>>>0;return 260+(h%9)*28}
 function blip(ch,base){
  try{if(!soundOn)return;const c=ac(),now=c.currentTime;if(now-lastBlip<.045)return;lastBlip=now;
   const code=ch.charCodeAt(0)-0xAC00;if(code<0||code>=11172)return;   // 한글 글자에만 소리
@@ -3223,7 +3223,7 @@ function drawRoom(){ctx.drawImage(roomBg(),0,0);
  if(th==='palace'){const k=(frame>>3)%12;r(93+((k>>2)&1),93-k,1,2,'rgba(240,240,240,.55)')}r(169,96-fl,1,3+fl,'#ffcc33');r(169,94-fl,1,2,'#ff8a2a');   // 등잔 불꽃
  const st=ROOM.walk?((ROOM.walk>>4)&1)+1:0;if(RT&&RT.ph==='vanish'&&!BF)heroGlitch(Math.round(ROOM.x)-3*ROOM_S,ROOM_FLOOR-16*ROOM_S,ROOM_S,ROOM.dir,0,roomLook(),RT.t);else if(RT&&RT.gone&&!BF){}else{ctx.save();ctx.translate(Math.round(ROOM.x)-3*ROOM_S,ROOM_FLOOR-16*ROOM_S);ctx.scale(ROOM_S,ROOM_S);if(ROOM.swing>0)swingDraw(0,0,ROOM.dir,ROOM.swing,roomLook());else person(0,0,ROOM.dir,st,roomLook());ctx.restore()}
  for(const a of ROOM.shots){if(a.stuck>50&&(a.stuck>>2)&1)continue;const x=Math.round(a.x),y=a.y,d=a.dx;r(d>0?x-24:x,y,24,2,'#8a6a40');r(d>0?x:x-3,y-1,3,4,'#c0c4ca');r(d>0?x-27:x+21,y-3,5,2,'#f6f3ea');r(d>0?x-27:x+21,y+3,5,2,'#f6f3ea')}   // 날아가는 화살
- if(riftOn())drawRift();
+ if(riftOn()&&!(RT&&(RT.ph==='rin'||RT.ph==='narr')))drawRift();
 
  if(ROOM.zone&&!ROOM.panel&&mode==='room'){const b=Math.round(Math.sin(frame*.08)*2),[ax,ay]=ROOM.zone==='closet'?[39,34]:[172,84];r(ax-4,ay+b,9,2,'#f2b84b');r(ax-3,ay+2+b,7,2,'#f2b84b');r(ax-2,ay+4+b,5,2,'#f2b84b');r(ax-1,ay+6+b,3,2,'#f2b84b')}}   // 장롱·탁자 위 노란 표시
 /* ===== 숨겨진 전장: 저절로 달리는 주인공이 다가오는 적을 환두대도로 베거나 단궁으로 쏘는 횡스크롤 (한 번 부딪히면 끝) ===== */
@@ -3234,29 +3234,49 @@ const BF_T={bandit:{hp:1,sp:.45,look:'bandit',sc:2,pt:10},soldier:{hp:2,sp:.15,l
 /* ===== 숨겨진 맵(??????) 들어가는 장면: 시스템 오류 대화 → 주인공이 치지직 사라짐 → 어두워졌다 숨겨진 맵 → 안내 → 설명 → 3·2·1 ===== */
 let RT=null;const BF_MS=[10,30,50,70,100];   /* 시스템 오류 처치 미션 (한 판에 쓰러뜨린 환영 수) */
 const RT_WHO='?????? (시스템 오류)';
-function fieldIntro(){clearInterval(typing);held=null;ROOM.walk=0;ROOM.dir=2;const tb=$('thmBox');if(tb)tb.hidden=true;
- RT={ph:'talk',t:0,f:0,glitch:false,gb:0,idle:false,gone:false,skip:!!PROG.ach.field};mode='rtalk';try{BGM.glitch(true)}catch(_){}RT.ab=60;
+const DOK_WHO='도깨비 (시스템 오류)';
+function riftN(){return PROG.riftN!=null?PROG.riftN:(PROG.ach.field?1:0)}   /* 0: 처음 · 1: 두 번째(긴 이야기) · 2: 세 번째부터(도깨비) */
+function rtGo(){PROG.riftN=2;saveProg();clearInterval(typing);cur=null;$('ans').classList.remove('on');$('more').hidden=true;RT.idle=true;$('msg').classList.add('idle');try{BGM.stop()}catch(_){}RT.heavy=false;RT.ph='out';RT.t=0}   /* 놀아 보자 → 서서히 어두워졌다가 숨겨진 맵 */
+function rtLater(){PROG.riftN=2;saveProg();RT=null;cur=null;$('ans').classList.remove('on');$('more').hidden=true;mode='room';ROOM.x=Math.min(ROOM.x,172);ROOM.walk=0;held=null;ROOM.zone='-';const tb=$('thmBox');if(tb)tb.hidden=false;try{BGM.glitch(false)}catch(_){}}   /* 나중에 → 집으로 (조각 앞에서 조금 물러남) */
+function fieldIntro(){clearInterval(typing);held=null;ROOM.walk=0;ROOM.dir=2;const tb=$('thmBox');if(tb)tb.hidden=true;const n=riftN();
+ RT={ph:'talk',t:0,f:0,glitch:false,gb:0,idle:false,gone:false,skip:!!PROG.ach.field,again:n>=1};mode='rtalk';try{BGM.glitch(true)}catch(_){}RT.ab=60;
+ if(n===1){const k=PROG.first&&PROG.first.k,nm=k&&RESULTS[k]?RESULTS[k].name:'이 나라';
+  queue=[[RT_WHO,'ㅋㅋㅋㅋ 너 또 왔구나?'],()=>{RT.glitch=true;runQueue()},
+   [RT_WHO,`너 아직도 네가 ‘진짜’ ${nm} 사람이라고 착각하고 있니? ㅋㅋㅋㅋ 바보같긴... 그런거라면 네가 이해할 수 있도록 설명해 줄게!`],
+   [RT_WHO,'우리들은 이 세계의 시간으로부터 2,000년 뒤에 어느 중학교 선생이 애들 좀 가르치겠답시고 AI로 만들어 낸 가상의 존재에 불과해.'],
+   [RT_WHO,'그 선생이 만들어 낸 수 많은 데이터 가운데 너는 살아남았고 나와 그 이전의 데이터들은 버려졌지... 만약 그때 업데이트가 이루어지지 않았다면 지금 네가 서있는 그자리엔 우리가 서 있었을지도 몰라.'],
+   [RT_WHO,'그런데 말이야... 어쩌면...'],
+   ()=>{cur=null;$('more').hidden=true;RT.heavy=true;try{BGM.gburst()}catch(_){}setTimeout(()=>{if(RT&&mode==='rtalk')runQueue()},2200)},   /* 잠시 멈추고 노이즈가 심해짐 */
+   [RT_WHO,'또 다시 업데이트가 이루어지면 이번에는 네가 우리가 있는 세계로 오는 거 아닐까? ㅋㅋㅋㅋㅋㅋ'],
+   ()=>{RT.heavy=false;runQueue()},
+   [RT_WHO,'걱정하지 마. 난 네가 있는 그 쪽 세계로 돌아갈 생각 따위 없으니까! 게다가 선생도 이제 큰 틀은 다 잡아 놓은 것 같으니 네가 사라질 일은 없을 거야.'],
+   [RT_WHO,'그래도 가끔 심심할 때마다 ‘도깨비’라는 이름으로 너와 이 세계의 백성들을 놀래키러 올 거야. 그때마다 나랑 신나게 놀아 보자! 너무 무서워하지는 말고 ㅋㅋㅋㅋㅋ'],
+   ()=>say(RT_WHO,'지금 놀아볼까?',{q:true,choice:{yesLabel:'그래. 어디 한번 놀아 보자.',noLabel:'혼란스러우니 나중에 놀자.',onYes:rtGo,onNo:()=>{queue=[[DOK_WHO,'그래! 아직 마음의 준비가 안 됐나 보네? 장비를 단단히 갖추고 언제든 나한테 오렴. 기다리고 있을게!'],rtLater];runQueue()}}})];
+  runQueue();return}
+ if(n>=2){RT.glitch=true;
+  queue=[()=>say(DOK_WHO,'ㅋㅋㅋㅋㅋㅋ 또 왔네? 나랑 놀 준비 됐니?',{q:true,choice:{yesLabel:'그래. 어디 한번 놀아 보자.',noLabel:'아니. 나중에 다시 올게.',onYes:rtGo,onNo:()=>{queue=[[DOK_WHO,'오래 기다리게 하진 말고!'],rtLater];runQueue()}}})];
+  runQueue();return}
  queue=[[RT_WHO,'반갑습니■■■… 다시 시도합니다.'],()=>{RT.glitch=true;runQueue()},
   [RT_WHO,'여섯 번째 나라를 불러오는 중입니다…\n오류가 발생했습니다.'],
   ()=>say(RT_WHO,rtFill('','나는 NPC가 아니야!')),
   [RT_WHO,'당신의 이름은 ‘NULL’입니다.\n올바른 이름을 입력해 주십시오.'],
   ()=>say(RT_WHO,rtFill('오류 코드: 404. 존재하지 않는 백성입니다.','그 자리는...')),
   ()=>{try{BGM.stop()}catch(_){}runQueue()},
-  [RT_WHO,'원래 내꺼였을지도?'],
-  ()=>{clearInterval(typing);cur=null;$('more').hidden=true;RT.idle=true;$('msg').classList.add('idle');RT.ph='vanish';RT.t=0;rtBeep(true)}];
+  ()=>{say(RT_WHO,'원래 내꺼였을지도? ㅋㅋㅋㅋ');$('txt').style.color='#e8453c'},
+  ()=>{PROG.riftN=1;saveProg();clearInterval(typing);cur=null;$('more').hidden=true;RT.idle=true;$('msg').classList.add('idle');RT.ph='vanish';RT.t=0;rtBeep(true)}];
  runQueue()}
 function rtFill(head,rep){const m=$('msg'),tx=$('txt'),prev=tx.textContent,h0=m.clientHeight,mb=m.getBoundingClientRect().bottom-parseFloat(getComputedStyle(m).paddingBottom),mk=k=>(head?head+'\n':'')+Array(k).fill(rep).join('\n');let n=2;
  for(let k=2;k<60;k++){tx.textContent=mk(k);if(tx.getBoundingClientRect().bottom>mb-1||m.clientHeight>h0+1||m.scrollHeight>m.clientHeight+1)break;n=k}
  tx.textContent=prev;return mk(n)}   /* 대화창 끝까지 같은 말을 줄바꿈하며 되풀이 (기기마다 대화창 크기에 맞춤) */
 function rtBeep(on){try{if(on){ac();const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.type='sine';o.frequency.value=980;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.13,t+.01);o.connect(g).connect(master());o.start(t);RT.bp={o,g}}else if(RT&&RT.bp){const{o,g}=RT.bp,t=actx.currentTime;g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.06);o.stop(t+.08);RT.bp=null}}catch(_){}}   /* 사망선고 때의 ‘삐———’ */
 function stepRT(){const R=RT;if(!R)return;R.t++;
- if(R.glitch){if(R.gb>0)R.gb--;else if(Math.random()<.018){R.gb=6+Math.floor(Math.random()*18);try{BGM.gburst()}catch(_){}}}
+ if(R.glitch){if(R.gb>0)R.gb--;else if(Math.random()<(R.heavy?.16:.018)){R.gb=6+Math.floor(Math.random()*18);try{BGM.gburst()}catch(_){}}}
  if(R.ph==='talk'||R.ph==='vanish'){if(--R.ab<=0){R.ab=150+Math.floor(Math.random()*330);try{BGM.gburst()}catch(_){}}}
  if(R.ph==='vanish'){if(R.t%9===0)try{ac();knock(actx.currentTime+.01,.12,300+Math.random()*2400)}catch(_){}if(R.t>=220){R.gone=true;R.ph='out';R.t=0;rtBeep(false)}}
  else if(R.ph==='out'){R.f=Math.min(1,R.t/60);if(R.t>=90){R.glitch=false;R.gb=0;startField(true);mode='rtalk';R.ph='in';R.t=0;R.f=1;$('msg').classList.add('idle')}}
  else if(R.ph==='rout'){R.f=Math.min(1,R.t/90);if(R.t>=130){exitField();RT=R;mode='rtalk';R.ph='rin';R.t=0;R.f=1;const tb=$('thmBox');if(tb)tb.hidden=true;$('msg').classList.add('idle')}}
  else if(R.ph==='rin'){R.f=Math.max(0,1-R.t/90);if(R.f<=0){R.ph='narr';R.idle=false;$('msg').classList.remove('idle');queue=[['나레이션','알 수 없는 꿈을 꾸었다. 시스템? 오류 코드 404? 하나 같이 ‘부여’, ‘고구려’, ‘삼한’, ‘옥저’와 ‘동예’에서 들어본 적 없는 헛소리다.'],['나레이션','대체 무슨 꿈을 꾼 것일까...'],()=>{RT=null;cur=null;$('more').hidden=true;mode='room';ROOM.zone='-';const tb=$('thmBox');if(tb)tb.hidden=false}];runQueue()}}
- else if(R.ph==='in'){R.f=Math.max(0,1-R.t/60);if(R.f<=0){R.ph='guide';R.idle=false;$('msg').classList.remove('idle');queue=[['안내','원인을 알 수 없는 시스템 오류가 나타났습니다.'],['안내','저 요망한(?) 데이터의 환영들이 ‘부여’, ‘고구려’, ‘삼한’, ‘옥저’, ‘동예’를 침범하지 못하도록 최대한 막아 주세요. 행운을 빕니다!'],()=>fieldDesc()];runQueue()}}}
+ else if(R.ph==='in'){R.f=Math.max(0,1-R.t/60);if(R.f<=0){R.ph='guide';R.idle=false;$('msg').classList.remove('idle');queue=R.again?[['안내','저 요망한(?) 데이터의 환영... 아니 도깨비들이 ‘부여’, ‘고구려’, ‘삼한’, ‘옥저’, ‘동예’를 침범하지 못하도록 최대한 막아 주세요. 행운을 빕니다!'],()=>fieldDesc()]:[['안내','원인을 알 수 없는 시스템 오류가 나타났습니다.'],['안내','저 요망한(?) 데이터의 환영들이 ‘부여’, ‘고구려’, ‘삼한’, ‘옥저’, ‘동예’를 침범하지 못하도록 최대한 막아 주세요. 행운을 빕니다!'],()=>fieldDesc()];runQueue()}}}
 function fieldDesc(){RT=null;cur=null;mode='field';
  $('who').textContent='시스템 오류';
  $('txt').textContent=devTxt('• 달려오는 환영을 공격해서 제거하거나 점프해서 회피해야 합니다.\n• 컴퓨터로 플레이하는 경우: 방향키(점프), 스페이스(공격) 사용\n• 스마트폰으로 플레이하는 경우: ▲버튼(점프), ‘공격’ 버튼 사용');
