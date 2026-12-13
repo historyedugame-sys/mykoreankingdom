@@ -657,7 +657,7 @@ const STORY = {
   no:{score:[],say:'헤헤헤! 너도 나랑 비슷하구나! 서두르지 않고 조금씩 가까워지는 것도 나쁘지 않겠지?'}},
  q7:{area:'무사들의 훈련장',theme:'camp',cell:[3,2],npc:{name:'걸루',role:'장군',look:'captain'},
   talk:['멈춰라! 이곳은 우리 무사들이 훈련하는 곳이다.','설마 너도 용맹한 무사가 되고 싶은 게냐?','니가? 풉!','무릇 무사라면 뛰어난 무예를 갖추는 것도 중요하지만 다부진 체격도 타고나야 하는 법이지.'],
-  q:'그러니 ‘솔직하게’ 말해 보거라. 또래 친구들과 비교했을 때 너는 키가 큰 편이냐?\n중학생 남 170.5cm · 여 160.4cm 이상\n고등학생 남 172.8cm · 여 161.1cm 이상',
+  q:'그러니 ‘솔직하게’ 말해 보거라. 또래 친구들과 비교했을 때 너는 키가 큰 편이냐?\n중학생 남 170.5cm 이상 · 여 160.4cm 이상\n고등학생 남 172.8cm 이상 · 여 161.1cm 이상',
   yesLabel:'예. 친구들의 정수리를 보며 삽니다.',noLabel:'아닌데요. 지금 저랑 싸우자는 거죠?',
   // dress : 대화가 끝나면 보상을 받을지 묻고, 받으면 주인공 모습이 바뀜
   yes:{score:['C'],say:'오호! 제법이군. 훌륭한 무사가 될 재목이야!',
@@ -3235,6 +3235,7 @@ const BF_T={bandit:{hp:1,sp:.45,look:'bandit',sc:2,pt:10},soldier:{hp:2,sp:.15,l
 let RT=null;const BF_MS=[10,30,50,70,100];   /* 시스템 오류 처치 미션 (한 판에 쓰러뜨린 환영 수) */
 const RT_WHO='?????? (시스템 오류)';
 const DOK_WHO='도깨비 (시스템 오류)';
+const BF_DAY=4,today=()=>new Date().toLocaleDateString('sv');function bfLeft(){const d=PROG.bfDay;return BF_DAY-(d&&d.d===today()?d.n:0)}function bfCount(){const t=today(),d=PROG.bfDay;PROG.bfDay={d:t,n:(d&&d.d===t?d.n:0)+1};saveProg()}   /* 숨겨진 맵에 들어간 횟수 (날짜별) */
 function riftN(){return PROG.riftN!=null?PROG.riftN:(PROG.ach.field?1:0)}   /* 0: 처음 · 1: 두 번째(긴 이야기) · 2: 세 번째부터(도깨비) */
 function rtGo(){PROG.riftN=2;saveProg();clearInterval(typing);cur=null;$('ans').classList.remove('on');$('more').hidden=true;RT.idle=true;$('msg').classList.add('idle');try{BGM.stop()}catch(_){}RT.heavy=false;RT.ph='out';RT.t=0}   /* 놀아 보자 → 서서히 어두워졌다가 숨겨진 맵 */
 function rtLater(){PROG.riftN=2;saveProg();RT=null;cur=null;$('ans').classList.remove('on');$('more').hidden=true;mode='room';ROOM.x=Math.min(ROOM.x,172);ROOM.walk=0;held=null;ROOM.zone='-';const tb=$('thmBox');if(tb)tb.hidden=false;try{BGM.glitch(false)}catch(_){}}   /* 나중에 → 집으로 (조각 앞에서 조금 물러남) */
@@ -3253,8 +3254,9 @@ function fieldIntro(){clearInterval(typing);held=null;ROOM.walk=0;ROOM.dir=2;con
    [RT_WHO,'그래도 가끔 심심할 때마다 ‘도깨비’라는 이름으로 너와 이 세계의 백성들을 놀래키러 올 거야. 그때마다 나랑 신나게 놀아 보자! 너무 무서워하지는 말고 ㅋㅋㅋㅋㅋ'],
    ()=>say(RT_WHO,'지금 놀아볼까?',{q:true,choice:{yesLabel:'그래. 어디 한번 놀아 보자.',noLabel:'혼란스러우니 나중에 놀자.',onYes:rtGo,onNo:()=>{queue=[[DOK_WHO,'그래! 아직 마음의 준비가 안 됐나 보네? 장비를 단단히 갖추고 언제든 나한테 오렴. 기다리고 있을게!'],rtLater];runQueue()}}})];
   runQueue();return}
+ if(n>=2&&bfLeft()<=0){RT.glitch=true;queue=[[DOK_WHO,'오늘은 실컷 놀았잖아? 나도 좀 쉬어야지... 내일 다시 와! ㅋㅋㅋㅋ'],['안내','도깨비와는 하루에 4번까지만 놀 수 있어요. 내일 다시 찾아와 주세요.'],rtLater];runQueue();return}   /* 하루 4번까지 */
  if(n>=2){RT.glitch=true;
-  queue=[()=>say(DOK_WHO,'ㅋㅋㅋㅋㅋㅋ 또 왔네? 나랑 놀 준비 됐니?',{q:true,choice:{yesLabel:'그래. 어디 한번 놀아 보자.',noLabel:'아니. 나중에 다시 올게.',onYes:rtGo,onNo:()=>{queue=[[DOK_WHO,'오래 기다리게 하진 말고!'],rtLater];runQueue()}}})];
+  queue=[()=>say(DOK_WHO,'ㅋㅋㅋㅋㅋㅋ 또 왔네? 나랑 놀 준비 됐니? 똑같은 무기로는 재미없잖아? 이번엔 다른 무기를 가지고 와 보든가!',{q:true,choice:{yesLabel:'그래. 어디 한번 놀아 보자.',noLabel:'아니. 나중에 다시 올게.',onYes:rtGo,onNo:()=>{queue=[[DOK_WHO,'오래 기다리게 하진 말고!'],rtLater];runQueue()}}})];
   runQueue();return}
  queue=[[RT_WHO,'반갑습니■■■… 다시 시도합니다.'],()=>{RT.glitch=true;runQueue()},
   [RT_WHO,'여섯 번째 나라를 불러오는 중입니다…\n오류가 발생했습니다.'],
@@ -3273,9 +3275,9 @@ function stepRT(){const R=RT;if(!R)return;R.t++;
  if(R.glitch){if(R.gb>0)R.gb--;else if(Math.random()<(R.heavy?.16:.018)){R.gb=6+Math.floor(Math.random()*18);try{BGM.gburst()}catch(_){}}}
  if(R.ph==='talk'||R.ph==='vanish'){if(--R.ab<=0){R.ab=150+Math.floor(Math.random()*330);try{BGM.gburst()}catch(_){}}}
  if(R.ph==='vanish'){if(R.t%9===0)try{ac();knock(actx.currentTime+.01,.12,300+Math.random()*2400)}catch(_){}if(R.t>=220){R.gone=true;R.ph='out';R.t=0;rtBeep(false)}}
- else if(R.ph==='out'){R.f=Math.min(1,R.t/60);if(R.t>=90){R.glitch=false;R.gb=0;startField(true);mode='rtalk';R.ph='in';R.t=0;R.f=1;$('msg').classList.add('idle')}}
+ else if(R.ph==='out'){R.f=Math.min(1,R.t/60);if(R.t>=90){R.glitch=false;R.gb=0;bfCount();startField(true);mode='rtalk';R.ph='in';R.t=0;R.f=1;$('msg').classList.add('idle')}}
  else if(R.ph==='rout'){R.f=Math.min(1,R.t/90);if(R.t>=130){exitField();RT=R;mode='rtalk';R.ph='rin';R.t=0;R.f=1;const tb=$('thmBox');if(tb)tb.hidden=true;$('msg').classList.add('idle')}}
- else if(R.ph==='rin'){R.f=Math.max(0,1-R.t/90);if(R.f<=0){R.ph='narr';R.idle=false;$('msg').classList.remove('idle');queue=[['나레이션','알 수 없는 꿈을 꾸었다. 시스템? 오류 코드 404? 하나 같이 ‘부여’, ‘고구려’, ‘삼한’, ‘옥저’와 ‘동예’에서 들어본 적 없는 헛소리다.'],['나레이션','대체 무슨 꿈을 꾼 것일까...'],()=>{RT=null;cur=null;$('more').hidden=true;mode='room';ROOM.zone='-';const tb=$('thmBox');if(tb)tb.hidden=false}];runQueue()}}
+ else if(R.ph==='rin'){R.f=Math.max(0,1-R.t/90);if(R.f<=0){R.ph='narr';R.idle=false;$('msg').classList.remove('idle');queue=[...(riftN()>=2?[['나레이션','알 수 없는 꿈을 또 꾸었다. 여전히 혼란스럽기는 하지만… 새로운 친구가 하나 생겼다고 해야 하려나?']]:[['나레이션','알 수 없는 꿈을 꾸었다. 시스템? 오류 코드 404? 하나 같이 ‘부여’, ‘고구려’, ‘삼한’, ‘옥저’와 ‘동예’에서 들어본 적 없는 헛소리다.'],['나레이션','대체 무슨 꿈을 꾼 것일까...']]),()=>{RT=null;cur=null;$('more').hidden=true;mode='room';ROOM.zone='-';const tb=$('thmBox');if(tb)tb.hidden=false}];runQueue()}}
  else if(R.ph==='in'){R.f=Math.max(0,1-R.t/60);if(R.f<=0){R.ph='guide';R.idle=false;$('msg').classList.remove('idle');queue=R.again?[['안내','저 요망한(?) 데이터의 환영... 아니 도깨비들이 ‘부여’, ‘고구려’, ‘삼한’, ‘옥저’, ‘동예’를 침범하지 못하도록 최대한 막아 주세요. 행운을 빕니다!'],()=>fieldDesc()]:[['안내','원인을 알 수 없는 시스템 오류가 나타났습니다.'],['안내','저 요망한(?) 데이터의 환영들이 ‘부여’, ‘고구려’, ‘삼한’, ‘옥저’, ‘동예’를 침범하지 못하도록 최대한 막아 주세요. 행운을 빕니다!'],()=>fieldDesc()];runQueue()}}}
 function fieldDesc(){RT=null;cur=null;mode='field';
  $('who').textContent='시스템 오류';
