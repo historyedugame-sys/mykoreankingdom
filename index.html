@@ -125,7 +125,7 @@ ol.log b,ol.log i.pt,.evp .src,.pick .btn{-webkit-text-stroke:.5px var(--bc);pai
 .credit.on{display:flex}
 .fcard{color:#2a1d14;text-align:left}.fhero{border-radius:12px;color:#fff;padding:12px 14px;text-align:center;box-shadow:inset 0 0 0 3px rgba(0,0,0,.12)}.fhero h4{font:400 26px/1.15 "Do Hyeon",system-ui;margin:2px 0 6px}.fhero p{margin:2px 0;font-size:15px}.fhero .fwho{font-size:14px;opacity:.9}.fhero .ftag{font-size:13px;opacity:.9;margin-top:6px}.fmeta{font-size:13px;opacity:.7;text-align:center;margin:6px 0 10px}.fcard h5{font:400 18px "Do Hyeon",system-ui;margin:12px 0 6px;color:#7a2a1e}.fbars{display:grid;gap:6px}.frow{display:grid;grid-template-columns:5.6em 1fr 2.6em;align-items:center;gap:8px;font-size:14px}.frow .bar{height:14px;background:#e4d9bf;border-radius:5px;overflow:hidden}.frow .bar i{display:block;height:100%}.fpath{margin:0;padding-left:1.4em;font-size:14px;line-height:1.55}.fpath b{color:#7a2a1e;font-weight:600}.fnone{text-align:center;font-size:15px;line-height:1.6;margin:14px 0}.fcard .ev{display:inline;margin-left:4px}.fcard .ev .evb{vertical-align:1px}.fcard .evp,.fcard .ev:hover .evp{position:static;display:none;box-shadow:none;margin-top:6px;border-width:2px}.fcard .ev.open .evp{display:block}.fpath li{margin-bottom:14px}.fpath .fv{margin:0;font:400 18px "Do Hyeon",system-ui;color:#7a2a1e}.fpath .fq{margin:2px 0 0}.fpath .fa{margin:3px 0 0;font-weight:700}.frec{margin-top:6px}.frb{display:block;width:100%;appearance:none;border:2px solid #6b4426;background:#2a2216;color:var(--gold);border-radius:10px;padding:7px 10px;font:400 16px "Do Hyeon",system-ui;cursor:pointer}.frec.open .frb{background:var(--gold);color:#1a1408;border-radius:10px 10px 0 0}.fcard .frp{position:static;display:none;box-shadow:none;margin:0;border:2px solid #6b4426;border-top:0;border-radius:0 0 10px 10px}.fcard .frec.open .frp{display:block}
 img.ic{display:inline-block;width:1.25em;height:1.25em;object-fit:contain;vertical-align:-.28em;margin-right:.3em}.hback img.ico{width:20px;height:20px;margin-right:5px;vertical-align:-5px}#snd img.ico{width:24px;height:24px;margin:0;vertical-align:-6px;background:#fff;border-radius:50%}.title .startbox #boy,.title .startbox #girl,.title .startbox #roomBtn,.title .startbox #statBtn{flex-direction:row;gap:.15em}.title .startbox #cont>span{display:flex;align-items:center}.title .startbox .btn img.ic{width:1.35em;height:1.35em;vertical-align:-.32em}.startbox .btn img.ic,.btn img.ic{flex-shrink:0}
-.stsum{font-size:16px;line-height:1.5;margin:0 0 12px;text-align:center;white-space:pre-line}.stbars{display:grid;gap:10px;margin:0 0 12px}.strow{display:grid;grid-template-columns:5.6em 1fr 6.6em;align-items:center;gap:8px;font-size:15px}.strow b{font:400 17px "Do Hyeon",system-ui}.strow .bar{height:22px;background:#e4d9bf;border-radius:6px;overflow:hidden}.strow .bar i{display:block;height:100%;border-radius:6px;transition:width .6s}.strow .stn{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.strow.me b::after{content:' ★';color:#c0392b}.stnote{font-size:13px;opacity:.7;text-align:center;margin:0 0 14px}
+.stsum{font-size:16px;line-height:1.5;margin:0 0 12px;text-align:center;white-space:pre-line;word-break:keep-all;text-wrap:balance}.stbars{display:grid;gap:10px;margin:0 0 12px}.strow{display:grid;grid-template-columns:5.6em 1fr 6.6em;align-items:center;gap:8px;font-size:15px}.strow b{font:400 17px "Do Hyeon",system-ui}.strow .bar{height:22px;background:#e4d9bf;border-radius:6px;overflow:hidden}.strow .bar i{display:block;height:100%;border-radius:6px;transition:width .6s}.strow .stn{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.strow.me b::after{content:' ★';color:#c0392b}.stnote{font-size:13px;opacity:.7;text-align:center;margin:0 0 14px}
 .credit .cbox{position:relative;width:min(520px,100%);background:#f6efdc;color:#2a1d14;border:4px solid #6b4426;border-radius:14px;padding:26px 24px 22px;box-shadow:0 10px 30px rgba(0,0,0,.5);text-align:left;word-break:keep-all}
 .credit h2{font:400 26px "Do Hyeon",system-ui;margin:0 0 16px;color:#7a2a1e;text-align:center}
 .credit dl{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:8px 14px;margin:0 0 16px;font-size:16px;line-height:1.5}.credit dd .nw{display:inline-block;white-space:nowrap}.credit dd .bk2{font-feature-settings:'halt'}   /* 항목 이름과 내용의 글줄을 맞추고, 책 이름은 끊기지 않게 */
@@ -320,7 +320,7 @@ body.mg-duel #duelbar .btn{min-height:70px;font-size:22px;padding:4px}
 body.mg-duel #dsp{grid-column:1/3;min-height:48px!important;font-size:18px!important}
 body.mgon canvas{touch-action:none}
 @media (max-width:380px){.dpad{grid-template-columns:repeat(3,50px);grid-template-rows:repeat(2,50px)}.abtn{width:100px;height:100px;font-size:24px}.abtn small{font-size:15px}}
-</style>
+#book .note.red{color:#c8322a}#book ul.bl{margin:8px 0 0;padding-left:1.2em}#book ul.bl li{margin:3px 0}</style>
 </head>
 <body>
 <script>(function(){var mm=window.matchMedia,app=(mm&&mm("(display-mode: standalone)").matches)||navigator.standalone,pc=!app&&mm&&mm("(hover:hover) and (pointer:fine)").matches;if(!app&&!pc)return;
@@ -2257,7 +2257,7 @@ function duelGear(ext,o){   // 앞서 받은 환두대도·투구를 갖출지 �
 }
 function startDuel(ext,o){
  const sw=!!o.sw,hm=!!o.hm,look={...heroLook};if(!hm&&look.hat==='ironhelm'){look.hat=null;look.armor=false}
- DU={ext,sw,hm,look,gauge:0,flash:0,spName:sw?'맹호은림세!!':'금계독립세!!',patk:sw?14:10,fatk:hm?11:16,round:1,pw:0,fw:0,g:{k:false,b:false},fx:[],shake:0,clash:0,over:null,endT:0,prev:BGM.name};
+ DU={ext,sw,hm,look,gauge:0,flash:0,spName:sw?'동명신검!!':'질풍참!!',patk:sw?14:10,fatk:hm?11:16,round:1,pw:0,fw:0,g:{k:false,b:false},fx:[],shake:0,clash:0,over:null,endT:0,prev:BGM.name};
  duelRound(DU);
  mode='duel';cur=null;queue=[];held=null;clearInterval(typing);
  $('ans').classList.remove('on');$('pick').classList.remove('on');$('more').hidden=true;$('duelbar').classList.add('on');
@@ -2631,7 +2631,7 @@ function showResult(k){
  $('rlog').innerHTML=hist.map(h=>`<li>${STORY[h.q].area} — ${STORY[h.q].q.replace(/\n/g,' ')}<div class="lrow"><b style="background:${h.yes?'#e8453c':'#1a86dd'};--bc:${h.yes?'#e8453c':'#1a86dd'}">${(STORY[h.q][h.yes?'yesLabel':'noLabel']||(h.yes?'예':'아니오')).replace(/\n/g,' ')}</b>${evidHTML(h.q,h.yes)}${STORY[h.q][h.yes?'yes':'no'].score.map(c=>`<i class="pt" style="background:${RESULTS[c].color};--bc:${RESULTS[c].color}">${RESULTS[c].name} +1</i>`).join('')}</div></li>`).join('');
  const{sc}=scores(),mx=Math.max(1,...Object.values(sc));
  $('rmap').innerHTML=Object.entries(RESULTS).map(([x,v])=>`<div class="sc ${x===k?'hit':''}"><span>${v.name}</span><i><b style="width:${sc[x]/mx*100}%;background:${v.color}"></b></i><em>${sc[x]}점</em></div>`).join('');
- $('rgo').textContent=`${ro(R.name)} 여행하기`;$('rgo').style.background=R.color;$('rgo').style.setProperty('--bc',R.color);$('rgo').onclick=()=>{try{sfxClick()}catch(_){}travelTo(k)};   // 나의 나라로 여행하기 (2부)
+ $('rgo').textContent='나의 나라로 여행하기';$('rgo').style.background=R.color;$('rgo').style.setProperty('--bc',R.color);$('rgo').onclick=()=>{try{sfxClick()}catch(_){}travelTo(k)};   // 나의 나라로 여행하기 (2부)
  $('res').classList.add('on');$('res').scrollTop=0;
 }
 /* ================= 자동 저장 · 이어하기 =================
@@ -3007,7 +3007,7 @@ $('infoBtn').onclick=creditOpen;
 let STATSEQ=0;function statOpen(){const box=$('stat'),bars=$('statBars'),sum=$('statSum');box.querySelector('.stnote').innerHTML=isTouch()?'심리테스트를 여러 번 진행하더라도<br>최초의 결과만 반영합니다.':'심리테스트를 여러 번 진행하더라도 최초의 결과만 반영합니다.';box.classList.add('on');try{sfxClick()}catch(_){}setTimeout(()=>$('statOk').focus(),0);
  sum.textContent='불러오는 중…';bars.innerHTML='';const my=++STATSEQ;
  fetch(STAT_URL).then(r=>r.json()).then(c=>{if(my!==STATSEQ)return;bars.innerHTML='';const N={A:'옥저·동예',B:'고구려',C:'부여',D:'삼한'},tot=NAT_BTN.reduce((a,k)=>a+(+c[N[k]]||0),0),me=PROG.first&&PROG.first.k;
-  sum.textContent=tot?`지금까지 ${tot}명이 자신의 나라를 찾았어요.`+(me?(isTouch()?'\n(★ 당신의 첫 나라)':' (★ 나의 첫 나라)'):''):'아직 기록이 없어요. 첫 번째 백성이 되어 보세요!';
+  sum.textContent=tot?`지금까지 ${tot}명이 자신의 나라를 찾았어요.`+(me?(isTouch()?'\n(★ 당신의 첫 나라)':' (★ 나의 첫 나라)'):''):(isTouch()?'아직 기록이 없어요.\n이 세계에 정착한\n첫번째 백성이 되어 보세요!':'아직 기록이 없어요. 첫 번째 백성이 되어 보세요!');
   for(const k of NAT_BTN){const n=+c[N[k]]||0,pc=tot?Math.round(n/tot*100):0,row=document.createElement('div');row.className='strow'+(k===me?' me':'');
    row.innerHTML=`<b></b><span class="bar"><i style="width:0;background:${RESULTS[k].color}"></i></span><span class="stn">${n}명 · ${pc}%</span>`;row.querySelector('b').textContent=N[k];bars.append(row);requestAnimationFrame(()=>requestAnimationFrame(()=>row.querySelector('i').style.width=pc+'%'))}})
  .catch(()=>{if(my!==STATSEQ)return;sum.textContent='세력 현황을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'})}
@@ -3419,52 +3419,51 @@ function sprite(look,dir,bub){   // 게임 속 인물을 작은 그림으로 옮
 function bookPages(pc){
  const k=(...a)=>`<span class="kc">${a.map(x=>`<kbd>${x}</kbd>`).join('')}</span>`;
  const C={A:'#7cb342',B:'#ff5630',C:'#1aa7ec',D:'#9c27b0'};
- const bars=(v,note)=>`<div class="pic bp"><div class="bars">${[['부여',v[0],C.C],['고구려',v[1],C.B],['옥저·동예',v[2],C.A],['삼한',v[3],C.D]].map(([n,x,c])=>`<div class="bar"><span>${n}</span><i><b style="width:${x*25}%;background:${c}"></b></i><span>${x}점</span></div>`).join('')}</div><p class="note" style="margin:0">${note}</p></div>`;
+ const bars=(v,note)=>`<div class="pic bp"><div class="bars">${[['옥저·동예',v[2],C.A],['고구려',v[1],C.B],['부여',v[0],C.C],['삼한',v[3],C.D]].map(([n,x,c])=>`<div class="bar"><span>${n}</span><i><b style="width:${x*25}%;background:${c}"></b></i><span>${x}점</span></div>`).join('')}</div><p class="note" style="margin:0">${note}</p></div>`;
  const q=STORY.q1;
  return [
 `<p class="sub">역사 심리 RPG 게임</p><h3>‘나의 나라’에 오신 것을 환영합니다!</h3>
 <h4>이 게임은 두 부분으로 구성되어 있습니다.</h4><ul><li><span class="em">1부</span> 심리테스트로 찾는 ‘나의 나라’</li><li><span class="em">2부</span> ‘나의 나라’ 이해하기</li></ul>
 <!--split-->${pc?`<h4>PC 버전 조작법</h4>
-<div class="krows"><div class="krow"><span class="kc2">${k('↑','↓','←','→')}${k('W','A','S','D')}</span><span>캐릭터 이동하기</span></div>
-<div class="krow"><span class="kc2">${k('스페이스 바','ENTER')}</span><span>대화하기, 행동하기<br>NPC와 대화 중에는 다음 대사로 넘기기</span></div>
-<div class="krow"><span class="kc2">${k('Y','N')}</span><span>NPC의 질문에 예, 아니오로 대답<br><span class="note">(방향키로도 선택할 수 있습니다!)</span></span></div></div>
+<div class="krows"><div class="krow"><span class="kc2">${k('↑','↓','←','→')}${k('W','A','S','D')}</span><span>캐릭터 이동</span></div>
+<div class="krow"><span class="kc2">${k('스페이스 바','ENTER')}</span><span>행동 및 NPC와의 대화</span><p class="note red" style="grid-column:1/-1;margin:-4px 0 0">NPC와 대화할 때는 스페이스바나 엔터키를 누르면 다음 대사로 넘어갑니다.</p></div>
+<div class="krow"><span class="kc2">${k('Y','N')}</span><span>NPC의 질문에 대한 답변 선택<br><span class="note">(방향키로도 선택할 수 있습니다!)</span></span></div></div>
 <p>마우스로 대화창을 클릭하거나 게임 속 버튼을 누를 수도 있습니다.</p>
 `:`<h4>스마트폰 버전 조작법</h4>
-<div class="krows"><div class="krow"><span class="kc2"><span class="kc"><kbd>▲</kbd></span><span class="kc"><kbd>◀</kbd><kbd>▼</kbd><kbd>▶</kbd></span></span><span>십자 버튼으로 캐릭터 이동하기</span></div>
-<div class="krow"><span class="kc2"><span class="tb rb">행동<br><small>[대화하기]</small></span></span><span>대화하기, 행동하기<br>NPC와 대화 중에는 ‘다음’ 버튼으로 바뀌어 다음 대사로 넘기기</span></div>
-<div class="krow"><span class="kc2"><span class="kc"><span class="tb" style="background:#e8453c">예</span><span class="tb" style="background:#1a86dd">아니오</span></span></span><span>NPC의 질문에 예, 아니오로 대답</span></div></div>
-<p>대화창을 눌러도 다음 대사로 넘어갑니다.</p>
-`}<p class="note">화면 상단의 <b>${icon('sndOn')}</b> 버튼으로 소리를 켜거나 끌 수 있습니다. (${icon('sndOn')}켜짐 · ${icon('sndOff')}꺼짐)<br>화면 상단의 <b>${icon('book')}${pc?'게임 방법':'방법'}</b> 버튼을 누르면 게임 방법 안내서를 다시 볼 수 있습니다.<br>마을이나 나라에서 <b>${icon('back')}뒤로</b> 버튼을 누르면 메인 화면으로 돌아갈 수 있습니다.<br>${pc?'게임은 다음 마을이나 나라에 처음 도착할 때 자동 저장되며, 첫 화면의 <b style="white-space:nowrap">'+icon('save')+'이어하기</b> 버튼으로 이어서 할 수 있습니다.':'게임은 다음 마을이나 나라에 처음 도착할 때 자동으로 저장됩니다. 게임을 껐다가 다시 켜면 첫 화면의<br><b style="white-space:nowrap">'+icon('save')+'이어하기</b> 버튼으로 이어서 할 수 있습니다.'}</p>`,
+<div class="krows"><div class="krow"><span class="kc2"><span class="kc"><kbd>▲</kbd></span><span class="kc"><kbd>◀</kbd><kbd>▼</kbd><kbd>▶</kbd></span></span><span>십자 버튼 : 캐릭터 이동</span></div>
+<div class="krow"><span class="kc2"><span class="tb rb">행동<br><small>[대화하기]</small></span></span><span>[대화하기] 버튼 : 행동 및 NPC와의 대화</span><p class="note red" style="grid-column:1/-1;margin:-4px 0 0">NPC와 대화할 때는 ‘다음’ 버튼으로 바뀌며 버튼을 누르면 다음 대사로 넘어갑니다.</p></div>
+<div class="krow"><span class="kc2"><span class="kc"><span class="tb" style="background:#e8453c">예</span><span class="tb" style="background:#1a86dd">아니오</span></span></span><span>예 / 아니오 : NPC의 질문에 대한 답변 선택</span></div></div>
+`}<ul class="note bl"><li><b>${icon('sndOn')}켜짐 · ${icon('sndOff')}꺼짐</b> : 소리를 켜거나 끌 수 있습니다.</li><li><b>${icon('book')}${pc?'게임 방법':'방법'}</b> 버튼 : 게임 방법 안내서를 다시 볼 수 있습니다.</li><li><b>${icon('back')}뒤로</b> 버튼 : 마을이나 나라에서 메인 화면으로 돌아갈 수 있습니다.</li><li><b style="white-space:nowrap">${icon('save')}이어하기</b> 버튼 : 게임을 종료했다가 다시 실행해도 이전에 진행하던 부분부터 게임을 계속할 수 있습니다.</li></ul>`,
 `<span class="part">1부</span><h3>심리테스트로 찾는 ‘나의 나라’</h3>
-<h4>1) 무작위로 정해지는 여행길</h4><p>게임 속에는 모두 12곳의 마을이 있습니다. 언제나 ‘태초 마을’에서 출발하며 나머지 11곳 가운데 6곳이 이어지는데, 아직 덜 가 본 마을일수록 먼저 나옵니다. 따라서 게임 한 판당 모두 7곳의 마을을 방문하게 됩니다.</p>
-<p class="note">여행을 떠나기 전에 주령구를 굴려 이름을 정해요. 마음에 드는 이름이 나올 때까지 여러 번 굴릴 수 있어요.</p>
-<!--split--><span class="part">1부</span><h4>2) 마을 NPC 질문에 대답하기</h4><p>마을을 대표하는 NPC와 이야기를 나누다 보면 질문을 하나씩 받게 됩니다. 질문에 대한 두 가지 대답 가운데 자신의 가치관과 더 가까운 쪽을 솔직하게 골라 주세요.</p>
-<div class="shot"><div class="smsg"><b>${q.npc.name} <small>${q.npc.role}</small></b><p>${q.q}</p><div class="yn"><span style="background:#e8453c">${q.yesLabel}</span><span style="background:#1a86dd">${q.noLabel}</span></div></div></div><p class="note" style="text-align:center;margin-top:6px">▲ 빨간 버튼과 파란 버튼 가운데 하나를 골라요.</p>`,
+<h4>1) 무작위로 정해지는 여행길</h4><p>게임 속에는 모두 12곳의 마을이 있습니다. 언제나 ‘태초 마을’에서 출발하며 나머지 11곳 가운데 6곳이 무작위로 나타나 여행길이 이어집니다. 따라서 한 번의 여행으로 모두 7곳의 마을을 방문하게 됩니다.</p>
+<p class="note red">여행을 떠나기 전에 주령구를 굴려 이름을 정해요. 마음에 드는 이름이 나올 때까지 여러 번 굴릴 수 있어요.</p>
+<!--split--><span class="part">1부</span><h4>2) 마을 NPC 질문에 대답하기</h4><p>각 마을을 대표하는 NPC와 이야기를 나누다 보면 하나의 질문을 받게 됩니다. 질문에 대한 두 가지 대답 가운데 자신의 성향이나 가치관에 더 가까운 쪽을 솔직하게 선택합니다.</p>
+<div class="shot"><div class="smsg"><b>${q.npc.name} <small>${q.npc.role}</small></b><p>${q.q}</p><div class="yn"><span style="background:#e8453c">${q.yesLabel}</span><span style="background:#1a86dd">${q.noLabel}</span></div></div></div><p class="note red" style="text-align:center;margin-top:6px">▲ 빨간 버튼과 파란 버튼 가운데 하나를 골라요.</p>`,
 `<span class="part">1부</span>
-<h4 style="margin-top:6px">3) 나와 어울리는 나라의 점수 획득</h4><p>질문마다 어떤 대답을 선택했느냐에 따라 <span style="color:${C.C}">부여</span>, <span style="color:${C.B}">고구려</span>, <span style="color:${C.A}">옥저·동예</span>, <span style="color:${C.D}">삼한</span> 가운데 나와 어울리는 나라의 점수를 획득합니다. <span class="note">(간혹 내 캐릭터를 꾸밀 수 있는 치장 아이템도 받을 수 있어요!)</span></p>
-<h4>4) 최종 ‘나의 나라’ 찾기</h4><p>7곳의 마을을 모두 지나면 지금까지 얻은 나라별 점수를 합산해서 ‘가장 높은 점수’를 받은 나라가 ‘나의 나라’로 정해집니다.</p>
-${bars([1,3,2,2],'▲ 고구려가 3점으로 가장 높기 때문에 고구려가 ‘나의 나라’로 선택됩니다.')}
-<!--split--><span class="part">1부</span><h4>4) 최종 ‘나의 나라’ 찾기</h4><p>점수가 같은 나라가 여럿이면 그중에서 직접 골라요. <b>운명에 맡기겠다</b>를 고르면 그 가운데 한 나라로 무작위로 정해져요.</p>
-${bars([3,3,1,2],'▲ 부여와 고구려가 3점으로 공동 1위이므로 두 나라 가운데 하나를 직접 골라요.')}`,
+<h4 style="margin-top:6px">3) 나와 어울리는 나라의 점수 획득</h4><p>각 질문에 어떤 대답을 선택했는지에 따라 <span style="color:${C.A}">옥저·동예</span>, <span style="color:${C.B}">고구려</span>, <span style="color:${C.C}">부여</span>, <span style="color:${C.D}">삼한</span> 가운데 나와 어울리는 나라의 점수를 획득합니다.</p>
+<p class="note red">간혹 내 캐릭터를 꾸밀 수 있는 치장 아이템도 받을 수 있어요!</p>
+<h4>4) 최종 ‘나의 나라’ 찾기</h4><p>7곳의 마을을 모두 지나면 지금까지 획득한 나라별 점수를 합산해서 ‘가장 높은 점수’를 받은 나라가 ‘나의 나라’로 정해집니다.</p>
+${bars([1,3,2,2],'▲ 고구려가 3점으로 가장 높은 점수를 얻었기 때문에 ‘나의 나라’로 선택돼요.')}
+<!--split--><span class="part">1부</span><h4>4) 최종 ‘나의 나라’ 찾기</h4><p>가장 높은 점수를 얻은 나라가 여럿이면 그중 하나를 직접 선택할 수 있습니다. <b>운명에 맡기겠다</b> 버튼을 누르면 동점인 나라 가운데 하나가 무작위로 정해집니다.</p>
+${bars([3,3,1,2],'▲ 부여와 고구려가 3점으로 공동 1위이므로 두 나라 가운데 하나를 직접 고를 수 있어요.')}`,
 `<span class="part">1부</span>
-<h4 style="margin-top:6px">5) 결과 확인하기</h4><p>‘나의 나라’가 정해지면 결과 화면이 나옵니다. 나의 나라에 대한 소개와 1부에서 내가 고른 대답에 따라 획득한 나라별 점수 등을 확인하실 수 있습니다.</p>
-<p>대답 옆의 <b>${icon('oldbook')}기록</b>을 ${pc?'마우스로 가리키면':'누르면'} 그 대답과 관련한 역사 기록을 확인할 수 있습니다.</p>
-<div class="pic" style="display:block;text-align:left;background:#1c2748;border-style:solid;border-color:#d2ad55;color:#f3ead2"><p style="margin:0 0 6px;font:400 16px 'Do Hyeon';color:#d2ad55">내가 걸어온 길</p><p style="margin:0;font-size:14px">가배마을 — 당신도 평소에 ‘흰색 옷’을 즐겨 입는 편인가요? <span class="tb" style="background:#e8453c;font-size:13px">예</span> <span class="tb" style="background:${C.C};font-size:13px">부여 +1</span> <span class="tb" style="background:#2a2216;border:2px solid #d2ad55;color:#d2ad55;font-size:13px">${icon('oldbook')}기록</span></p>
+<h4 style="margin-top:6px">5) 결과 확인하기</h4><p>‘나의 나라’가 정해지면 결과 화면이 나옵니다. 각 NPC의 질문에 어떤 대답을 선택했는지 확인할 수 있습니다.</p>
+<p>대답 옆의 <b>${icon('oldbook')}기록</b>을 ${pc?'마우스로 가리키면':'누르면'} 그 대답과 관련한 실제 역사 기록을 확인할 수 있습니다.</p>
+<div class="pic" style="display:block;text-align:left;background:#1c2748;border-style:solid;border-color:#d2ad55;color:#f3ead2"><p style="margin:0 0 6px;font:400 16px 'Do Hyeon';color:#d2ad55">내가 걸어온 길</p><p style="margin:0;font-size:14px">가배마을 — 당신도 평소에 ‘흰색 옷’을 즐겨 입는 편인가요? <span class="tb" style="background:#e8453c;font-size:13px">예</span> <span class="tb" style="background:#2a2216;border:2px solid #d2ad55;color:#d2ad55;font-size:13px">${icon('oldbook')}기록</span> <span class="tb" style="background:${C.C};font-size:13px">부여 +1</span></p>
 <div style="margin-top:8px;background:#f6efdc;color:#2a1d14;border:3px solid #6b4426;border-radius:10px;padding:8px 10px;font-size:13.5px"><span class="tb" style="background:${C.C};font-size:12px">부여 · 『삼국지』 오환선비동이전 부여조</span><p style="margin:4px 0;font-family:serif;color:#6b4426">在國衣尙白 白布大袂 …</p><p style="margin:0">나라 안에 있을 때, 의복은 흰색을 숭상하여 …</p></div></div>
-<!--split--><span class="part">1부</span><p>결과 화면 맨 아래의 <b>나의 나라로 여행하기</b>를 누르면 2부가 시작되고, <b>메인 화면 돌아가기</b>를 누르면 처음 화면으로 돌아갑니다.</p>
-<p>심리테스트로 찾은 나라는 메인 화면의 나라 버튼 <span class="tb" style="background:${C.A};font-size:13px">옥저·동예</span> <span class="tb" style="background:${C.B};font-size:13px">고구려</span> <span class="tb" style="background:${C.C};font-size:13px">부여</span> <span class="tb" style="background:${C.D};font-size:13px">삼한</span> 가운데 하나로 열려서, 언제든 바로 여행을 떠날 수 있어요. 그 나라의 지도자와 이야기를 마치면 다음 나라가 차례대로 열려요. (옥저·동예 → 고구려 → 부여 → 삼한 순서)</p>
-<p class="tip"><b>※ 두 번째 심리테스트부터는</b> 이미 가 본 마을에서 글자가 다 나오기 전에 ${pc?'스페이스바나 엔터키':'‘다음’ 버튼이나 대화창'}를 누르면 그 대사가 바로 완성되고, 한 번 더 누르면 다음 대사로 넘어가요.</p>`,
+<!--split--><span class="part">1부</span><p>자신의 나라 타입 바로 아래에 있는 <b>나의 나라로 여행하기</b> 버튼을 누르면 2부를 진행할 수 있습니다.</p>
+<p>심리테스트를 통해 찾은 ‘나의 나라’는 메인 화면의 나라 버튼 <span class="tb" style="background:${C.A};font-size:13px">옥저·동예</span> <span class="tb" style="background:${C.B};font-size:13px">고구려</span> <span class="tb" style="background:${C.C};font-size:13px">부여</span> <span class="tb" style="background:${C.D};font-size:13px">삼한</span> 에서 잠금이 해제되며 언제든 다시 여행을 떠날 수 있습니다. 해당 나라의 지도자 NPC와 대화를 마치면 다음 나라의 잠금이 차례대로 해제돼요.</p>
+<p class="tip"><b>※ 두 번째 심리테스트부터는</b> 이미 방문한 마을에서 대사를 빠르게 넘길 수 있습니다. 대사가 모두 표시되기 전에 ${pc?'스페이스바나 엔터키를':'‘다음’ 버튼을'} 누르면 대사 전체가 즉시 표시되며 한 번 더 누르면 다음 대사로 넘어갑니다.</p>`,
 `<span class="part">2부</span><h3>‘나의 나라’ 이해하기</h3>
-<h4>1) 목표: 지도자 NPC와 대화하기</h4><p>‘나의 나라’에 도착하면 그 나라의 백성 NPC들과 대화를 나누며 나라별 특징과 생활 풍습을 배웁니다. 백성들은 나라의 풍속을 들려주기도 하고 이런저런 일을 부탁하기도 해요.</p>
-<div class="chips"><span class="chip">${icon('oldbook')}풍속 이야기</span><span class="chip">❓ 퀴즈</span><span class="chip">🧭 부탁</span><span class="chip">🎮 미니게임</span></div>
-<!--split--><span class="part">2부</span><p>모든 백성 NPC와 대화를 마치면 그 나라를 이끄는 지도자 NPC와 이야기를 나눌 수 있습니다. 지도자와 이야기를 마치면 그 나라에 ‘정착’합니다. 그 뒤에는 나라를 더 둘러볼지, 메인 화면으로 돌아갈지 고를 수 있어요.</p>
+<h4>1) 목표: 지도자 NPC와 대화하기</h4><p>‘나의 나라’에 도착하면 그 나라의 백성 NPC들과 이야기를 나누며 나라의 특징과 생활 풍습을 배웁니다. 백성들은 나라의 풍속을 들려주기도 하고 이런저런 퀴즈를 내거나 미니게임을 제안하기도 해요. 때로는 퀘스트를 내기도 합니다.</p>
+<!--split--><span class="part">2부</span><p>모든 백성 NPC와 대화를 마치면 그 나라를 이끄는 지도자 NPC와 이야기를 나눌 수 있습니다. 지도자와의 대화를 마치면 그 나라에 ‘정착’하게 됩니다. 이후에는 나라를 더 둘러볼지 아니면 메인 화면으로 돌아갈지 고를 수 있어요.</p>
 <div class="pic ldr"><div class="spr" data-look="king" data-dir="0">부여<br>국왕</div><div class="spr" data-look="gKing" data-dir="0">고구려<br>국왕</div><div class="spr" data-look="mokji" data-dir="0">삼한<br>목지국의 왕</div><div class="spr" data-look="samro" data-dir="0">옥저<br>현후</div><div class="spr" data-look="uphgun" data-dir="0">동예<br>삼로</div></div>
 <p class="tip"><b>※ 옥저와 동예 사이를 이동하는 법</b><br>이 게임은 옥저와 동예를 하나로 묶어 다루지만 옥저 지역과 동예 지역이 각각의 맵으로 나뉘어 있어요. 두 나라를 오가려면 맵 아래쪽 선착장에 있는 선장 NPC(오사, 오로)에게 말을 걸어 주세요.</p>
-<p class="note">이미 정착한 나라에 다시 가면 대사를 빨리 넘길 수 있어요. 부탁은 처음처럼 다시 들어주어야 지도자를 만날 수 있어요.</p>`,
-`<span class="part">나의 집</span><h3>${icon('house')}아담한 나의 집</h3><p>메인 화면의 <b>${icon('house')}아담한 나의 집</b> 버튼을 누르면 나만의 초가집에 들어갑니다. <span style="white-space:nowrap">${pc?'← → 방향키':'◀ ▶ 버튼'}</span>로 좌우로 걷고, <span style="white-space:nowrap">${pc?'↑ ↓ 방향키':'▲ ▼ 버튼'}</span>로 뒤돌거나 앞을 볼 수 있어요.</p>
-<h4>장롱 — 치장 아이템 입어 보기</h4><p>장롱 앞에서 ${pc?'스페이스바나 엔터키를':'행동 버튼을'} 누르면 지금까지 수집한 치장 아이템을 골라 입어 볼 수 있어요. 도적 고개에서 빼앗긴 아이템은 장롱에 들어가지 않아요.</p>
-<h4>탁자 — 미션 확인하기</h4><p>탁자 앞에서 ${pc?'스페이스바나 엔터키를':'행동 버튼을'} 누르면 ${MISSIONS.length}가지 미션의 달성 현황을 볼 수 있어요. 아직 달성하지 않은 미션은 설명이 가려져 있다가, 달성하면 공개됩니다.</p>
-<p class="note">대화창의 <b>민가 · 막사 · 왕궁</b> 버튼${pc?'(또는 숫자 1·2·3)':''}으로 집 안 분위기를 바꿀 수 있어요. 막사는 ‘철제 환두대도’나 ‘철제 방어구’를, 왕궁은 ‘불꽃무늬 금관’을 얻으면 열려요. 철제 환두대도나 동예의 단궁을 들고 있으면, 장롱·탁자 앞이 아닌 곳에서 ${pc?'스페이스바나 엔터키를':'행동 버튼을'} 눌러 휘두르거나 쏠 수 있어요.</p>`,
+<p class="note red">이미 정착한 나라를 다시 방문하면 대사를 빠르게 넘길 수 있어요. 다만 지도자를 다시 만나려면 백성들의 부탁을 처음과 마찬가지로 모두 해결해야 해요.</p>`,
+`<span class="part">나의 집</span><h3>${icon('house')}아담한 나의 집</h3><p>메인 화면의 <b>${icon('house')}아담한 나의 집</b> 버튼을 누르면 게임 현황을 확인할 수 있는 공간으로 들어갈 수 있습니다.</p>
+<h4>장롱 : 치장 아이템 입어 보기</h4><p>장롱 앞에서 ${pc?'스페이스바나 엔터키를':'‘행동’ 버튼을'} 누르면 지금까지 수집한 치장 아이템을 골라 입어 볼 수 있습니다. 단, 도적 고개에서 빼앗긴 아이템은 장롱에 들어가지 않습니다.</p>
+<h4>탁자 : 미션 확인하기 · 게임 결과 재확인하기</h4><p>탁자 앞에서 ${pc?'스페이스바나 엔터키를':'‘행동’ 버튼을'} 누르면 ${MISSIONS.length}가지 미션의 달성 현황을 볼 수 있습니다. 아직 달성하지 않은 미션은 설명이 가려져 있으며 해당 미션을 달성하면 공개됩니다. 게임 결과 화면을 다시 확인할 수도 있습니다.</p>
+<p>대화창의 <b>민가 · 막사 · 왕궁</b> 버튼${pc?'(또는 숫자 1·2·3)':''}으로 집 안 분위기를 바꿀 수도 있습니다.<br>철제 환두대도나 동예의 단궁을 들고 있다면 ${pc?'스페이스바나 엔터키를':'‘행동’ 버튼을'} 눌러 액션을 취할 수도 있습니다.</p>`,
 `<div class="endpg"><img src="${$('emb').src}" alt=""><p>나의 나라를 찾아 떠나 볼까요?</p></div>`]}
 function addSprites(root){ const base={...heroLook,hat:undefined,weapon:undefined},L={...LOOK,hero:base,heroCrown:{...base,hat:'goldcrown'},heroSword:{...base,weapon:'sword'},heroHelm:{...base,hat:'ironhelm'},heroWhite:{...base,top:'#f6f3ea',bottom:'#e6e0cf'}};
  root.querySelectorAll('.spr').forEach(el=>{const lk=L[el.dataset.look];if(!lk)return;el.prepend(sprite(lk,+el.dataset.dir,!!el.dataset.bubble))});}
@@ -3543,7 +3542,7 @@ $('rlog').addEventListener('click',e=>{const b=e.target.closest('.evb');if(!b)re
 $('res').addEventListener('click',e=>{if(!e.target.closest('.ev'))$('rlog').querySelectorAll('.ev.open').forEach(x=>{x.classList.remove('open');x.querySelector('.evb').setAttribute('aria-expanded','false')})});   // 바깥을 누르면 닫힘
 $('again').onclick=()=>{$('res').classList.remove('on');$('title').classList.add('on');mode='title';$('title').classList.remove('naming');$('st1').hidden=false;$('st2').hidden=true;toTitle('주인공을 고르면 여행이 다시 시작됩니다.')};
 $('ay').onclick=e=>{e.stopPropagation();answer(true)};$('an').onclick=e=>{e.stopPropagation();answer(false)};
-$('msg').onclick=()=>{if(mode==='talk'||(mode==='rtalk'&&cur))advance()};
+$('msg').onclick=()=>{if(isTouch())return;if(mode==='talk'||(mode==='rtalk'&&cur))advance()};   /* 스마트폰: 대화창을 눌러도 넘어가지 않음 (‘다음’ 버튼만) */
 $('abtn').onclick=action;
 cv.addEventListener('pointerdown',e=>{if(!['smith','bubble','duel','arch'].includes(mode))return;e.preventDefault();
  if(PRE){mgGo();return}
