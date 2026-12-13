@@ -447,6 +447,7 @@ const NAMES = {
   {n:'비류',k:'백제',d:'미추홀에 터를 잡은 온조의 형'},
   {n:'을음',k:'백제',d:'온조왕의 밑에서 군사를 맡은 우보'},
   {n:'다루',k:'백제',d:'백제의 제2대 다루왕'},
+  {n:'고이',k:'백제',d:'백제의 기틀을 다진 국왕'},
   {n:'혁거세',k:'신라',d:'알에서 태어난 신라의 첫 임금'},
   {n:'탈해',k:'신라',d:'지혜롭고 꾀 많은 석씨의 시조'},
   {n:'알지',k:'신라',d:'금빛 궤짝에서 나온 김씨의 시조'},
@@ -461,14 +462,15 @@ const NAMES = {
   {n:'유화',k:'부여',d:'하백의 딸이자 주몽의 어머니'},
   {n:'화희',k:'고구려',d:'사랑에 목말랐던 유리명왕의 후실'},
   {n:'치희',k:'고구려',d:'유리명왕과의 비극적인 사랑'},
+  {n:'후녀',k:'고구려',d:'아름다웠던 동천왕의 어머니'},
   {n:'소서노',k:'백제',d:'비류와 온조, 그리고 백제의 어머니'},
+  {n:'보과',k:'백제',d:'대방군 출신인 책계왕의 왕비'},
   {n:'알영',k:'신라',d:'우물가에서 태어난 혁거세의 왕비'},
   {n:'운제',k:'신라',d:'제2대 남해 차차웅의 왕비'},
   {n:'아로',k:'신라',d:'시조묘의 제사를 맡은 남해왕의 누이'},
-  {n:'아효',k:'신라',d:'남해왕의 딸이자 탈해왕의 왕비'},
   {n:'사성',k:'신라',d:'파사 이사금의 왕비'},
-  {n:'애례',k:'신라',d:'지마 이사금의 왕비'},
   {n:'내례',k:'신라',d:'아달라 이사금의 왕비'},
+  {n:'보반',k:'신라',d:'내물 마립간의 왕비'},
   {n:'허황옥',k:'삼한',d:'바다를 건너온 수로왕의 왕비'},
   {n:'낙랑',k:'낙랑',d:'사랑에 배신당한 낙랑국의 공주'}
  ]
@@ -2505,8 +2507,8 @@ function answer(yes){
  if(d.ambush&&heroBase){   // 도적 고개: 그동안 받은 환두대도·투구·고비의 옷을 빼앗김
   const lost=[];if(heroLook.weapon==='sword')lost.push('철제 환두대도');if(heroLook.weapon==='bow')lost.push('동예의 단궁');if(heroLook.hat==='ironhelm'||heroLook.armor)lost.push('철제 방어구');if(heroLook.hat==='goldcrown')lost.push('불꽃무늬 금관');
   if(['top','bottom','skirt','skirtPattern','sash','dots'].some(k=>heroLook[k]!==heroBase[k]))lost.push('고비에게 받은 옷');
-  const robbed=lost.length&&Math.random()<.6;if(!robbed)achieve('beggar');   // 털어도 먼지뿐: 빼앗기지 않고 통과
-  if(robbed){const guide=queue.pop(),nm=`${d.npc.name} (${d.npc.role})`;   // 빼앗길 확률 60%
+  const robbed=lost.length&&Math.random()<.5;if(!robbed)achieve('beggar');   // 운수 좋은 날: 빼앗기지 않고 통과
+  if(robbed){const guide=queue.pop(),nm=`${d.npc.name} (${d.npc.role})`;   // 빼앗길 확률 50%
    loseItems();achieve('maro');
 
    queue.push([nm,'그래도 빈손으로 보내 줄 수는 없지! 걸치고 있는 쓸 만한 것들은 몽땅 내놓고 가라!'],()=>{heroLook={...heroBase};runQueue()},['안내',`마로 일당에게 ${lost.join(', ')}${batchim(lost[lost.length-1])?'을':'를'} 빼앗겼습니다.`],guide)}}
@@ -2715,7 +2717,7 @@ function pickGender(girl){
  $('jrName').textContent='?';$('jrName').setAttribute('font-size','26');
  $('hint').textContent='당신의 이름을 정해 줄 14면체 주사위, 주령구!';
  $('roll').hidden=false;$('roll').disabled=false;$('roll').textContent='주령구 굴리기';$('go').hidden=true;rolled=null;   // 두 번째 판에서도 주령구를 굴릴 수 있게
- say('안내','‘주령구’는 경주의 ‘동궁과 월지’에서 나온 신라의 14면체 주사위예요. 면마다 ‘노래 없이 춤추기(禁聲作舞)’ 같은 벌칙이 적혀 있었죠. 이 게임 속 주령구는 여러분에게 어울리는(?) 고대 이름을 추천해 드립니다.');
+ say('안내','‘주령구’는 경주의 ‘동궁과 월지’에서 나온 신라의 14면체 주사위입니다. 면마다 ‘노래 없이 춤추기(禁聲作舞)’ 같은 벌칙이 적혀 있었지요. 이 게임 속 주령구는 당신에게 어울리는(?) 고대 실존 인물들의 이름을 추천해 드립니다.');
 }
 function setJr(name){const t=$('jrName');t.textContent=name;t.setAttribute('font-size',name.length>=4?'14':name.length===3?'17':'21')}
 let actx=null,mgain=null,soundOn=true;
@@ -3052,7 +3054,7 @@ const MISSIONS=[
  ['adv7','모험의 끝','7개 마을 방문하기'],['adv12','진정한 모험의 끝','12개 마을 ‘모두’ 방문하기'],['fate','이 나라는 내운명','‘운명에 맡기겠다’를 통해 나의 나라 결정하기'],
  ['natC','‘부여’ 만세','‘부여’의 모든 NPC와 대화하기'],['natB','‘고구려’ 만세','‘고구려’의 모든 NPC와 대화하기'],['natD','‘삼한’ 만세','‘삼한’의 모든 NPC와 대화하기'],
  ['natA','‘옥저 · 동예’ 만세','‘옥저’와 ‘동예’의 모든 NPC와 대화하기'],['natAll','여러 나라의 성장','모든 나라의 모든 NPC와 대화하기'],
- ['maro','괴도 마로','도적 고개에서 수집한 치장 아이템 빼앗기기'],['beggar','털어도 먼지뿐','별 탈 없이 도적 고개 통과하기'],
+ ['maro','괴도 마로','도적 고개에서 수집한 치장 아이템 빼앗기기'],['beggar','운수 좋은 날','별 탈 없이 도적 고개 통과하기'],
  ['music','음악의 신','제천행사에서 춤추고 북 연주하기'],['rolls','너의 ‘진짜’ 이름은?','주령구 10번 굴리기'],
  ['dev','위대한(?) 창조주','개발 정보를 눌러 확인하기'],['forge','최고급 덩이쇠','삼한에서 덩이쇠를 제련할 때, ‘헛방’ 없이 모두 명중하기'],
  ['arch','백발백중','동예에서 새 사냥을 할 때, 화살 모두 명중하기'],['voice','천신의 목소리','귀례사질지를 통해 운세 확인하기'],['field','MissingNo','장롱에서 무기를 착용한 상태로 숨겨진 맵으로 이동하기'],['k10','MissingNo 10','시스템 오류에서 환영 10명 제거하기'],['k30','MissingNo 30','시스템 오류에서 환영 30명 제거하기'],['k50','MissingNo 50','시스템 오류에서 환영 50명 제거하기'],['k70','MissingNo 70','시스템 오류에서 환영 70명 제거하기'],['k100','MissingNo 100','시스템 오류에서 환영 100명 제거하기']];
@@ -3200,7 +3202,7 @@ function enterRoom(){try{sfxClick()}catch(_){}clearInterval(typing);queue=[];cur
 function stepRoom(){const w=10*ROOM_S;if(ROOM.swing>0)ROOM.swing--;if(ROOM.shoot>0)ROOM.shoot--;
  for(const a of ROOM.shots){if(a.stuck){a.stuck++;continue}a.x+=a.dx*2.6;if(a.x<10||a.x>230){a.x=Math.max(10,Math.min(230,a.x));a.stuck=1;try{knock(actx.currentTime+.01,.4,700)}catch(_){}}}ROOM.shots=ROOM.shots.filter(a=>a.stuck<70);   // 화살: 벽에 꽂혔다가 사라짐
  if(ROOM.panel){ROOM.walk=0;return}
- {const z=roomZone();if(z!==ROOM.zone){ROOM.zone=z;$('who').textContent='안내';{const k=isTouch()?'행동 버튼을':'스페이스바나 엔터키를';$('txt').textContent=`방향키로 내 캐릭터를 이동시키거나 바라보는 방향을 바꿀 수 있습니다.\n‘장롱’에서 ${k} 누르면 수집한 치장 아이템을 착용할 수 있습니다.\n‘탁자’ 앞에서 ${k} 누르면 미션 달성 현황과 나의 첫 심리테스트 결과를 확인할 수 있습니다.`}}}
+ {const z=roomZone();if(z!==ROOM.zone){ROOM.zone=z;$('who').textContent='안내';{const k=isTouch()?'행동 버튼을':'스페이스바나 엔터키를';$('txt').textContent=`‘장롱’ 앞에서 ${k} 누르면 수집한 치장 아이템을 착용할 수 있습니다.\n‘탁자’ 앞에서 ${k} 누르면 미션 달성 현황과 나의 첫 심리테스트 결과를 확인할 수 있습니다.`}}}
  if(held==='left'){ROOM.dir=1;ROOM.lastH=1;ROOM.x=Math.max(6,ROOM.x-.6);ROOM.walk++}
  else if(held==='right'){ROOM.dir=2;ROOM.lastH=2;const wp=!!ROOM.wear.weapon&&NAT_ORDER.every(k=>PROG.unlock[k]);ROOM.x=Math.min(240-6-w-(wp?-8:6),ROOM.x+.6);ROOM.walk++;if(wp&&ROOM.x>=184){fieldIntro();return}}   // 무기를 들고 오른쪽 끝까지 가면 숨겨진 전장
  else{if(held==='up')ROOM.dir=3;else if(held==='down')ROOM.dir=0;ROOM.walk=0}}
