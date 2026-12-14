@@ -1414,6 +1414,9 @@ function heroOver(x0,y0,w,h,dx,dy){   // 주인공이 화살표 자리에 들어
  const hx=(P.fx+(P.x-P.fx)*P.t)*T+8,hy=(P.fy+(P.y-P.fy)*P.t)*T+8;
  if(dx)return hy>=y0&&hy<y0+h&&(dx>0?hx>=x0:hx<=x0+w);
  return hx>=x0&&hx<x0+w&&(dy<0?hy<=y0+h:hy>=y0)}   // 드나드는 곳 표시 모양
+let GOL_ARROW_Y=19*16+3;function golArrow(ax,tipY){const hop=Math.abs(Math.sin(frame*.09)),bo=Math.round(hop*6),ty=tipY-bo,pts=[];   /* 위에서 아래를 가리키며 통통 튀는 노란 화살표 */
+ for(let q=0;q<=4;q++)for(let s2=-q;s2<=q;s2++)pts.push([s2,ty-q]);for(let y=ty-9;y<=ty-5;y++)for(let s2=-1;s2<=1;s2++)pts.push([s2,y]);
+ ctx.fillStyle='#1a1a1a';for(const[x,y]of pts)ctx.fillRect(ax+x-1,y-1,3,3);for(const[x,y]of pts){ctx.fillStyle=y<ty-6?'#c8901a':'#ffe27a';ctx.fillRect(ax+x,y,1,1)}}
 function exitMark(x0,y0,w,h,dx,dy,k){   // 갈림길 문·소도 길: 나가는 방향(dx,dy)을 알려 주는 표시
  const C={yes:['#ff8a78','#c8342a'],no:['#8fd0ff','#1a6fc0'],sodo:['#ffe27a','#c8901a']}[k]||['#ffe27a','#c8901a'],lt=C[0],dk=C[1];
  const cx=x0+w/2,cy=y0+h/2,pxd=-dy,pyd=dx,L=dx?w:h;
@@ -1653,6 +1656,8 @@ function render(){ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=fals
   const top=Y-14;for(const xx of[X+2,X+W2-4])r(xx,top+8,2,H2+6,'#6b4426');
   r(X-3,top,W2+6,9,'#efe6cf');r(X-3,top,W2+6,1,'#ffffff');for(let xx=X-3;xx<X+W2+3;xx+=8)r(xx,top+9,4,3,'#efe6cf');r(X-3,top+8,W2+6,1,'#b8322a');for(let xx=X-3;xx<X+W2+3;xx+=8)r(xx+4,top+9,4,2,'#b8322a');
   r(X+W2/2-1,top-4,2,4,'#6b4426');r(X-4,top+2,2,2,'#6b4426');r(X+W2+2,top+2,2,2,'#6b4426')}})}
+ if(area.id==='A'){const g=QUEST.gol,ph=g.on&&!g.done&&!Object.keys(g.placed).length?(!g.carry&&!Object.keys(g.dug).length?1:g.carry?2:0):0;   /* 파소와 이야기한 뒤 처음 한 번만: 흙무덤 → 목곽 입구 */
+  if(ph===1)list.push({z:1e6,f:()=>golArrow(10*T+8,22*T+8)});else if(ph===2&&!heroOver(9*T,20*T,T,T,0,-1))list.push({z:1e6,f:()=>golArrow(9*T+11,GOL_ARROW_Y)})}
  for(const q of area.th.portals||[]){if(q.door)continue;const X=q.x*T,Y=q.y*T;
   if(q.to==='SODO'||area.id==='SODO'||area.id==='GOLGWAK'){if(q.to==='SODO'&&!(QUEST.armor&&QUEST.gok)&&!QUEST.caught)continue;/* 소도로 가는 화살표는 덩이쇠·곡옥을 모두 얻었을 때만 */const rt=q.x>=W-1;list.push({z:Y+2*T+2,f:()=>{if(!heroOver(rt?X-T:X,Y,T*2,T,rt?1:-1,0))exitMark(rt?X-T:X,Y,T*2,T,rt?1:-1,0,'sodo')}});continue}   // 소도 드나드는 길 표시
   list.push({z:q.door?Y+T+1:Y+T-1,f:()=>{   // 빛나는 포털
@@ -1684,7 +1689,7 @@ function render(){ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=fals
  if(fade>0){ctx.fillStyle=`rgba(0,0,0,${fade})`;ctx.fillRect(0,0,LW,LH)}
 }
 
-const solidAt=(x,y)=>(area.extras.some(e=>e.mob&&e.x===x&&e.y===y))||(area.id==='DONGYE'&&y>=24&&y<=27&&(x<6||x>8))||(area.id==='DONGYE'&&y>=25&&y<=28&&chaseBlock(x,y))||x<0||y<0||x>=W||y>=H||(area.occ[y][x]&&area.occ[y][x]!=='path')||(area.ground[y][x]==='w'&&!area.bridge.has(y*W+x))||(!area.isEnd&&y===0&&!(area.open&&area.gates[area.open].x===x));
+const solidAt=(x,y)=>(area.def&&area.def.theme==='festival'&&x>=0&&y>=0&&x<W&&y<H&&area.occ[y][x]!=='path')||(area.extras.some(e=>e.mob&&e.x===x&&e.y===y))||(area.id==='DONGYE'&&y>=24&&y<=27&&(x<6||x>8))||(area.id==='DONGYE'&&y>=25&&y<=28&&chaseBlock(x,y))||x<0||y<0||x>=W||y>=H||(area.occ[y][x]&&area.occ[y][x]!=='path')||(area.ground[y][x]==='w'&&!area.bridge.has(y*W+x))||(!area.isEnd&&y===0&&!(area.open&&area.gates[area.open].x===x));
 const isNpc=(x,y)=>x===area.npc.x&&y===area.npc.y;
 function faceNpc(){const dx=area.npc.x-P.x,dy=area.npc.y-P.y;P.dir=dx>0?2:dx<0?1:dy>0?0:3;area.npcDir=dx>0?1:dx<0?2:dy>0?3:0}
 const HOP=10;   // 연오가 폴짝 뛰는 시간(프레임)
@@ -1974,7 +1979,7 @@ function mgGo(){if(!PRE||PRE.cd>=0)return;PRE.cd=180;$('startbar').classList.rem
 function stepPre(){if(PRE.cd<0)return;const c=PRE.cd--;if(c%60===0&&c>0)try{knock(actx.currentTime+.01,.5,1500)}catch(_){}
  if(PRE.cd<=0){const P2=PRE;PRE=null;if(P2.short)$('txt').textContent=P2.short;if(P2.bar)$(P2.bar).classList.add('on');if(isTouch())mgScroll();else try{(P2.bar?$(P2.bar):cv).scrollIntoView({block:'nearest',behavior:'smooth'})}catch(_){}try{knock(actx.currentTime+.01,.8,2600)}catch(_){}P2.go&&P2.go()}}
 function drawPre(){if(!PRE)return;const cw=LW,ch=LH;ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,0,cw,ch);ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#1a1a1a';
- if(PRE.cd<0){ctx.font='bold 13px sans-serif';ctx.fillStyle='#fff';ctx.fillText('아래 설명을 읽고',cw/2,ch/2-8);ctx.fillStyle='#ffd23a';ctx.fillText('[게임 시작] 버튼을 눌러요!',cw/2,ch/2+10);if(!isTouch()){ctx.font='bold 10px sans-serif';ctx.fillStyle='#fff';ctx.fillText('(스페이스바로도 시작할 수 있어요)',cw/2,ch/2+26)}}
+ if(PRE.cd<0){ctx.font='bold 13px sans-serif';ctx.fillStyle='#fff';ctx.fillText('아래 설명을 읽고',cw/2,ch/2-8);ctx.fillStyle='#ffd23a';ctx.fillText('[게임 시작] 버튼을 눌러요!',cw/2,ch/2+10);if(!isTouch()){ctx.font='bold 10px sans-serif';ctx.fillStyle='#fff';ctx.fillText('(스페이스바로도 시작할 수 있어요)',cw/2,ch/2+26);if(['duel','smith','bubble','arch'].includes(mode)){ctx.fillStyle='#ffd23a';ctx.fillText('← → 방향키로 난이도를 고를 수 있어요',cw/2,ch/2+40)}}}
  else{const n=Math.ceil(PRE.cd/60),k=(PRE.cd%60)/60;ctx.font=`bold ${Math.round(30+k*16)}px sans-serif`;ctx.strokeText(String(n),cw/2,ch/2+12);ctx.fillStyle='#ffd23a';ctx.fillText(String(n),cw/2,ch/2+12)}
  ctx.textAlign='left'}
 /* 소도 원정 퀘스트 (삼한) */
@@ -3653,7 +3658,8 @@ addEventListener('keydown',e=>{
   if(nb&&/^Arrow/.test(e.key)){e.preventDefault();spatialNav(nb,KEY[e.key]);return}
   if(nb&&(e.key===' '||e.key==='Enter')&&document.activeElement&&document.activeElement.tagName==='BUTTON'&&nb.contains(document.activeElement)){e.preventDefault();if(!e.repeat)document.activeElement.click();return}}
  
- if(PRE&&['duel','smith','bubble','arch','field'].includes(mode)){if([' ','Enter','z','Z'].includes(e.key)){e.preventDefault();if(!e.repeat)mgGo()}else if(KEY[e.key])e.preventDefault();return}
+ if(PRE&&['duel','smith','bubble','arch','field'].includes(mode)){if(PRE.cd<0&&!$('diffrow').hidden&&['ArrowLeft','ArrowRight','a','A','d','D'].includes(e.key)){e.preventDefault();if(!e.repeat){PROG.diff=Math.max(0,Math.min(2,DIFF()+(/Right|d/i.test(e.key)?1:-1)));saveProg();diffSync();try{sfxClick()}catch(_){}}return}   /* PC: ←→ 방향키로 난이도 고르기 */
+ if([' ','Enter','z','Z'].includes(e.key)){e.preventDefault();if(!e.repeat)mgGo()}else if(KEY[e.key])e.preventDefault();return}
  if(mode==='smith'){if([' ','Enter','z','Z'].includes(e.key)){e.preventDefault();if(!e.repeat)rhythmHit()}return}
  if(mode==='arch'){if([' ','Enter','z','Z'].includes(e.key)){e.preventDefault();if(!e.repeat)archShoot()}else if(KEY[e.key]){e.preventDefault();held=KEY[e.key]}return}
  if(mode==='bubble'){if([' ','Enter','z','Z'].includes(e.key)){e.preventDefault();if(!e.repeat)bubbleShoot()}else if(KEY[e.key]){e.preventDefault();held=KEY[e.key]}return}
