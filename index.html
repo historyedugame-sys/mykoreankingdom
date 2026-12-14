@@ -2781,7 +2781,7 @@ const NAT_BTN=['A','B','C','D'];   // 메인 화면 버튼 순서: 옥저·동�
 function wearCloset(g){const W=ROOM.wear||{};for(const it of ITEMS){if(W[it.slot]!==it.id||!PROG.closet.includes(it.id))continue;if(it.slot==='cloth'){if((it.girlOnly&&!g)||(it.boyOnly&&g))continue;Object.assign(heroLook,CLOTH[it.id][g?'girl':'boy']||{})}else heroLook[it.slot]=it.v}if(W.armor&&PROG.closet.includes('helm'))heroLook.armor=true}   /* 장롱에서 맞춰 입은 옷으로 나라 여행 (성별 전용 옷은 성별이 맞을 때만) */
 function natBtns(){const box=$('natBox');if(!box)return;box.innerHTML='';
  for(const k of NAT_BTN){const R=RESULTS[k],u=PROG.unlock[k],b=document.createElement('button');b.type='button';b.className='btn'+(u?'':' lock');
-  if(u){b.style.background=R.color;b.innerHTML=`${R.name}<small>${PROG.done[k]?'✓ ':''}${u.name}</small>`;b.onclick=()=>{try{sfxClick()}catch(_){}heroName=u.name;heroGirl=u.girl;heroLook={...u.look};heroBase={...u.base};wearCloset(u.girl);hist=[];plan=makePlan();tieChosen=null;RUN.skip=false;travelTo(k)}}
+  if(u){b.style.background=R.color;b.innerHTML=`${R.name}<small>${PROG.done[k]?'✓ ':''}${u.name}</small>`;b.onclick=()=>{try{sfxClick()}catch(_){}heroName=u.name;heroGirl=u.girl;heroLook={...u.look};heroBase={...u.base};if(ROOM.dressed){if(ROOM.girl!==u.girl){const L=NAMES[ROOM.girl?'girl':'boy'];heroName=L[Math.floor(Math.random()*L.length)].n}heroGirl=ROOM.girl;heroBase={...(ROOM.girl?ROOM_LOOK.girl:ROOM_LOOK.boy)};heroLook={...heroBase}}wearCloset(heroGirl);hist=[];plan=makePlan();tieChosen=null;RUN.skip=false;travelTo(k)}}
   else{b.innerHTML=`${icon('lock')}${R.name}`;b.onclick=()=>{try{sfxClick()}catch(_){}say('안내',`열린 나라의 지도자와 이야기를 마치면 다음 나라가 차례대로 열려요.\n(옥저·동예 → 고구려 → 부여 → 삼한 순서)`)}}
   box.append(b)}}
 /* 대사 건너뛰기: 두 번째 심리테스트부터, 그리고 이미 정착한(지도자와 대화를 마친) 나라에 다시 왔을 때만 */
@@ -3155,7 +3155,7 @@ function achieve(id){if(PROG.ach[id])return;PROG.ach[id]=Date.now();saveProg();c
 function roomZone(){const cx=ROOM.x+15;return cx<72?'closet':cx>134&&cx<212?'table':null}
 function roomLook(){const g=ROOM.girl,L={...(g?ROOM_LOOK.girl:ROOM_LOOK.boy)},W=ROOM.wear;
  for(const it of ITEMS){if(W[it.slot]!==it.id)continue;if(it.slot==='cloth')Object.assign(L,CLOTH[it.id][g?'girl':'boy']||{});else L[it.slot]=it.v}if(W.armor)L.armor=true;return L}
-function rpOpen(kind){const P2=$('rpanel'),B=$('rpB');B.textContent='';held=null;ROOM.panel=kind;P2.classList.add('on');
+function rpOpen(kind){if(kind==='closet')ROOM.dressed=true;const P2=$('rpanel'),B=$('rpB');B.textContent='';held=null;ROOM.panel=kind;P2.classList.add('on');
  if(kind==='closet'){$('rpH').textContent='치장 아이템 입어 보기';
   const gs=document.createElement('div');gs.className='rpg';for(const[g,nm]of[[false,'소년'],[true,'소녀']]){const b=document.createElement('button');b.type='button';b.className='rpbtn'+(ROOM.girl===g?' sel':'');b.textContent=nm;b.onclick=()=>{ROOM.girl=g;if(!g&&ROOM.wear.cloth==='saekdong')ROOM.wear.cloth=null;if(g&&ROOM.wear.cloth==='black')ROOM.wear.cloth=null;rpOpen('closet')};gs.append(b)}B.append(gs);
   const grid=document.createElement('div');grid.className='rpgrid';
