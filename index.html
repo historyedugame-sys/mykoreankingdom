@@ -2110,12 +2110,14 @@ function stepRhythm(){const R=RH;if(!R)return;R.t++;if(R.jT)R.jT--;if(R.swing)R.
 function endRhythm(){MGX.rank=null;MGX.fever=0;mgOff();const R=RH;RH=null;$('smeltbar').classList.remove('on');try{BGM.stop();if(R.prev)BGM.play(R.prev)}catch(_){}mode='talk';
  const first=!QUEST.armor;if(R.ok){QUEST.armor=true;queue=[[R.ext.name,'훌륭하네! 망치질 솜씨가 제법이군. 이만한 덩이쇠라면 천신께 올릴 제물로도 손색이 없겠어!']]}
  else queue=[()=>askSmelt(R.ext,`${R.notes.length}번 중 ${Math.max(0,R.hits-(R.wn||0))}번밖에 맞히지 못했군.${R.wn?` 헛방도 ${R.wn}번이나 쳤고 말이야.`:''} 망치질에도 장단이 있는 법이라네. 다시 덩이쇠를 두드려 보겠나?`)];if(R.ok&&first&&QUEST.gok)queue.push(BOTH_MSG);runQueue()}
-function fireNote(x,y,s,off,seed){   /* 불꽃 모양 불씨: 아래는 둥글고 위로 너울거리는 불길 (판정은 둥근 아랫부분) */
- const t=frame*.25+seed*7,w1=Math.sin(t)*s*.25,w2=Math.sin(t*1.7+1)*s*.18,h=s*(2.3+Math.sin(t*1.3)*.2);
- const flame=(sc,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x-s*sc,y);ctx.bezierCurveTo(x-s*sc,y+s*sc*1.1,x+s*sc,y+s*sc*1.1,x+s*sc,y);
-  ctx.bezierCurveTo(x+s*sc*.9,y-h*sc*.45,x+w2*sc+s*sc*.35,y-h*sc*.6,x+w1*sc,y-h*sc);ctx.bezierCurveTo(x+w2*sc-s*sc*.45,y-h*sc*.55,x-s*sc*.95,y-h*sc*.4,x-s*sc,y);ctx.fill()};
- ctx.globalAlpha=.35;ctx.fillStyle='#ff6a1a';ctx.beginPath();ctx.arc(x,y,s*1.5,0,7);ctx.fill();ctx.globalAlpha=1;
- flame(1,off?'#e8331a':'#ff5a1a');flame(.68,off?'#ff8a2a':'#ffa52a');flame(.38,'#fff0a0')}
+function fireNote(x,y,s,off,seed){   /* 대장간 불꽃(도트): 화덕에서 이글거리는 혀 모양 불길 + 튀는 불똥, 엇박은 달군 쇳조각 불티 */
+ x=Math.round(x);y=Math.round(y);const t=frame*.18+seed*5.3;
+ if(off){const tw=(frame>>2)&1,c1='#ff2a1a',c2='#ffb0a0';ctx.globalAlpha=.35;ctx.fillStyle='#ff1a0a';ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill();ctx.globalAlpha=1;r(x-3,y-1,7,3,'#8e0f0a');r(x-1,y-3,3,7,'#8e0f0a');r(x-2,y-2,5,5,'#d81a10');r(x-1,y-1,3,3,c1);r(x,y,1,1,c2);
+  if(tw){r(x-5,y,2,1,c1);r(x+4,y,2,1,c1);r(x,y-5,1,2,c1);r(x,y+4,1,2,c1)}else{r(x-4,y-4,1,1,c2);r(x+4,y-4,1,1,c2);r(x-4,y+4,1,1,c2);r(x+4,y+4,1,1,c2)}return}
+ const hw=Math.round(s*.95);ctx.globalAlpha=.28;ctx.fillStyle='#ff5a10';ctx.beginPath();ctx.arc(x,y,s*1.4,0,7);ctx.fill();ctx.globalAlpha=1;
+ for(let c=-hw;c<=hw;c++){const a=Math.abs(c)/(hw+1),base=Math.round(y+s*.7-a*a*s*.9),nz=.7+.3*Math.sin(t*2.1+c*1.9)+.15*Math.sin(t*3.7-c*2.3),H=Math.max(2,Math.round(s*2.9*(1-Math.pow(a,1.4))*nz));
+  for(let k=0;k<H;k++){const yy=base-k,top=H-k,edge=Math.abs(c)===hw;const col=top<=1||edge?'#b8261a':top<=Math.max(2,H*.35)?'#ff5a1a':Math.abs(c)<=hw*.35&&k<H*.45?(k<H*.25?'#fff4c0':'#ffe27a'):'#ffa52a';r(x+c,yy,1,1,col)}}
+ for(let i=0;i<2;i++){const ph=((frame+seed*97+i*37)%40)/40,sx=x+Math.round(Math.sin(seed*9+i*4+ph*3)*hw),sy=Math.round(y-s*2.2-ph*s*1.6);if(ph<.8)r(sx,sy,1,1,ph<.4?'#ffe27a':'#ff7a1a')}}   // 튀어 오르는 불똥
 function drawRhythm(){const R=RH,cw=LW,ch=LH,f=frame,now=rhNow();
  // 대장간 안: 나무 벽·기둥·흙바닥
  r(0,0,cw,ch,'#3b2a1d');for(let x=0;x<cw;x+=12)r(x,0,1,ch-40,'#2e2016');for(let y=8;y<ch-40;y+=22)r(0,y,cw,1,'#4a3424');
@@ -2140,7 +2142,7 @@ function drawRhythm(){const R=RH,cw=LW,ch=LH,f=frame,now=rhNow();
  for(const n of R.notes){if(!n.long||n.tl.hit||n.hit===-1)continue;const y1=Math.min(ty,ty-(n.b-now)*sp),y2=Math.max(16,ty-(n.tl.b-now)*sp);if(y2>ty+14||y1<16)continue;const hd=R.hold===n.tl,fl=(frame>>2)&1;
   ctx.fillStyle=hd?(fl?'#ffd23a':'#ffb02a'):'rgba(255,138,42,.75)';ctx.fillRect(cx-4,y2,8,y1-y2);ctx.fillStyle=hd?'#fff4a8':'#ffe27a';ctx.fillRect(cx-1,y2,2,y1-y2);
   fireNote(cx,y2,4,false,n.b+.5)}   /* 길게 이어진 불씨 */
- for(const n of R.notes){if(n.hit||n.tail)continue;const y=ty-(n.b-now)*sp;if(y<16||y>ty+14)continue;const off=Math.abs(n.b-Math.round(n.b))>.1;if(n.long){ctx.font='bold 8px sans-serif';ctx.lineWidth=2;ctx.strokeStyle='#1a1a1a';ctx.strokeText('꾹',cx+10,y+3);ctx.fillStyle='#ffd23a';ctx.fillText('꾹',cx+10,y+3)}
+ for(const n of [...R.notes].sort((p,q)=>(Math.abs(p.b-Math.round(p.b))>.1)-(Math.abs(q.b-Math.round(q.b))>.1))){if(n.hit||n.tail)continue;const y=ty-(n.b-now)*sp;if(y<16||y>ty+14)continue;const off=Math.abs(n.b-Math.round(n.b))>.1;if(n.long){ctx.font='bold 8px sans-serif';ctx.lineWidth=2;ctx.strokeStyle='#1a1a1a';ctx.strokeText('꾹',cx+10,y+3);ctx.fillStyle='#ffd23a';ctx.fillText('꾹',cx+10,y+3)}
   fireNote(cx,y,off?5:7,off,n.b)}
  const pulse=Math.max(0,1-((now%1)+1)%1*3);ctx.strokeStyle='#ffd23a';ctx.lineWidth=2+pulse*1.5;ctx.beginPath();ctx.arc(cx,ty,10+pulse*2,0,7);ctx.stroke();
  if(R.hold){const p=(frame>>2)&1;ctx.globalAlpha=.22+.1*p;ctx.fillStyle='#ff9a2a';ctx.beginPath();ctx.arc(26,ch-56,40,0,7);ctx.fill();ctx.globalAlpha=1;r(50,ch-60+p*4,20,8-p*4,'#8a6238');for(let i=0;i<6;i++)r(70+((frame*3+i*9)%40),ch-56-((i*5+frame)%8),2,1,'#ffd23a');ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#1a1a1a';ctx.strokeText('풀무질!',cx,40);ctx.fillStyle='#ffd23a';ctx.fillText('풀무질!',cx,40);ctx.textAlign='left'}   /* 누르는 동안 풀무질 */
@@ -2325,12 +2327,12 @@ function askDuel(ext,failQ){
 }
 function duelGear(ext,o){   // 앞서 받은 환두대도·투구를 갖출지 묻기
  mode='talk';
- if(!('sw' in o)){if(heroLook.weapon==='sword'){say('안내','앞서 받은 ‘철제 환두대도’를 들고 겨룰까요?',{q:true,choice:{yesLabel:'환두대도를 든다',noLabel:'목도를 든다',onYes:()=>duelGear(ext,{...o,sw:true}),onNo:()=>duelGear(ext,{...o,sw:false})}});return}o.sw=false}
- if(!('hm' in o)){if(heroLook.hat==='ironhelm'){say('안내','앞서 받은 ‘철제 방어구’를 입고 겨룰까요?',{q:true,choice:{yesLabel:'방어구를 입는다',noLabel:'입지 않는다',onYes:()=>duelGear(ext,{...o,hm:true}),onNo:()=>duelGear(ext,{...o,hm:false})}});return}o.hm=false}
+ if(!('sw' in o)){if(heroLook.weapon==='sword'||PROG.closet.includes('sword')){say('안내','앞서 받은 ‘철제 환두대도’를 들고 겨룰까요?',{q:true,choice:{yesLabel:'환두대도를 든다',noLabel:'목도를 든다',onYes:()=>duelGear(ext,{...o,sw:true}),onNo:()=>duelGear(ext,{...o,sw:false})}});return}o.sw=false}
+ if(!('hm' in o)){if(heroLook.hat==='ironhelm'||heroLook.armor||PROG.closet.includes('helm')){say('안내','앞서 받은 ‘철제 방어구’를 입고 겨룰까요?',{q:true,choice:{yesLabel:'방어구를 입는다',noLabel:'입지 않는다',onYes:()=>duelGear(ext,{...o,hm:true}),onNo:()=>duelGear(ext,{...o,hm:false})}});return}o.hm=false}
  startDuel(ext,o);
 }
 function startDuel(ext,o){
- const sw=!!o.sw,hm=!!o.hm,look={...heroLook};if(!hm&&look.hat==='ironhelm'){look.hat=null;look.armor=false}
+ const sw=!!o.sw,hm=!!o.hm,look={...heroLook};if(hm){look.hat='ironhelm';look.armor=true}   /* 장롱에서 꺼낸 방어구도 대련 모습에 */if(!hm&&look.hat==='ironhelm'){look.hat=null;look.armor=false}
  mgReset('duel');DU={ext,sw,hm,look,gauge:0,flash:0,spName:sw?'동명신검!!':'질풍참!!',patk:sw?17:7,fatk:hm?12.5:22,round:1,pw:0,fw:0,g:{k:false,b:false},fx:[],shake:0,clash:0,over:null,endT:0,prev:BGM.name};
  duelRound(DU);
  mode='duel';cur=null;queue=[];held=null;clearInterval(typing);
@@ -2765,9 +2767,10 @@ function headTop(L){if(typeof L==='string')L=LOOK[L];if(!L)return 0;const id=JSO
 function bubLift(L){return headTop(BUB_REF)-headTop(L)}   /* 일구보다 머리(모자)가 높거나 낮은 만큼 말풍선을 올리거나 내림 */
 function nextNat(k){let i=NAT_ORDER.indexOf(k);for(let n=0;n<3;n++){i=(i+1)%4;const c=NAT_ORDER[i];if(!PROG.unlock[c])return c}return null}   /* 다음에 열 나라: 옥저·동예 → 고구려 → 부여 → 삼한 → 옥저·동예 순서로 아직 안 열린 곳 */
 function finishNation(k){   // 지도자와 대화를 마침 → 정착 안내 → 메인 화면
+ if(PROG.done[k]){try{setIdle()}catch(_){}queue=[];mode='play';return}   /* 이미 정착한 나라: 다시 이야기해도 정착 메시지 없이 그대로 둘러보기 */
  PROG.done[k]=true;const nx=nextNat(k);if(nx)PROG.unlock[nx]={name:heroName,girl:heroGirl,look:{...heroLook},base:{...heroBase}};saveProg();try{localStorage.removeItem(SAVE_KEY)}catch(_){}
  const n=RESULTS[k].name;mode='talk';queue=[['안내',(k==='A'?'당신은 오랜 방황 끝에 ‘옥저’와 ‘동예’에 정착했습니다. 옥저와 동예의 진정한 백성으로 거듭난 것을 축하드립니다.':`당신은 오랜 방황 끝에 ‘${n}’에 정착했습니다. ${n}의 진정한 백성으로 거듭난 것을 축하드립니다.`)],...(nx?[['안내',`새로운 나라 ‘${RESULTS[nx].name}’${ro(RESULTS[nx].name).slice(RESULTS[nx].name.length)} 가는 길이 열렸습니다! 메인 화면의 나라 버튼으로 떠날 수 있어요.`]]:[]),()=>{   // 정착 뒤: 더 둘러볼지, 메인 화면으로 갈지 묻기
-  say('안내','마을을 더 둘러볼까요? 아니면 메인 화면으로 돌아갈까요?',{q:true,choice:{yesLabel:'마을 더 둘러보기',noLabel:'메인 화면으로',
+  say('안내',`${k==='A'?'‘옥저’와 ‘동예’를':`‘${n}’${eul(n).slice(n.length)}`} 더 둘러볼까요? 아니면 메인 화면으로 돌아갈까요?`,{q:true,choice:{yesLabel:'더 둘러보기',noLabel:'메인 화면으로',
    onYes:()=>{setIdle();queue=[];mode='play'},onNo:()=>{setIdle();mode='fade';fadeDir=1;fadeCb=()=>{SUBRET=null;toTitle()}}}})}];runQueue();
 }
 function resetAll(){   // 지금까지의 여정 초기화: 해금한 나라·정착 기록·가 본 마을·이어하기 저장 (소리 설정은 그대로)
@@ -2775,9 +2778,10 @@ function resetAll(){   // 지금까지의 여정 초기화: 해금한 나라·�
   onYes:()=>{try{localStorage.removeItem(PROG_KEY);localStorage.removeItem(SAVE_KEY)}catch(_){}PROG=progNew();natBtns();contBtn();say('안내','초기화했습니다. 처음부터 새롭게 여정을 시작해 보세요.')},
   onNo:()=>say('안내','초기화를 취소했습니다.')}})}
 const NAT_BTN=['A','B','C','D'];   // 메인 화면 버튼 순서: 옥저·동예, 고구려, 부여, 삼한
+function wearCloset(g){const W=ROOM.wear||{};for(const it of ITEMS){if(W[it.slot]!==it.id||!PROG.closet.includes(it.id))continue;if(it.slot==='cloth'){if((it.girlOnly&&!g)||(it.boyOnly&&g))continue;Object.assign(heroLook,CLOTH[it.id][g?'girl':'boy']||{})}else heroLook[it.slot]=it.v}if(W.armor&&PROG.closet.includes('helm'))heroLook.armor=true}   /* 장롱에서 맞춰 입은 옷으로 나라 여행 (성별 전용 옷은 성별이 맞을 때만) */
 function natBtns(){const box=$('natBox');if(!box)return;box.innerHTML='';
  for(const k of NAT_BTN){const R=RESULTS[k],u=PROG.unlock[k],b=document.createElement('button');b.type='button';b.className='btn'+(u?'':' lock');
-  if(u){b.style.background=R.color;b.innerHTML=`${R.name}<small>${PROG.done[k]?'✓ ':''}${u.name}</small>`;b.onclick=()=>{try{sfxClick()}catch(_){}heroName=u.name;heroGirl=u.girl;heroLook={...u.look};heroBase={...u.base};hist=[];plan=makePlan();tieChosen=null;RUN.skip=false;travelTo(k)}}
+  if(u){b.style.background=R.color;b.innerHTML=`${R.name}<small>${PROG.done[k]?'✓ ':''}${u.name}</small>`;b.onclick=()=>{try{sfxClick()}catch(_){}heroName=u.name;heroGirl=u.girl;heroLook={...u.look};heroBase={...u.base};wearCloset(u.girl);hist=[];plan=makePlan();tieChosen=null;RUN.skip=false;travelTo(k)}}
   else{b.innerHTML=`${icon('lock')}${R.name}`;b.onclick=()=>{try{sfxClick()}catch(_){}say('안내',`열린 나라의 지도자와 이야기를 마치면 다음 나라가 차례대로 열려요.\n(옥저·동예 → 고구려 → 부여 → 삼한 순서)`)}}
   box.append(b)}}
 /* 대사 건너뛰기: 두 번째 심리테스트부터, 그리고 이미 정착한(지도자와 대화를 마친) 나라에 다시 왔을 때만 */
