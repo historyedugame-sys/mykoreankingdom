@@ -2922,7 +2922,7 @@ const BGM=(()=>{
   }
  }
  const tick=()=>{if(cur)stepSong(cur,actx.currentTime+.25)};
- const LVL={room:.87,field:.67,A:.44,B:.52,C:.41,D:.66,sodo:.52,techno:.41,Dtechno:.41,forge:.42,forge2:.42,forge3:.42,forge4:.42,forge5:.42,forge6:.36,danger:.26,Atechno:.33};   // 배경음 음량 맞춤: 모든 곡을 평균 약 -26.5dB(로고 영상 소리와 같은 크기)로, 효과음보다 한 발 뒤에서 들리게
+ const LVL={room:.87,field:.67,A:.44,B:.52,C:.41,D:.66,sodo:.52,techno:.41,Dtechno:.41,forge:.42,forge2:.42,forge3:.42,forge4:.42,forge5:.42,forge6:.36,danger:.26,Atechno:.33};try{if(matchMedia('(hover:hover) and (pointer:fine)').matches)for(const k of['forge','forge2','forge3','forge4','forge5','forge6'])LVL[k]*=1.3}catch(_){}   /* PC: 덩이쇠 제련 배경음을 조금 크게 */   // 배경음 음량 맞춤: 모든 곡을 평균 약 -26.5dB(로고 영상 소리와 같은 크기)로, 효과음보다 한 발 뒤에서 들리게
  return{
   SONGS,stepSong,
   play(name){
