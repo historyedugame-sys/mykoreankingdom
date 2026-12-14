@@ -3365,13 +3365,74 @@ function stepField(){const B=BF;if(!B||B.over||PAUSE||B.wait)return;B.t++;
 function fieldOver(){const B=BF;B.over=true;try{alarmSound()}catch(_){}const nb=B.score>B.best;if(nb){PROG.bfBest=B.score;saveProg()}
  setTimeout(()=>{if(BF!==B)return;RT={ph:'res',t:0,f:0,glitch:false,gb:0,idle:false,gone:false,skip:false};mode='rtalk';
   queue=[['안내',`점수 : ${B.score}점\n처치한 환영의 수 : ${B.kills}명\n버틴 시간 : ${Math.round(B.t/120)}초`],()=>{clearInterval(typing);cur=null;$('more').hidden=true;RT.ph='rout';RT.t=0;RT.idle=true;$('msg').classList.add('idle')}];runQueue()},500)}   /* 결과 → 어두워졌다가 집으로 */
-function drawField(){const B=BF,R2=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
- if(!B.sky){const c=document.createElement('canvas');c.width=LW;c.height=LH;const g=c.getContext('2d');for(let y=0;y<140;y++){const k=y/140;g.fillStyle=`rgb(${Math.round(70+150*k)},${Math.round(60+80*k)},${Math.round(90+20*k)})`;g.fillRect(0,y,240,1)}g.fillStyle='#ffd27a';g.beginPath();g.arc(176,64,14,0,7);g.fill();B.sky=c}
- ctx.drawImage(B.sky,0,0);
+const BGC={};   /* 시스템 오류 맵 배경: 황혼의 고구려 → 달밤의 부여성 → 아침의 바닷가 → 데이터 세계, 30초마다 서서히 바뀜 */
+const BGPAL=[{sky:k=>[70+150*k,60+80*k,90+20*k],},
+ {sky:k=>[12+34*k,16+30*k,40+46*k],},{sky:k=>[120+130*k,180+40*k,228-10*k]},{sky:k=>[7+22*k,4+8*k,15+38*k]}];
+function bgSky(n){if(BGC[n])return BGC[n];const c=document.createElement('canvas');c.width=LW;c.height=LH;const g=c.getContext('2d');
+ for(let y=0;y<140;y++){const v=BGPAL[n].sky(y/140).map(Math.round);g.fillStyle=`rgb(${v})`;g.fillRect(0,y,240,1)}
+ if(n===0){g.fillStyle='#ffd27a';g.beginPath();g.arc(176,64,14,0,7);g.fill()}
+ else if(n===2){const gr=g.createRadialGradient(168,106,4,168,106,46);gr.addColorStop(0,'rgba(255,236,170,.9)');gr.addColorStop(1,'rgba(255,236,170,0)');g.fillStyle=gr;g.fillRect(100,50,140,60);g.fillStyle='#fff3c4';g.beginPath();g.arc(168,106,10,0,7);g.fill()}   // 수평선 위로 떠오르는 해
+ else if(n===3){for(let y=0;y<26;y++){if(y%4===3)continue;const k=y/26;g.fillStyle=`rgb(${Math.round(255-30*k)},${Math.round(42+120*k)},${Math.round(154+60*k)})`;const w=Math.round(Math.sqrt(26*26-(y-26)*(y-26)));g.fillRect(176-w,86+y,w*2,1)}}   // 줄무늬 데이터 태양 (지평선에 걸침)
+ else{g.fillStyle='#f2eed6';g.beginPath();g.arc(186,34,9,0,7);g.fill();g.fillStyle=`rgb(${BGPAL[1].sky(34/140).map(Math.round)})`;g.beginPath();g.arc(190,31,8,0,7);g.fill()}   // 초승달
+ return BGC[n]=c}
+const hsh=(k,s)=>{const x=Math.sin(k*127.1+s*311.7)*43758.5453;return x-Math.floor(x)};
+function bgWall(B){const R2=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},o=Math.floor(B.scroll*.3),TOP=110,BOT=140,ST='#3e4560',SL='#58618a',SD='#2a2f46',MO='#323850';   // 달밤의 부여성: 들판을 가로지르는 평지성 성벽
+ R2(0,TOP,240,BOT-TOP,ST);
+ for(let r=0;r*5<BOT-TOP;r++){const y=TOP+3+r*5;R2(0,y,240,1,MO);const sh=(r&1)*6;for(let x=-((o+sh)%12);x<240;x+=12)R2(x,y+1,1,4,MO)}   // 다듬은 돌을 쌓은 줄눈
+ R2(0,TOP,240,1,SL);for(let x=-(o%6);x<240;x+=6){R2(x,TOP-4,4,4,ST);R2(x,TOP-4,4,1,SL)}   // 여장
+ const ctr=(gx,w)=>{R2(gx,TOP-8,w,BOT-TOP+8,ST);R2(gx,TOP-8,w,1,SL);R2(gx+w-1,TOP-8,1,BOT-TOP+8,SD);for(let x=gx;x<gx+w;x+=5){R2(x,TOP-11,3,3,ST);R2(x,TOP-11,3,1,SL)}};   // 치(튀어나온 성벽)
+ const roof=(gx,y,w)=>{R2(gx-3,y,w+6,2,'#14162a');R2(gx,y-2,w,2,'#14162a');R2(gx+4,y-3,w-8,1,'#14162a');R2(gx-4,y-1,1,1,'#14162a');R2(gx+w+3,y-1,1,1,'#14162a');R2(gx-5,y-2,1,1,'#14162a');R2(gx+w+4,y-2,1,1,'#14162a')};
+ const gap=220,u=o%gap;
+ for(let gx=-u+20;gx<280;gx+=gap){   // 성문 + 2층 문루
+  ctr(gx,30);R2(gx+9,TOP+6,12,BOT-TOP-6,'#0c0e1a');R2(gx+10,TOP+4,10,2,'#0c0e1a');R2(gx+11,TOP+3,8,1,'#0c0e1a');R2(gx+9,TOP+10,12,1,'#20253a');
+  const py=TOP-11;R2(gx+3,py-9,1,9,'#7a3a3a');R2(gx+26,py-9,1,9,'#7a3a3a');R2(gx+14,py-9,2,9,'#7a3a3a');R2(gx+6,py-7,4,3,'#e8c070');R2(gx+20,py-7,4,3,'#e8c070');R2(gx+2,py-10,26,1,'#4a2626');roof(gx+1,py-12,28)}
+ for(let fx=-u+20+55;fx<280;fx+=55){if((fx- (-u+20))%110===0)continue;const w=((B.t||0)>>4)&1;R2(fx,TOP-17,1,13,'#7a6a58');R2(fx,TOP-18,1,1,'#c8b070');R2(fx+1,TOP-17,8,6,'#9a2c2a');R2(fx+1,TOP-17,8,1,'#c04238');R2(fx+3,TOP-15,3,2,'#e0b050');if(w)R2(fx+9,TOP-14,1,3,'#9a2c2a');else R2(fx+9,TOP-17,1,3,'#9a2c2a')}   // 성벽 위 사각 깃발 (성문·성루 사이마다)
+ for(let gx=-u+20+110;gx<280;gx+=gap){ctr(gx,16);const py=TOP-11;R2(gx+3,py-6,1,6,'#7a3a3a');R2(gx+12,py-6,1,6,'#7a3a3a');R2(gx+6,py-5,3,2,'#e8c070');roof(gx+1,py-8,14)}}   // 성루
+function bgDusk(B){const R2=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};   /* 황혼의 고구려: 노을 산등성이 + 산성 */
  const ridge=(base,amp,f,c,ph,par)=>{const o=B.scroll*par;for(let x=0;x<240;x++){const u=x+o;const h=Math.round(amp*(.6+.4*Math.sin(u/f+ph))+amp*.3*Math.sin(u/(f*.37)+ph*2));R2(x,base-h,1,140-(base-h),c)}};
  ridge(118,26,22,'#7a4a5a',.5,.15);ridge(128,16,13,'#5a3442',2.1,.4);
- {const o=Math.floor(B.scroll*.8)%90;for(let fx=-o;fx<260;fx+=90){R2(fx,104,2,36,'#3a2418');R2(fx+2,104,12,8,'#2a5a9c');R2(fx+2,112,8,3,'#2a5a9c')}}   // 꽂힌 깃발
- R2(0,140,240,36,'#6b5434');R2(0,140,240,3,'#7a8a3a');R2(0,143,240,1,'#5a6a2a');{const o=Math.floor(B.scroll)%240;for(let i=0;i<34;i++){const x=((i*53)%240-o+480)%240;R2(x,150+((i*7)%22),3,1,'#5a4428')}}   // 흐르는 땅
+ const o=B.scroll*.15,hAt=x=>{const u=x+o;return Math.round(26*(.6+.4*Math.sin(u/22+.5))+26*.3*Math.sin(u/(22*.37)+1))},ST='#4b3a4c',SL='#6b5670',SD='#3a2c3c';
+ for(let x=0;x<240;x++){const y=118-hAt(x)-5;R2(x,y,1,6,ST);R2(x,y,1,1,SL);if(((x+Math.floor(o))&3)<2)R2(x,y-2,1,2,ST);if(((x+Math.floor(o))%9)===4)R2(x,y+2,1,1,SD)}   // 성벽 + 여장
+ const gap=150;for(let gx=-((Math.floor(o))%gap)+40;gx<260;gx+=gap){const y=118-hAt(gx+8)-5;   // 성문과 문루
+  R2(gx,y-2,18,9,ST);R2(gx,y-2,18,1,SL);R2(gx+6,y+1,6,6,'#1e1620');R2(gx+7,y,4,1,'#1e1620');
+  R2(gx+3,y-8,1,6,'#8a3a30');R2(gx+14,y-8,1,6,'#8a3a30');R2(gx+8,y-8,2,6,'#8a3a30');R2(gx+2,y-9,14,1,'#5a2c28');
+  R2(gx-2,y-11,22,2,'#2a2230');R2(gx+1,y-13,16,2,'#2a2230');R2(gx+5,y-14,8,1,'#2a2230');R2(gx-3,y-12,1,1,'#2a2230');R2(gx+20,y-12,1,1,'#2a2230');R2(gx-4,y-13,1,1,'#2a2230');R2(gx+21,y-13,1,1,'#2a2230')}}
+function bgCoast(B){const R2=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},t=B.t||0;   /* 아침의 바닷가 */
+ {const o=B.scroll*.04;for(let i=0;i<4;i++){const x=Math.round(((i*83-o)%300+300)%300)-40,y=18+i*13%40;R2(x,y,22,3,'#f6fbff');R2(x+4,y-2,12,2,'#f6fbff');R2(x+2,y+3,18,1,'rgba(200,220,240,.8)')}}   // 구름
+ {const o=B.scroll*.1;for(let x=0;x<240;x++){const u=x+o,h=Math.max(0,Math.round(10*Math.sin(u/40)+6*Math.sin(u/17+1)-4));if(h>0)R2(x,108-h,1,h,'#7c98ae')}}   // 먼 곶과 섬
+ for(let y=108;y<136;y++){const k=(y-108)/28;R2(0,y,240,1,`rgb(${Math.round(70-30*k)},${Math.round(140-30*k)},${Math.round(196-26*k)})`)}   // 바다
+ R2(0,108,240,1,'#cfe6f4');
+ for(let i=0;i<9;i++){const y=110+i*3,w=10-i;if((t>>3)%2===i%2)R2(168-w/2+((i*7)%3)-1,y,w,1,'#fff3c4')}   // 해가 비친 물결
+ {const o=B.scroll*.5;for(let i=0;i<26;i++){const x=Math.round(((i*37-o)%250+250)%250)-5,y=112+((i*11)%22);if((t+i*9)%90<60)R2(x,y,4,1,'rgba(220,240,255,.7)')}}   // 잔물결
+ {const o=B.scroll*.25,gap=260;for(let ix=-((o)%gap)+170;ix<300;ix+=gap){R2(ix,122,20,5,'#4a5a4a');R2(ix+3,119,13,3,'#4a5a4a');R2(ix+6,113,2,6,'#3a2a20');R2(ix+2,111,10,3,'#2e5a3a');R2(ix+4,108,6,3,'#2e5a3a');R2(ix-2,126,24,1,'#e6f2fa')}}   // 소나무가 선 바위섬
+ for(let i=0;i<3;i++){const x=Math.round((((i*90-t*.15)%300)+300)%300)-30,y=40+i*14+Math.round(Math.sin(t/30+i)*2),w=(t>>4)+i&1;R2(x,y,2,1,'#3a3a44');R2(x+3,y,2,1,'#3a3a44');R2(x+2,y+1,1,1,'#3a3a44');if(w){R2(x-1,y-1,1,1,'#3a3a44');R2(x+5,y-1,1,1,'#3a3a44')}}   // 갈매기
+ R2(0,134,240,6,'#e6cf98');{const o=B.scroll*.6;for(let x=0;x<240;x++){const f=Math.round(1.5+1.5*Math.sin((x+o)/9+t/40));R2(x,134,1,f,'#f4f8ff')}}}   // 모래사장과 밀려오는 물거품
+function bgData(B){const R2=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},t=B.t||0,C='#28e0ff',M='#ff2a9a',V='#b48cff';   /* 데이터 세계 */
+ for(let i=0;i<30;i++){const x=Math.floor(hsh(i,7)*60)*4,sp=.3+hsh(i,8)*.6,y=((t*sp+hsh(i,9)*200)%200)-40,c=i%3?C:M;   // 쏟아지는 데이터 줄기
+  for(let k=0;k<7;k++){ctx.globalAlpha=(1-k/7)*.55;if(((i+k+(t>>3))%3))R2(x,Math.round(y-k*5),2,3,c)}ctx.globalAlpha=1}
+ {const o=B.scroll*.15,pts=[];for(let x=-20;x<=260;x+=20){const u=Math.floor((x+o)/20);pts.push([x-((o%20+20)%20),112-Math.round(8+hsh(u,11)*22)])}   // 선으로 그린 먼 산
+  ctx.strokeStyle=V;ctx.globalAlpha=.7;ctx.lineWidth=1;ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x+.5,y+.5):ctx.moveTo(x+.5,y+.5));ctx.stroke();
+  ctx.globalAlpha=.25;for(const[x,y]of pts){ctx.beginPath();ctx.moveTo(x+.5,y+.5);ctx.lineTo(x+.5,112);ctx.stroke()}ctx.globalAlpha=1}
+ R2(0,112,240,28,'#0b0618');R2(0,112,240,1,M);   // 지평선
+ {const o=(B.scroll*.8)%8;for(let i=0;i<9;i++){const d=(i*8+o)/72,y=Math.round(112+28*d*d);if(y<140)R2(0,y,240,1,'rgba(40,224,255,.45)')}   // 다가오는 격자 바닥
+  ctx.strokeStyle='rgba(40,224,255,.35)';for(let k=-12;k<=12;k++){const xb=120+k*24-((B.scroll*.8)%24);ctx.beginPath();ctx.moveTo(120+(xb-120)*.08+.5,112);ctx.lineTo(xb+.5,140);ctx.stroke()}}
+ for(let i=0;i<5;i++){const x=Math.round(((i*61-t*.2*(1+i%2))%280+280)%280)-20,y=30+((i*29)%60)+Math.round(Math.sin(t/40+i)*3),c=i%2?C:M;   // 떠다니는 데이터 조각
+  ctx.globalAlpha=.8;R2(x,y,7,9,'#14082a');R2(x+5,y,2,2,'#07040f');R2(x,y,7,1,c);R2(x,y,1,9,c);R2(x+6,y+2,1,7,c);R2(x,y+8,7,1,c);for(let k=0;k<3;k++)R2(x+1+k*2,y+1,1,2,'#d9b24a');ctx.globalAlpha=1}}
+function drawBG(B){const per=3600,tt=B.t||0,n=bgScene(B),l=tt%per,R2=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
+ ctx.drawImage(bgSky(n),0,0);
+ if(n===1)for(let i=0;i<46;i++){const x=Math.floor(hsh(i,1)*240),y=Math.floor(hsh(i,2)*100),a=.35+.65*Math.abs(Math.sin(tt*.02+i*1.3));ctx.globalAlpha=a;R2(x,y,1,1,hsh(i,3)<.2?'#ffe9b0':'#e8eeff');if(hsh(i,4)<.15){R2(x-1,y,3,1,'#e8eeff');R2(x,y-1,1,3,'#e8eeff')}ctx.globalAlpha=1}   // 반짝이는 별
+ if(n===0)bgDusk(B);else if(n===1)bgWall(B);else if(n===2)bgCoast(B);else bgData(B);
+}
+const bgScene=B=>Math.floor((B.t||0)/3600)%4;
+function drawGround(B){const R2=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},per=3600,l=(B.t||0)%per;
+ if(bgScene(B)===3){R2(0,140,240,36,'#0d0820');R2(0,140,240,1,'#28e0ff');R2(0,141,240,1,'rgba(255,42,154,.6)');   // 데이터 세계 바닥: 빛나는 회로 판
+  const o=Math.floor(B.scroll)%16;for(let x=-o;x<240;x+=16)R2(x,142,1,34,'rgba(40,224,255,.18)');for(const y of[150,161,173])R2(0,y,240,1,'rgba(40,224,255,.14)');
+  const q=Math.floor(B.scroll);for(let i=0;i<14;i++){const x=((i*53-q)%240+240)%240,y=144+((i*7)%28);if(((B.t||0)+i*13)%60<44)R2(x,y,i%3?2:3,1,i%2?'#28e0ff':'#ff2a9a')}}   // 흘러가는 데이터 조각
+ else{R2(0,140,240,36,'#6b5434');R2(0,140,240,3,'#7a8a3a');R2(0,143,240,1,'#5a6a2a');{const o=Math.floor(B.scroll)%240;for(let i=0;i<34;i++){const x=((i*53)%240-o+480)%240;R2(x,150+((i*7)%22),3,1,'#5a4428')}}}   // 흐르는 땅
+ const f=l<90?1-l/90:l>per-90?(l-(per-90))/90:0;if(f>0){ctx.globalAlpha=f;R2(0,0,240,176,'#000');ctx.globalAlpha=1}}   // 바뀔 때 배경과 땅이 서서히 어두워졌다 밝아짐
+function drawField(){const B=BF,R2=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
+ drawBG(B);
+ drawGround(B);
  const L=roomLook(),st=B.over||B.ready>0?0:((B.t>>4)&1)+1;
  if(B.jy<0){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(48,140,Math.max(4,11+B.jy/6),2,0,0,7);ctx.fill()}ctx.save();ctx.translate(36,Math.round(108+B.jy));ctx.scale(2,2);if(B.swing>0)swingDraw(0,0,2,B.swing,L);else person(0,0,B.over?3:2,st,B.wpn==='bow'?{...L,bowDraw:!B.over&&B.cd<=0&&!(CFG.quiver>0&&B.q<=0)}:L);ctx.restore();
  if(!B.over&&B.ready<=0&&B.jy===0&&(B.t>>3)%2===0)for(let i=0;i<3;i++)R2(32-i*5,137-(i%2)*2,3,2,'rgba(220,200,160,.55)');   // 달리는 먼지
@@ -3383,6 +3444,8 @@ function drawField(){const B=BF,R2=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,
  ctx.font='bold 9px sans-serif';ctx.textAlign='center';for(const f of B.fx){ctx.fillStyle=`rgba(255,240,160,${Math.min(1,f.t/20)})`;ctx.fillText(f.txt,f.x,f.y)}
  if(B.wpn==='bow'&&CFG.quiver>0){if(B.rl>0){const k=1-B.rl/Math.round(CFG.reload*120);R2(8,164,40,3,'rgba(0,0,0,.5)');R2(8,164,Math.round(40*k),3,'#f2b84b')}else for(let i=0;i<CFG.quiver;i++){const ax=8+i*7;R2(ax+2,161,1,8,i<B.q?'#e8d8b0':'#5a4a3a');R2(ax+1,160,3,2,i<B.q?'#c0c4ca':'#5a4a3a')}}   /* 남은 화살만 작게 */
  if(B.ready>0){ctx.textAlign='center';ctx.font='bold 16px sans-serif';ctx.fillStyle='#fff';ctx.strokeStyle='#1a1a1a';ctx.lineWidth=3;const tt=B.ready>60?'준비!':'달려라!';ctx.strokeText(tt,120,80);ctx.fillText(tt,120,80)}
+ if(bgScene(B)===3){if(!B.gz&&Math.random()<1/700)B.gz=4+Math.floor(Math.random()*6);if(B.__force)B.gz=B.gz||6;   // 데이터 세계에서만 가끔 가볍게 지직거림
+  if(B.gz>0){B.gz--;const k=cv.width/LW;for(let i=0;i<1+Math.floor(Math.random()*2);i++){const y=Math.floor(Math.random()*170),h=1+Math.floor(Math.random()*3),dx=Math.round((Math.random()-.5)*8);ctx.drawImage(cv,0,Math.round(y*k),cv.width,Math.round(h*k),dx,y,LW,h);ctx.globalAlpha=.25;R2(0,y,240,1,Math.random()<.5?'#28e0ff':'#ff2a9a');ctx.globalAlpha=1}}}
  ctx.textAlign='left'}
 function toTitle(msg){
  FOL=null;BF=null;RT=null;{const tb=$('thmBox');if(tb)tb.hidden=true}
