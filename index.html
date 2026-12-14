@@ -320,7 +320,7 @@ body.mg-duel #duelbar .btn{min-height:70px;font-size:22px;padding:4px}
 body.mg-duel #dsp{grid-column:1/3;min-height:48px!important;font-size:18px!important}
 body.mgon canvas{touch-action:none}
 @media (max-width:380px){.dpad{grid-template-columns:repeat(3,50px);grid-template-rows:repeat(2,50px)}.abtn{width:100px;height:100px;font-size:24px}.abtn small{font-size:15px}}
-#book .note.red{color:#c8322a}#book ul.bl{margin:8px 0 0;padding-left:1.2em}#book ul.bl li{margin:3px 0}#book .tb.nb{display:inline-block;width:5.6em;text-align:center;box-sizing:border-box;padding-left:0;padding-right:0}.title .natbox .btn.lock img.ic{width:.95em!important;height:.95em!important;margin-right:.12em!important;vertical-align:-.15em!important}@media (hover:none),(pointer:coarse){.title .startbox .btn{min-height:37px!important;font-size:16px!important;padding:3px 6px!important}.title .startbox .btn small{font-size:10.5px!important}.title .startbox{gap:7px!important}#th{font-size:clamp(40px,12vw,48px)!important}#tk{font-size:17px!important}}#diffrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#diffrow[hidden]{display:none}#diffrow .btn{background:#2a2216;color:#d2ad55;border:2px solid #6b5a3a;box-shadow:none;opacity:.8}#diffrow .btn.sel{background:#d2ad55;color:#2a1d14;border-color:#f2d48a;opacity:1}</style>
+#book .note.red{color:#c8322a}#book ul.bl{margin:8px 0 0;padding-left:1.2em}#book ul.bl li{margin:3px 0}#book .tb.nb{display:inline-block;width:5.6em;text-align:center;box-sizing:border-box;padding-left:0;padding-right:0}.title .natbox .btn.lock img.ic{width:.95em!important;height:.95em!important;margin-right:.12em!important;vertical-align:-.15em!important}@media (hover:none),(pointer:coarse){.title .startbox .btn{min-height:37px!important;font-size:16px!important;padding:3px 6px!important}.title .startbox .btn small{font-size:10.5px!important}.title .startbox{gap:7px!important}#th{font-size:clamp(40px,12vw,48px)!important}#tk{font-size:17px!important}}#diffrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#diffrow[hidden]{display:none}#diffrow .btn{background:#2a2216;color:#d2ad55;border:2px solid #6b5a3a;box-shadow:none;opacity:.8}#diffrow .btn.sel{background:#d2ad55;color:#2a1d14;border-color:#f2d48a;opacity:1}#rgo{animation:rgoBreathe 1.6s ease-in-out infinite}@keyframes rgoBreathe{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.05);filter:brightness(1.18);box-shadow:0 0 16px 5px rgba(255,236,170,.7)}}@media (prefers-reduced-motion:reduce){#rgo{animation:none}}</style>
 </head>
 <body>
 <script>(function(){var mm=window.matchMedia,app=(mm&&mm("(display-mode: standalone)").matches)||navigator.standalone,pc=!app&&mm&&mm("(hover:hover) and (pointer:fine)").matches;if(!app&&!pc)return;
@@ -1164,8 +1164,9 @@ function drawObj(o){
   r(X+6,Y+8,72,15,'#7a5232');for(let k=0;k<4;k++)r(X+6,Y+11+k*4,72,1,'#5e3f20');   // 통나무를 쌓은 벽
   for(let k=0;k<4;k++){r(X+76,Y+8+k*4,3,4,'#a07c4c');r(X+77,Y+9+k*4,1,2,'#6b4426')}   // 반대쪽 끝 통나무 마구리
   r(X+4,Y+4,76,5,'#6b4426');r(X+4,Y+4,76,1,'#8a6238');for(let xx=X+10;xx<X+78;xx+=9)r(xx,Y+5,1,4,'#4e3018');   // 덮개
-  r(X+6,Y+9,10,14,'#2a1a0e');r(X+7,Y+19,5,1,'#e8e0c8');r(X+12,Y+18,2,2,'#e8e0c8');r(X+8,Y+21,6,1,'#d8cfb4');   // 한쪽 끝을 연 출입문, 안의 뼈
-  r(X+1,Y+9,5,14,'#8a6238');r(X+2,Y+10,3,12,'#9a7046');r(X+3,Y+15,1,2,'#3a2414');   // 열어 둔 문짝
+  if(area.id==='A'&&QUEST.gol.carry){r(X+6,Y+9,10,14,'#2a1a0e');r(X+7,Y+19,5,1,'#e8e0c8');r(X+12,Y+18,2,2,'#e8e0c8');r(X+8,Y+21,6,1,'#d8cfb4');   // 유골을 들었을 때만 연 출입문, 안의 뼈
+  r(X+1,Y+9,5,14,'#8a6238');r(X+2,Y+10,3,12,'#9a7046');r(X+3,Y+15,1,2,'#3a2414')}   // 열어 둔 문짝
+  else{r(X+6,Y+9,10,14,'#6b4426');r(X+7,Y+10,8,12,'#8a6238');r(X+10,Y+10,1,12,'#6b4426');r(X+7,Y+13,8,1,'#6b4426');r(X+7,Y+18,8,1,'#6b4426');r(X+13,Y+15,1,2,'#3a2414')}   // 닫힌 문
   r(X+19,Y+9,2,1,'#3a2414');if(QUEST.gol.done){r(X+20,Y+10,1,3,'#d8c27a');r(X+17,Y+13,7,6,'#9a6a40');r(X+17,Y+13,7,1,'#b8885a');r(X+18,Y+18,5,1,'#7a5232');r(X+18,Y+12,5,1,'#f6f3ea');r(X+19,Y+11,3,1,'#f6f3ea')}   // 문 곁에 매단 쌀 담은 토기 솥
   break}
  case 'moku':{for(const[dx,h,c]of[[2,13,'#b8885a'],[14,12,'#c89a6a'],[26,13,'#a87a4a'],[38,9,'#c89a6a'],[50,8,'#b8885a']]){const top=Y+16-h;   // 죽은 사람 수만큼 깎아 세운 나무 인형
@@ -1657,7 +1658,7 @@ function render(){ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=fals
   r(X-3,top,W2+6,9,'#efe6cf');r(X-3,top,W2+6,1,'#ffffff');for(let xx=X-3;xx<X+W2+3;xx+=8)r(xx,top+9,4,3,'#efe6cf');r(X-3,top+8,W2+6,1,'#b8322a');for(let xx=X-3;xx<X+W2+3;xx+=8)r(xx+4,top+9,4,2,'#b8322a');
   r(X+W2/2-1,top-4,2,4,'#6b4426');r(X-4,top+2,2,2,'#6b4426');r(X+W2+2,top+2,2,2,'#6b4426')}})}
  if(area.id==='A'){const g=QUEST.gol,ph=g.on&&!g.done&&!Object.keys(g.placed).length?(!g.carry&&!Object.keys(g.dug).length?1:g.carry?2:0):0;   /* 파소와 이야기한 뒤 처음 한 번만: 흙무덤 → 목곽 입구 */
-  if(ph===1)list.push({z:1e6,f:()=>golArrow(10*T+7,22*T)});else if(ph===2&&!heroOver(9*T,20*T,T,T,0,-1))list.push({z:1e6,f:()=>golArrow(9*T+10,GOL_ARROW_Y)})}
+  if(ph===1)list.push({z:1e6,f:()=>golArrow(10*T+7,22*T)})}
  for(const q of area.th.portals||[]){if(q.door)continue;const X=q.x*T,Y=q.y*T;
   if(q.to==='SODO'||area.id==='SODO'||area.id==='GOLGWAK'){if(q.to==='SODO'&&!(QUEST.armor&&QUEST.gok)&&!QUEST.caught)continue;/* 소도로 가는 화살표는 덩이쇠·곡옥을 모두 얻었을 때만 */const rt=q.x>=W-1;list.push({z:Y+2*T+2,f:()=>{if(!heroOver(rt?X-T:X,Y,T*2,T,rt?1:-1,0))exitMark(rt?X-T:X,Y,T*2,T,rt?1:-1,0,'sodo')}});continue}   // 소도 드나드는 길 표시
   list.push({z:q.door?Y+T+1:Y+T-1,f:()=>{   // 빛나는 포털
@@ -1922,7 +1923,7 @@ if(mode==='play'&&lastTalk){lastTalk.seenKey=npcKey(lastTalk);lastTalk=null}
   if(!solidAt(nx,ny)){P.fx=P.x;P.fy=P.y;P.x=nx;P.y=ny;P.t=0;P.moving=true;P.step=P.step===1?2:1;if(area.lead)leadFollow(P.fx,P.fy);if(FOL)folStep(P.fx,P.fy)}else if(sw)area.occ[ny][nx]='solid'}
 }
 function arrive(){
- const pt=(area.th.portals||[]).find(q=>q.x===P.x&&q.y===P.y);if(pt){if(pt.to==='GOLGWAK'&&!QUEST.gol.on){P.x=P.fx=pt.rx;P.y=P.fy=pt.ry;P.t=1;P.dir=0;return}if(pt.to==='SODO'&&!(QUEST.armor&&QUEST.gok)){P.x=P.fx=P.x-1;P.t=1;P.dir=1;const g=area.extras.find(e=>e.general);mode='talk';queue=g&&g.talked?[['안내','소도에 들어가기 위해서는 ‘제물로 바칠 덩이쇠’와 ‘신성한 곡옥’이 필요합니다. 대장간과 구슬 공방을 먼저 방문하세요.']]:[['안내','신령스러운 기운이 당신의 앞길을 가로막고 있습니다.'],['안내','두미지와 먼저 이야기를 나누어 보세요.']];runQueue();return}usePortal(pt);return}
+ const pt=(area.th.portals||[]).find(q=>q.x===P.x&&q.y===P.y);if(pt){if(pt.to==='GOLGWAK'&&!QUEST.gol.carry){P.x=P.fx=pt.rx;P.y=P.fy=pt.ry;P.t=1;P.dir=0;if(QUEST.gol.on&&!QUEST.gol.done&&!QUEST.gol.bones){mode='talk';queue=[['안내','목곽의 문이 굳게 닫혀 있습니다. 흙무덤에서 유골을 수습해 오면 문을 열 수 있어요.']];runQueue()}return}   /* 목곽 문은 유골을 들었을 때만 열림 */if(pt.to==='SODO'&&!(QUEST.armor&&QUEST.gok)){P.x=P.fx=P.x-1;P.t=1;P.dir=1;const g=area.extras.find(e=>e.general);mode='talk';queue=g&&g.talked?[['안내','소도에 들어가기 위해서는 ‘제물로 바칠 덩이쇠’와 ‘신성한 곡옥’이 필요합니다. 대장간과 구슬 공방을 먼저 방문하세요.']]:[['안내','신령스러운 기운이 당신의 앞길을 가로막고 있습니다.'],['안내','두미지와 먼저 이야기를 나누어 보세요.']];runQueue();return}usePortal(pt);return}
  if(tollArrive())return;
  if(!area.isEnd&&P.y===0&&area.open){proceed();return}
  if(area.id==='DONGYE'&&P.x===8&&P.y===20&&!P.drumming){askDrum();return}
@@ -2511,7 +2512,7 @@ function answer(yes){
  hist.push({q:area.id,yes});PROG.vc=PROG.vc||{};PROG.vc[area.id]=(PROG.vc[area.id]||0)+1;if(!PROG.seen.includes(area.id))PROG.seen.push(area.id);saveProg();checkMissions();area.answered=true;area.talked=true;area.open=yes?'yes':'no';
  $('ans').classList.remove('on');cur.q=false;
  if(d.ambush)BGM.play('field');   // 도적 고개: 선택하고 마로가 대답할 때 배경음을 원래대로
- queue=[[d.npc.role?`${d.npc.name} (${d.npc.role})`:d.npc.name,c.say],['안내',hist.length>=plan.length?`${yes?'빨간':'파란'} 화살표 쪽 길이 열렸습니다! 이제 나와 어울리는 나라를 확인하러 갑시다.`:`새로운 길이 열렸습니다. 통통 튀는 ${yes?'빨간':'파란'} 화살표를 향해 이동하세요.`]];
+ queue=[[d.npc.role?`${d.npc.name} (${d.npc.role})`:d.npc.name,c.say],['안내',hist.length>=plan.length?`${yes?'빨간':'파란'} 화살표 쪽 길이 열렸습니다! 이제 나와 어울리는 나라를 확인하러 갑시다.`:`새로운 길이 열렸습니다. ${yes?'빨간':'파란'} 화살표가 가리키는 길로 이동하세요.`]];
  if(d.ferry){queue=[queue[0],()=>startFerry(yes)];runQueue();return}   // 나루터도 같은 안내 뒤 배에 오름
  if(c.dress){const guide=queue[1];queue=[queue[0],()=>askDress(c.dress[heroGirl?'girl':'boy'],guide)];runQueue();return}
  if(d.ambush&&heroBase){   // 도적 고개: 그동안 받은 환두대도·투구·고비의 옷을 빼앗김
