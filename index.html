@@ -3425,10 +3425,7 @@ function drawBG(B){const per=3600,tt=B.t||0,n=bgScene(B),l=tt%per,R2=(x,y,w,h,c)
 }
 const bgScene=B=>Math.floor((B.t||0)/3600)%4;
 function bfGround(B){const R2=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},per=3600,l=(B.t||0)%per;
- if(bgScene(B)===3){R2(0,140,240,36,'#0d0820');R2(0,140,240,1,'#28e0ff');R2(0,141,240,1,'rgba(255,42,154,.6)');   // 데이터 세계 바닥: 빛나는 회로 판
-  const o=Math.floor(B.scroll)%16;for(let x=-o;x<240;x+=16)R2(x,142,1,34,'rgba(40,224,255,.18)');for(const y of[150,161,173])R2(0,y,240,1,'rgba(40,224,255,.14)');
-  const q=Math.floor(B.scroll);for(let i=0;i<14;i++){const x=((i*53-q)%240+240)%240,y=144+((i*7)%28);if(((B.t||0)+i*13)%60<44)R2(x,y,i%3?2:3,1,i%2?'#28e0ff':'#ff2a9a')}}   // 흘러가는 데이터 조각
- else{R2(0,140,240,36,'#6b5434');R2(0,140,240,3,'#7a8a3a');R2(0,143,240,1,'#5a6a2a');{const o=Math.floor(B.scroll)%240;for(let i=0;i<34;i++){const x=((i*53)%240-o+480)%240;R2(x,150+((i*7)%22),3,1,'#5a4428')}}}   // 흐르는 땅
+ {R2(0,140,240,36,'#6b5434');R2(0,140,240,3,'#7a8a3a');R2(0,143,240,1,'#5a6a2a');{const o=Math.floor(B.scroll)%240;for(let i=0;i<34;i++){const x=((i*53)%240-o+480)%240;R2(x,150+((i*7)%22),3,1,'#5a4428')}}}   // 흐르는 땅
  const f=l<90?1-l/90:l>per-90?(l-(per-90))/90:0;if(f>0){ctx.globalAlpha=f;R2(0,0,240,176,'#000');ctx.globalAlpha=1}}   // 바뀔 때 배경과 땅이 서서히 어두워졌다 밝아짐
 function drawField(){const B=BF,R2=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
  drawBG(B);
