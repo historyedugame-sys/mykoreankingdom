@@ -1980,7 +1980,7 @@ function mgGo(){if(!PRE||PRE.cd>=0)return;PRE.cd=180;$('startbar').classList.rem
 function stepPre(){if(PRE.cd<0)return;const c=PRE.cd--;if(c%60===0&&c>0)try{knock(actx.currentTime+.01,.5,1500)}catch(_){}
  if(PRE.cd<=0){const P2=PRE;PRE=null;if(P2.short)$('txt').textContent=P2.short;if(P2.bar)$(P2.bar).classList.add('on');if(isTouch())mgScroll();else try{(P2.bar?$(P2.bar):cv).scrollIntoView({block:'nearest',behavior:'smooth'})}catch(_){}try{knock(actx.currentTime+.01,.8,2600)}catch(_){}P2.go&&P2.go()}}
 function drawPre(){if(!PRE)return;const cw=LW,ch=LH;ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,0,cw,ch);ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#1a1a1a';
- if(PRE.cd<0){ctx.font='bold 13px sans-serif';ctx.fillStyle='#fff';ctx.fillText('아래 설명을 읽고',cw/2,ch/2-8);ctx.fillStyle='#ffd23a';ctx.fillText('[게임 시작] 버튼을 눌러요!',cw/2,ch/2+10);if(!isTouch()){ctx.font='bold 10px sans-serif';ctx.fillStyle='#fff';ctx.fillText('(스페이스바로도 시작할 수 있어요)',cw/2,ch/2+26);if(['duel','smith','bubble','arch'].includes(mode)){ctx.fillStyle='#ffd23a';ctx.fillText('← → 방향키로 난이도를 고를 수 있어요',cw/2,ch/2+40)}}}
+ if(PRE.cd<0){ctx.font='bold 13px sans-serif';ctx.fillStyle='#fff';ctx.fillText('아래 설명을 읽고',cw/2,ch/2-8);ctx.fillStyle='#ffd23a';ctx.fillText('[게임 시작] 버튼을 눌러요!',cw/2,ch/2+10);if(!isTouch()){ctx.font='bold 10px sans-serif';ctx.fillStyle='#fff';ctx.fillText('(스페이스바로도 시작할 수 있어요)',cw/2,ch/2+26);}}
  else{const n=Math.ceil(PRE.cd/60),k=(PRE.cd%60)/60;ctx.font=`bold ${Math.round(30+k*16)}px sans-serif`;ctx.strokeText(String(n),cw/2,ch/2+12);ctx.fillStyle='#ffd23a';ctx.fillText(String(n),cw/2,ch/2+12)}
  ctx.textAlign='left'}
 /* 소도 원정 퀘스트 (삼한) */
