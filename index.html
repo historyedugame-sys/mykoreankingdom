@@ -1414,7 +1414,7 @@ function heroOver(x0,y0,w,h,dx,dy){   // 주인공이 화살표 자리에 들어
  const hx=(P.fx+(P.x-P.fx)*P.t)*T+8,hy=(P.fy+(P.y-P.fy)*P.t)*T+8;
  if(dx)return hy>=y0&&hy<y0+h&&(dx>0?hx>=x0:hx<=x0+w);
  return hx>=x0&&hx<x0+w&&(dy<0?hy<=y0+h:hy>=y0)}   // 드나드는 곳 표시 모양
-let GOL_ARROW_Y=19*16+3;function golArrow(ax,tipY){const hop=Math.abs(Math.sin(frame*.09)),bo=Math.round(hop*6),ty=tipY-bo,pts=[];   /* 위에서 아래를 가리키며 통통 튀는 노란 화살표 */
+let GOL_ARROW_Y=19*16-1;function golArrow(ax,tipY){const hop=Math.abs(Math.sin(frame*.09)),bo=Math.round(hop*6),ty=tipY-bo,pts=[];   /* 위에서 아래를 가리키며 통통 튀는 노란 화살표 */
  for(let q=0;q<=4;q++)for(let s2=-q;s2<=q;s2++)pts.push([s2,ty-q]);for(let y=ty-9;y<=ty-5;y++)for(let s2=-1;s2<=1;s2++)pts.push([s2,y]);
  ctx.fillStyle='#1a1a1a';for(const[x,y]of pts)ctx.fillRect(ax+x-1,y-1,3,3);for(const[x,y]of pts){ctx.fillStyle=y<ty-6?'#c8901a':'#ffe27a';ctx.fillRect(ax+x,y,1,1)}}
 function exitMark(x0,y0,w,h,dx,dy,k){   // 갈림길 문·소도 길: 나가는 방향(dx,dy)을 알려 주는 표시
@@ -1657,7 +1657,7 @@ function render(){ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=fals
   r(X-3,top,W2+6,9,'#efe6cf');r(X-3,top,W2+6,1,'#ffffff');for(let xx=X-3;xx<X+W2+3;xx+=8)r(xx,top+9,4,3,'#efe6cf');r(X-3,top+8,W2+6,1,'#b8322a');for(let xx=X-3;xx<X+W2+3;xx+=8)r(xx+4,top+9,4,2,'#b8322a');
   r(X+W2/2-1,top-4,2,4,'#6b4426');r(X-4,top+2,2,2,'#6b4426');r(X+W2+2,top+2,2,2,'#6b4426')}})}
  if(area.id==='A'){const g=QUEST.gol,ph=g.on&&!g.done&&!Object.keys(g.placed).length?(!g.carry&&!Object.keys(g.dug).length?1:g.carry?2:0):0;   /* 파소와 이야기한 뒤 처음 한 번만: 흙무덤 → 목곽 입구 */
-  if(ph===1)list.push({z:1e6,f:()=>golArrow(10*T+8,22*T+8)});else if(ph===2&&!heroOver(9*T,20*T,T,T,0,-1))list.push({z:1e6,f:()=>golArrow(9*T+11,GOL_ARROW_Y)})}
+  if(ph===1)list.push({z:1e6,f:()=>golArrow(10*T+7,22*T)});else if(ph===2&&!heroOver(9*T,20*T,T,T,0,-1))list.push({z:1e6,f:()=>golArrow(9*T+10,GOL_ARROW_Y)})}
  for(const q of area.th.portals||[]){if(q.door)continue;const X=q.x*T,Y=q.y*T;
   if(q.to==='SODO'||area.id==='SODO'||area.id==='GOLGWAK'){if(q.to==='SODO'&&!(QUEST.armor&&QUEST.gok)&&!QUEST.caught)continue;/* 소도로 가는 화살표는 덩이쇠·곡옥을 모두 얻었을 때만 */const rt=q.x>=W-1;list.push({z:Y+2*T+2,f:()=>{if(!heroOver(rt?X-T:X,Y,T*2,T,rt?1:-1,0))exitMark(rt?X-T:X,Y,T*2,T,rt?1:-1,0,'sodo')}});continue}   // 소도 드나드는 길 표시
   list.push({z:q.door?Y+T+1:Y+T-1,f:()=>{   // 빛나는 포털
