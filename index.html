@@ -780,7 +780,7 @@ function buildArea(id){
  else{for(let y=2;y<=10;y++)path.push([7,y]);for(let x=3;x<=11;x++)path.push([x,2]);path.push([3,0],[3,1],[11,0],[11,1]);A.npc={x:8,y:5}}
  if(def.npcAt&&!def.ferry){const[nx,ny]=def.npcAt;A.npc={x:nx,y:ny};const st=nx<7?-1:1;for(let x=7+st;x!==nx;x+=st)path.push([x,ny])}   // 마을마다 다른 자리에 선 사람 + 그 앞까지 오솔길
  if(th.sidePath)path.push(...th.sidePath);
- for(const[x,y]of path)A.occ[y][x]='path';
+ for(const[x,y]of path)A.occ[y][x]='path';if(th.ground==='d'&&id in STORY)A.pth=new Set(path.map(([x,y])=>key(x,y)));   /* 흙바닥 마을: 길 자리 기억 (짙은 흙색으로 그림) */
  A.occ[A.npc.y][A.npc.x]='npc';
  if(!isEnd&&def.ferry){A.occ[9][1]='res';A.occ[9][13]='res';A.gates={yes:{x:-9,y:0},no:{x:-9,y:0}};A.objs.push({t:'sign',x:1,y:9,c:'#e8453c'},{t:'sign',x:13,y:9,c:'#1a86dd'})}
  else if(!isEnd){A.occ[1][2]='res';A.occ[1][12]='res';A.gates={yes:{x:3,y:0},no:{x:11,y:0}};
@@ -853,6 +853,7 @@ function drawGround(){
    continue}
   if(g==='m'){r(X,Y,T,T,'#7fae4e');for(let k=0;k<5;k++){const hx=X+((s*97+k*37)|0)%14+1,hy=Y+((s*61+k*53)|0)%9+5,sw=Math.round(Math.sin(frame*.03+x*.7+k)*1);r(hx,hy,1,4,'#5e8e38');r(hx+sw,hy-2,1,2,'#9cc866');r(hx+2,hy+1,1,3,'#6e9c40')}if(s>.82)r(X+(s*40|0)%12+2,Y+3,2,2,'#f0e08a');if(s<.08)r(X+(s*90|0)%12+2,Y+4,2,2,'#e8b8d8')}   // 바람에 일렁이는 초원
   else if(g==='g'){r(X,Y,T,T,'#5fa548');if(s<.5)r(X+(s*20|0)%12+2,Y+(s*37|0)%12+2,2,1,'#79bd5a');if(s>.3)r(X+(s*53|0)%13+1,Y+(s*71|0)%13+1,1,2,'#4b8d3a')}
+  else if(g==='d'&&area.pth&&area.pth.has(y*W+x)){r(X,Y,T,T,'#a27846');if(s<.6)r(X+(s*29|0)%13+1,Y+(s*43|0)%13+1,2,1,'#84603a');if(s>.7)r(X+(s*17|0)%12+2,Y+(s*61|0)%12+2,1,1,'#b88d5a')}   /* 흙바닥 마을의 길: 더 짙은 흙색 */
   else if(g==='d'){r(X,Y,T,T,'#c8a16b');if(s<.6)r(X+(s*29|0)%13+1,Y+(s*43|0)%13+1,2,1,'#a7824f');if(s>.7)r(X+(s*17|0)%12+2,Y+(s*61|0)%12+2,1,1,'#e0c08a')}
   else if(g==='c'){r(X,Y,T,T,'#cbbfa6');r(X,Y+7,T,1,'#b8ab90');r(X+((y&1)?4:12),Y,1,7,'#b8ab90');r(X+((y&1)?10:2),Y+8,1,8,'#b8ab90');if(s<.3)r(X+(s*29|0)%12+2,Y+(s*43|0)%12+2,2,1,'#a89a7e')}   // 성안 다져진 길바닥
   else if(g==='r'){const z=area&&area.th.grounds?area.th.grounds.find(q=>q.g==='r'):null;r(X,Y,T,T,'#a8322e');r(X+3,Y+3,T-6,T-6,'#b8443a');r(X+7,Y+7,2,2,'#e6b422');if(z){if(x===z.x)r(X,Y,2,T,'#e6b422');if(x===z.x+z.w-1)r(X+T-2,Y,2,T,'#e6b422');if(y===z.y)r(X,Y,T,2,'#e6b422');if(y===z.y+z.h-1)r(X,Y+T-2,T,2,'#e6b422')}}   // 붉은 카펫
@@ -2350,7 +2351,7 @@ function duelGear(ext,o){   // 앞서 받은 환두대도·투구를 갖출지 �
 }
 function startDuel(ext,o){
  const sw=!!o.sw,hm=!!o.hm,look={...heroLook};if(hm){look.hat='ironhelm';look.armor=true}   /* 장롱에서 꺼낸 방어구도 대련 모습에 */if(!hm&&look.hat==='ironhelm'){look.hat=null;look.armor=false}
- mgReset('duel');DU={ext,sw,hm,look,gauge:0,flash:0,spName:sw?'동명신검!!':'질풍참!!',patk:sw?17:7,fatk:hm?12.5:22,round:1,pw:0,fw:0,g:{k:false,b:false},fx:[],shake:0,clash:0,over:null,endT:0,prev:BGM.name};
+ mgReset('duel');DU={ext,sw,hm,look,gauge:0,flash:0,spName:sw?'동명신검!!':'질풍참!!',patk:sw?17:(hm?7:4),fatk:hm?12.5:(sw?22:32),round:1,pw:0,fw:0,g:{k:false,b:false},fx:[],shake:0,clash:0,over:null,endT:0,prev:BGM.name};
  duelRound(DU);
  mode='duel';cur=null;queue=[];held=null;clearInterval(typing);
  $('ans').classList.remove('on');$('pick').classList.remove('on');$('more').hidden=true;$('duelbar').classList.add('on');
@@ -2379,7 +2380,7 @@ function stepDuel(){
  for(const x of D.fx){x.t--;x.y-=.5}D.fx=D.fx.filter(x=>x.t>0);
  if(D.shake>0)D.shake--;if(D.clash>0)D.clash--;
  if(D.over){if(!D.go&&D.endT<=1)return;if(--D.endT<=0)endDuel();return}
- if(D.ko){if(--D.ko<=0){if(D.pw>=2||D.fw>=2){D.over=D.pw>=2?'win':'lose';D.endT=100;mgFinish('duel',D.over!=='win'?'C':D.fw===0&&D.php>=60?'S':D.fw===0?'A':'B',D.php,'');if(D.over==='win')celebrate();else lament()}else{D.round++;duelRound(D);D.fx.push({text:D.pw>D.fw?'제법이구나! 이번엔 봐주지 않겠다!':D.fw>D.pw?'아직 멀었다! 다시 덤벼 보거라!':'좋다. 마지막 승부다!',x:D.f.x,y:62,c:'#ffe2b0',t:110})}}
+ if(D.ko){if(--D.ko<=0){if(D.pw>=2||D.fw>=2){D.over=D.pw>=2?'win':'lose';D.endT=100;mgFinish('duel',D.over!=='win'?'C':D.fw===0&&D.php>=60?'S':D.fw===0?'A':'B',D.php,'');if(D.over==='win'){achieve('duel');celebrate()}else lament()}else{D.round++;duelRound(D);D.fx.push({text:D.pw>D.fw?'제법이구나! 이번엔 봐주지 않겠다!':D.fw>D.pw?'아직 멀었다! 다시 덤벼 보거라!':'좋다. 마지막 승부다!',x:D.f.x,y:62,c:'#ffe2b0',t:110})}}
   if(p.stun>0){p.stun--;p.x-=p.kb;p.kb*=.8}if(f.stun>0){f.stun--;f.x+=f.kb;f.kb*=.8}return}
  if(D.intro>0){D.intro--;return}
  if(D.flash>0)D.flash--;if(D.spShow>0)D.spShow--;
@@ -3197,7 +3198,7 @@ const MISSIONS=[
  ['maro','괴도 마로','도적 고개에서 수집한 치장 아이템 빼앗기기'],['beggar','운수 좋은 날','별 탈 없이 도적 고개 통과하기'],
  ['music','음악의 신','제천행사에서 춤추고 북 연주하기'],['rolls','너의 ‘진짜’ 이름은?','주령구 10번 굴리기'],
  ['dev','위대한(?) 창조주','개발 정보를 눌러 확인하기'],['forge','최고급 덩이쇠','삼한에서 덩이쇠를 제련할 때, ‘헛방’ 없이 모두 명중하기'],
- ['arch','백발백중','동예에서 새 사냥을 할 때, 화살 모두 명중하기'],['voice','천신의 목소리','귀례사질지를 통해 운세 확인하기'],['field','MissingNo','장롱에서 무기를 착용한 상태로 숨겨진 맵으로 이동하기'],['k10','MissingNo 10','시스템 오류에서 환영 10명 제거하기'],['k30','MissingNo 30','시스템 오류에서 환영 30명 제거하기'],['k50','MissingNo 50','시스템 오류에서 환영 50명 제거하기'],['k70','MissingNo 70','시스템 오류에서 환영 70명 제거하기'],['k100','MissingNo 100','시스템 오류에서 환영 100명 제거하기']];
+ ['arch','백발백중','동예에서 새 사냥을 할 때, 화살 모두 명중하기'],['duel','고구려 제일검','을두거와의 대결에서 승리하기'],['voice','천신의 목소리','귀례사질지를 통해 운세 확인하기'],['field','MissingNo','장롱에서 무기를 착용한 상태로 숨겨진 맵으로 이동하기'],['k10','MissingNo 10','시스템 오류에서 환영 10명 제거하기'],['k30','MissingNo 30','시스템 오류에서 환영 30명 제거하기'],['k50','MissingNo 50','시스템 오류에서 환영 50명 제거하기'],['k70','MissingNo 70','시스템 오류에서 환영 70명 제거하기'],['k100','MissingNo 100','시스템 오류에서 환영 100명 제거하기']];
 function perform(k){const pf=PROG.perf=PROG.perf||{};if(!pf[k]){pf[k]=1;saveProg()}if(pf.dance&&pf.drum&&pf.gang)achieve('music')}   // 음악의 신: 춤·북·강강술래
 const NAT_MAPS={C:['C'],B:['B'],D:['D','SODO'],A:['A','DONGYE']};let NPC_ALL=null;
 function npcAll(){if(NPC_ALL)return NPC_ALL;NPC_ALL={};const keep=area,kh=H;
