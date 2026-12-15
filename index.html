@@ -1906,7 +1906,7 @@ if(mode==='play'&&lastTalk){lastTalk.seenKey=npcKey(lastTalk);lastTalk=null}
  if(area&&area.th.bells&&mode==='play'){area.bellT=(area.bellT||200)-1;if(area.bellT<=0){jingle();area.bellT=240+Math.floor(Math.random()*300)}}   // 소도: 이따금 방울 소리
  if(mode==='arrive'&&area.arrive){const A2=area.arrive;A2.t++;if(A2.t===150){try{knock(actx.currentTime+.01,.5,600)}catch(_){}}if(A2.t>=175){area.arrive=null;mode='play';arriveMsg()}return}   // 배를 타고 들어와 선착장에 닿음
  if(PRE&&['duel','smith','bubble','arch'].includes(mode)){stepPre();return}
- if(MGX.hs>0&&['duel','bubble','arch'].includes(mode)){MGX.hs--;return}   /* 히트스톱: 큰 타격 순간 잠깐 멈춤 */
+ if(MGX.cut>0&&['duel','bubble','arch','smith'].includes(mode)){if(--MGX.cut<=0){try{actx&&actx.resume()}catch(_){}}return}   /* 각성 연출 동안 잠깐 멈춤 (음악도 함께) */if(MGX.hs>0&&['duel','bubble','arch'].includes(mode)){MGX.hs--;return}   /* 히트스톱: 큰 타격 순간 잠깐 멈춤 */
  if(mode==='duel'){stepDuel();return}
  
  if(mode==='smith'){stepRhythm();return}
@@ -1970,7 +1970,8 @@ function action(){
 const isTouch=()=>!matchMedia('(hover:hover) and (pointer:fine)').matches;
 let MGK=null;
 function mgOn(kind){if(!isTouch())return;MGK=kind;document.body.classList.add('mgon','mg-'+kind);const pad=document.querySelector('.pad'),bar=kind==='smith'||kind==='arch'?$('smeltbar'):kind==='duel'?$('duelbar'):null;if(bar)pad.appendChild(bar)}
-function mgOff(){if(!MGK)return;document.body.classList.remove('mgon','mg-'+MGK);const msg=$('msg'),more=$('more');for(const id of['smeltbar','duelbar'])msg.insertBefore($(id),$('startbar'));MGK=null;held=null}
+function __cutSnd(){const C=window.__cutAC||(window.__cutAC=new (window.AudioContext||window.webkitAudioContext)());C.resume&&C.resume();const t=C.currentTime+.01,len=.5,b=C.createBuffer(1,C.sampleRate*len,C.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const n=C.createBufferSource();n.buffer=b;const bp=C.createBiquadFilter();bp.type='bandpass';bp.Q.value=3;bp.frequency.setValueAtTime(600,t);bp.frequency.exponentialRampToValueAtTime(6000,t+.35);const g=C.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+len);n.connect(bp).connect(g).connect(C.destination);n.start(t);for(const[f,dl]of[[880,.08],[1318.5,.14],[1760,.2]]){const o=C.createOscillator(),og=C.createGain();o.type='triangle';o.frequency.value=f;og.gain.setValueAtTime(.0001,t+dl);og.gain.exponentialRampToValueAtTime(.18,t+dl+.02);og.gain.exponentialRampToValueAtTime(.0001,t+dl+.5);o.connect(og).connect(C.destination);o.start(t+dl);o.stop(t+dl+.55)}}   /* 각성 순간 소리 (멈춘 동안에도 들리도록 따로 냄) */
+function mgOff(){if(MGX.cut){MGX.cut=0;try{actx&&actx.resume()}catch(_){}}if(!MGK)return;document.body.classList.remove('mgon','mg-'+MGK);const msg=$('msg'),more=$('more');for(const id of['smeltbar','duelbar'])msg.insertBefore($(id),$('startbar'));MGK=null;held=null}
 function mgScroll(){if(!isTouch())return;try{cv.scrollIntoView({block:'start',behavior:'smooth'})}catch(_){}}
 /* 미니게임 시작 전: 설명 읽기 → [게임 시작] → 3·2·1 */
 let PRE=null;
@@ -2047,14 +2048,17 @@ function forgeChart(v){if(v)return forgeChartV(v);const o=[];const add=x=>o.push
 const MGX={kind:null,combo:0,fever:0,hs:0,sh:0,rank:null};
 const FEV={smith:16,arch:3};
 function mgReset(k){Object.assign(MGX,{kind:k,combo:0,fever:0,hs:0,sh:0,rank:null,d:null});MGX.d=DIFF()}
-function mgHit(){MGX.combo++;const n=FEV[MGX.kind];if(n&&MGX.combo>=n&&!MGX.fever){MGX.fever=MGX.kind==='smith'?1e9:600;try{knock(actx.currentTime+.01,.7,3200);knock(actx.currentTime+.09,.7,4200)}catch(_){}}}
+function mgHit(){MGX.combo++;const n=FEV[MGX.kind];if(n&&MGX.combo>=n&&!MGX.fever){MGX.fever=MGX.kind==='smith'?1e9:600;MGX.fevAt=frame;try{__cutSnd()}catch(_){}try{knock(actx.currentTime+.01,.7,3200);knock(actx.currentTime+.09,.7,4200)}catch(_){}}}
 function mgMiss(){MGX.combo=0;MGX.fever=0}
 function mgStop(h,sh){MGX.hs=Math.max(MGX.hs,h||0);MGX.sh=Math.max(MGX.sh,sh||0)}
 const RANKC={S:'#ffd23a',A:'#9fe0ff',B:'#bff0d0',C:'#cfd6dd'};
 function mgFinish(kind,g,v,unit){const wasGod=godOpen();PROG.mgFail=PROG.mgFail||{};PROG.mgFail[kind]=g==='C'?(PROG.mgFail[kind]||0)+1:0;const key=kind+DIFF(),o=(PROG.best=PROG.best||{})[key]||{},ord='CBAS',nb=!o.g||ord.indexOf(g)>ord.indexOf(o.g)||(g===o.g&&v>(o.v||0));if(nb)PROG.best[key]={g,v};saveProg();MGX.rank={g,v,unit,best:PROG.best[key],nb:nb&&g!=='C',god:!wasGod&&godOpen()};MGX.fever=0}
 function mgOverlay(){const cw=LW,ch=LH;
- if(MGX.fever){const t=frame;for(let i=0;i<cw;i+=6){const h=3+((i*7+t)>>2)%5;r(i,ch-h,4,h,(i+t)&8?'#ff7a1a':'#ffd23a');r(i,0,4,Math.max(2,h-2),(i+t)&8?'#ffd23a':'#ff7a1a')}for(let j=0;j<ch;j+=6){const w=2+((j*5+t)>>2)%4;r(0,j,w,4,'#ff7a1a');r(cw-w,j,w,4,'#ff7a1a')}
-  ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#1a1a1a';const tx=MGX.kind==='arch'?'피버! 관통':'피버!';ctx.strokeText(tx,cw/2,ch-8);ctx.fillStyle=(t>>3)&1?'#ffd23a':'#fff4a8';ctx.fillText(tx,cw/2,ch-8);ctx.textAlign='left'}
+ if(MGX.fever){const t=frame,a=t-(MGX.fevAt||t),p=.5+.5*Math.sin(t*.12);   /* 각성: 붉은 금빛 기운이 가장자리에서 일렁이고, 불티가 솟아오름 */
+  const g=ctx.createRadialGradient(cw/2,ch/2,Math.min(cw,ch)*.32,cw/2,ch/2,Math.hypot(cw,ch)*.46);g.addColorStop(0,'rgba(255,190,60,0)');g.addColorStop(.55,`rgba(255,110,30,${.18+.08*p})`);g.addColorStop(1,`rgba(210,30,10,${.6+.2*p})`);ctx.fillStyle=g;ctx.fillRect(0,0,cw,ch);
+  for(let i=0;i<22;i++){const sp=.5+(i%4)*.25,x=(i*47+Math.round(Math.sin(t*.05+i)*6))%cw,y=ch-((t*sp+i*37)%(ch+10)),c=i%3===0?'#fff4c0':i%3===1?'#ffd23a':'#ff8a2a';if(x<34||x>cw-34||i%5===0){r(x,y,1,2,c);if(i%3===0)r(x,y+3,1,1,'rgba(255,200,90,.6)')}}
+  for(const[cx,cy]of[[6,6],[cw-7,6],[6,ch-7],[cw-7,ch-7]]){const k=((t>>3)+cx)&1;r(cx-1,cy-4,2,9,k?'#ffd23a':'#ff8a2a');r(cx-4,cy-1,9,2,k?'#ffd23a':'#ff8a2a');r(cx,cy,1,1,'#fff')}   /* 네 귀퉁이 금빛 별 */
+  ctx.globalAlpha=1;ctx.textAlign='left'}
  const R=MGX.rank;if(R){const y=ch/2+22,b=R.best||{};ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#1a1a1a';const line='';if(line){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(cw/2-62,y,124,16);ctx.font='bold 9px sans-serif';ctx.fillStyle=R.nb?'#ffd23a':'#fff';ctx.fillText(line,cw/2,y+11)}if(R.god){ctx.font='bold 10px sans-serif';ctx.strokeText('숨겨진 ‘신’ 난이도가 열렸다!',cw/2,y+32);ctx.fillStyle=(frame>>3)&1?'#ff6a3a':'#ffd23a';ctx.fillText('숨겨진 ‘신’ 난이도가 열렸다!',cw/2,y+32)}ctx.textAlign='left'}}
 function forgeChartGod(){const S=new Set(),add=(m,k)=>S.add(Math.round((m*4+k)*1000)/1000);   /* 신 난이도 악보: 마디마다 다른 리듬 패턴 */
  const P=[[0,1,2,3],[0,.5,1,1.5,2,2.5,3,3.5],[.5,1.5,2.5,3.5],[0,.5,1,1.5,2,2.5,3,3.25,3.5,3.75],   // 4분 → 8분 → 엇박 → 8분+16분 몰아치기
@@ -2090,15 +2094,15 @@ function forgeChartV(v){const o=[],add=x=>o.push({b:x,hit:0});   // 곡마다 �
  for(let m=8;m<=11;m++){for(let k=0;k<4;k++)add(m*4+k);add(m*4+((m+v)%3)+2/3)}   /* 엇박은 하이햇이 울리는 자리에만 */
  for(let m=12;m<=14;m++){for(let k=0;k<4;k++)add(m*4+k);add(m*4+((v+m)%2)+2/3);add(m*4+((v+m)%2)+2+2/3);if(m===14){const r0=(v%2)+1;add(m*4+r0+1/3);add(m*4+r0+2/3)}}
  add(60);add(61);add(62);add(62+(v%2?1/3:2/3));add(63);return o.sort((x,y)=>x.b-y.b)}
-function startRhythm(ext){
+function startRhythm(ext){try{window.__mgl96&&__mgl96();window.__mglInv&&__mglInv()}catch(err){console.log(err)}   /* 덩이쇠 80박 노래·피버 무적 준비 (한 번만) */
  let si;do{si=Math.floor(Math.random()*FORGE_SONGS.length)}while(si===lastForge&&FORGE_SONGS.length>1);lastForge=si;const FS=FORGE_SONGS[si];
  mgReset('smith');RH={ext,song:FS[0],songTitle:FS[1],e8:FS[2],si,endB:64,notes:[],hold:null,t:0,hits:0,perf:0,combo:0,best:0,judge:'',jT:0,swing:0,spark:0,end:0,glow:0,prev:BGM.name,clock:0,audio:false,lastB:-9};rhBuild(RH);mode='smith';cur=null;queue=[];clearInterval(typing);
  $('ans').classList.remove('on');$('pick').classList.remove('on');$('more').hidden=true;$('smeltbar').classList.add('on');$('sbtn').textContent='망치질';
- $('who').textContent='덩이쇠 생산하기';redTxt('• 위에서 떨어지는 불씨가 모루 위의 금빛 고리에 닿는 순간에 맞춰 망치질 버튼을(PC의 경우, 스페이스바를) 누르세요.\n!!• 불씨가 고리에 닿지 않았을 때, 망치질을 하면 ‘헛방’으로 처리되어 명중 횟수가 1회 차감됩니다.\n• 띠처럼 길게 이어진 불씨는 망치질 버튼을(PC의 경우, 스페이스바를) 꾹 누른 채 풀무질을 하세요. 불씨의 꼬리가 금빛 고리에 닿을 때까지 버튼을(PC의 경우, 스페이스바를) 누르고 있어야 하며 너무 일찍 떼면 불씨를 놓치게 됩니다.');
+ $('who').textContent='덩이쇠 생산하기';redTxt('• 위에서 떨어지는 불씨가 모루 위의 금빛 고리에 닿는 순간에 맞춰 망치질 버튼을(PC의 경우, 스페이스바를) 누르세요.\n!!• 불씨가 고리에 닿지 않았을 때, 망치질을 하면 ‘헛방’으로 처리되어 명중 횟수가 1회 차감됩니다.\n• 띠처럼 길게 이어진 불씨는 망치질 버튼을(PC의 경우, 스페이스바를) 꾹 누른 채 풀무질을 하세요. 불씨의 꼬리가 금빛 고리에 닿을 때까지 버튼을(PC의 경우, 스페이스바를) 누르고 있어야 하며 너무 일찍 떼면 불씨를 놓치게 됩니다.\n• 24회 연속 명중에 성공하면 ‘각성’이 발동됩니다. 각성이 지속되는 동안에는 무적 상태가 됩니다.');
  mgOn('smith');preWait('smeltbar',()=>{try{ac();BGM.play(RH.song);RH.audio=true}catch(_){}$('msg').classList.add('idle')})}   /* 게임 중에는 대화창에 귀면문만 */
 function rhNow(){const R=RH;if(R.audio){try{const b=BGM.heard();if(b!=null&&BGM.name===R.song)return b}catch(_){}}return R.t/120/(R.e8*3)-.35}   // 귀에 들리는 박으로 판정·그리기 (소리가 없을 때는 1초 120번 기준)
 function clang(t,vol,hi){const c=actx;for(const[f,k]of[[hi?1180:960,1],[hi?2950:2410,.5],[hi?4330:3560,.3]]){const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(vol*k,t);g.gain.exponentialRampToValueAtTime(.001,t+(hi?.5:.35));o.connect(g).connect(master());o.start(t);o.stop(t+.55)}knock(t,vol*.8,1800)}
-function rhythmHit(){const R=RH;if(!R||R.end)return;R.swing=12;const now=rhNow();let best=null,bd=99;if(R.hold)return;for(const n of R.notes){if(n.hit||n.tail)continue;const d=Math.abs(now-n.b);if(d<=.3*.62){best=n;bd=d;break}}   // 판정 구간 안의 가장 이른 불씨부터
+function rhythmHit(){const R=RH;if(!R||R.end||MGX.cut>0)return;R.swing=12;const now=rhNow();let best=null,bd=99;if(R.hold)return;for(const n of R.notes){if(n.hit||n.tail)continue;const d=Math.abs(now-n.b);if(d<=.3*.62){best=n;bd=d;break}}   // 판정 구간 안의 가장 이른 불씨부터
  if(best&&bd<=.3*.62){const pf=bd<=.13*.62;best.hit=pf?2:1;if(best.long)R.hold=best.tl;R.hits++;if(pf)R.perf++;R.combo++;R.best=Math.max(R.best,R.combo);R.judge=pf?'완벽!':'좋아!';mgHit();R.jT=26;R.spark=14;R.glow=10;try{clang(actx.currentTime+.005,.32,true)}catch(_){}}
  else{R.wn=(R.wn||0)+1;mgMiss();R.judge='헛방! -1';R.whiff=true;R.jT=18;R.combo=0;try{knock(actx.currentTime+.01,.4,420)}catch(_){}}}
 function stepRhythm(){const R=RH;if(!R)return;R.t++;if(R.jT)R.jT--;if(R.swing)R.swing--;if(R.spark)R.spark--;if(R.glow)R.glow--;
@@ -2160,7 +2164,7 @@ function drawRhythm(){const R=RH,cw=LW,ch=LH,f=frame,now=rhNow();
  if(R.jT){ctx.fillStyle=R.judge==='완벽!'?'#fff4a8':R.judge==='좋아!'?'#bff0d0':'#ff9a8a';ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#1a1a1a';ctx.strokeText(R.judge,cx+52,ty-6-(26-R.jT)*.4);ctx.fillText(R.judge,cx+52,ty-6-(26-R.jT)*.4);ctx.textAlign='left'}
  if(R.end){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,ch/2-22,cw,36);ctx.font='bold 20px sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#1a1a1a';ctx.strokeText(R.ok?'덩이쇠 완성!':'다시 도전!',cw/2,ch/2+4);ctx.fillStyle=R.ok?'#ffd23a':'#cfd6dd';ctx.fillText(R.ok?'덩이쇠 완성!':'다시 도전!',cw/2,ch/2+4);ctx.textAlign='left'}}
 /* 구슬 공방: 하늘에서 떨어지는 곡옥 받기 — 신성한 곡옥 */
-let BB=null;const CATCH_T=2700,catchGoal=()=>[20,25,30][DIFF()];
+let BB=null;const CATCH_T=2700,catchGoal=()=>[25,30,35][DIFF()];
 function askBead(ext,failQ){mode='talk';if(!failQ)failQ=QUEST.gok?'또 오셨군요! 아무래도 곡옥의 매력에 푹 빠지신 모양이지요?':ext._again?'이제 신성한 곡옥을 받을 준비가 되셨나요?':null;
  say(ext.name,failQ||'하늘에서 내려오는 곡옥을 많~이 받을 준비가 되셨나요?',{q:true,choice:{yesLabel:'준비됐다',noLabel:'그만둔다',onYes:()=>startBubble(ext),onNo:()=>{queue=[[ext.name,'언제든지 다시 오세요! 기다리고 있겠습니다.']];runQueue()}}})}
 function startBubble(ext){mgReset('bubble');BB={ext,t:0,streak:0,big:0,slow:0,x:LW/2,items:[],fx:[],birds:[{x:-20,v:.7,y:22},{x:LW+40,v:-.55,y:34}],score:0,got:0,poo:0,splat:0,end:0,next:60};mode='bubble';cur=null;queue=[];held=null;clearInterval(typing);
@@ -2220,7 +2224,7 @@ function drawBubble(){const B=BB,cw=LW,ch=LH,f=frame;
  if(B.end){ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(0,ch/2-24,cw,36);ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#1a1a1a';ctx.strokeText(B.win?'신성한 곡옥 획득!':`${B.score}개... 아쉬워요!`,cw/2,ch/2);ctx.fillStyle=B.win?'#ffd23a':'#cfd6dd';ctx.fillText(B.win?'신성한 곡옥 획득!':`${B.score}개... 아쉬워요!`,cw/2,ch/2);ctx.textAlign='left'}}
 /* 단궁 쏘기 미니게임 (동예): 날아가는 새 사냥 */
 let AR=null;const archN=()=>[14,12,10][DIFF()],archGoal=()=>18;   /* 실패가 쌓이면 화살만 늘어남 */
-const BIRD={pheasant:{v:1,nm:'참새'},goose:{v:2,nm:'검은 까마귀'},gold:{v:3,nm:'붉은 까마귀'},magpie:{v:0,nm:'낡은 명주천',arrow:1}};
+const BIRD={pheasant:{v:1,nm:'야생오리'},goose:{v:2,nm:'검은 까마귀'},gold:{v:3,nm:'붉은 까마귀'},magpie:{v:0,nm:'낡은 명주천',arrow:1}};
 function askArch(ext,again){
  mode='talk';
  say(ext.name,again?(typeof again==='string'?again:'자, 다시 한번 도전해 보겠나?'):ext.won?'자네, 또 왔는가? 활시위는 단단히 매어 두었겠지?':ext._again?'우리 동예의 단궁을 쏠 준비가 되었나?':'자네도 우리 동예의 단궁을 쏘아 볼 텐가?',{q:true,choice:{yesLabel:'활을 쏜다',noLabel:'그만둔다',
@@ -2229,9 +2233,9 @@ function askArch(ext,again){
 }
 function startArch(ext){mgReset('arch');AR={ext,t:0,wind:0,wt:0,aim:LW/2,left:archN(),score:0,birds:[],arrows:[],fx:[],end:0,draw:0,next:40,hit:0};mode='arch';cur=null;queue=[];held=null;clearInterval(typing);
  $('ans').classList.remove('on');$('pick').classList.remove('on');$('more').hidden=true;$('sbtn').textContent='사격';
- $('who').textContent='단궁으로 새 사냥하기';redTxt('• 빠르게 날아가는 새를 단궁으로 쏘아 맞춥니다. ◀▶ 버튼으로(PC의 경우, 방향키로) 조준하고 사격 버튼을(PC의 경우, 스페이스바를) 눌러 화살을 쏘세요.\n• 표적인 새를 3발 연속 명중시키면 화살의 위력이 강해져 새를 꿰뚫고 계속 날아갑니다.\n• 참새 = 1마리\n• 검은 까마귀 = 2마리\n• 붉은 까마귀 = 3마리\n!!• (주의) 낡은 명주천 = 화살 -1개');
+ $('who').textContent='단궁으로 새 사냥하기';redTxt('• 빠르게 날아가는 새를 단궁으로 쏘아 맞춥니다. ◀▶ 버튼으로(PC의 경우, 방향키로) 조준하고 사격 버튼을(PC의 경우, 스페이스바를) 눌러 화살을 쏘세요.\n• 표적인 새를 3발 연속 명중시키면 화살의 위력이 강해져 새를 꿰뚫고 계속 날아갑니다.\n• 야생오리 = 1마리\n• 검은 까마귀 = 2마리\n• 붉은 까마귀 = 3마리\n!!• (주의) 낡은 명주천 = 화살 -1개');
  mgOn('arch');preWait(isTouch()?'smeltbar':null,()=>{$('msg').classList.add('idle')})}   /* 게임 중에는 대화창에 귀면문만 */
-function archShoot(tx){const A=AR;if(!A||A.end||A.left<=0||PRE)return;if(tx!=null)A.aim=Math.max(12,Math.min(LW-12,tx));
+function archShoot(tx){const A=AR;if(!A||A.end||A.left<=0||PRE||MGX.cut>0)return;if(tx!=null)A.aim=Math.max(12,Math.min(LW-12,tx));
  const sx=LW/2,sy=LH-52,dx=A.aim-sx,dy=26-sy,l=Math.hypot(dx,dy);A.left--;A.draw=10;A.arrows.push({x:sx,y:sy,vx:dx/l*7,vy:dy/l*7,live:1,kills:0});try{ac();whoosh(actx.currentTime+.01,.25)}catch(_){}}
 function stepArch(){const A=AR;if(!A)return;const cw=LW;for(const f of A.fx){f.t--;f.y-=.35}A.fx=A.fx.filter(f=>f.t>0);if(A.draw)A.draw--;A.t++;
  if(!A.end&&!PRE){if(held==='left')A.aim=Math.max(12,A.aim-2.2);if(held==='right')A.aim=Math.min(cw-12,A.aim+2.2)}
@@ -2264,8 +2268,10 @@ function drawBird0(b,t){const x=0,y=0,f=b.vx<0,w=b.fall?0:((t+b.ph*10)>>3)&1,px=
   if(w){px(-3,-3,7,2,R);px(-1,-5,4,2,R);px(0,-5,3,1,G)}else{px(-3,2,7,2,R);px(-2,3,5,1,G)}
   for(let i=0;i<3;i++){const k=((t>>2)+i*3)%8;if(k<4)px(-12-k*2,-2+i*2,1,1,i&1?'#fff0a0':G)}   // 금빛 반짝이 꼬리
   {const SP=[[-8,-6],[7,-7],[10,3],[-3,6],[2,-9],[-10,2]];for(let i=0;i<SP.length;i++){const k=((t>>2)+i*5)%12,[sx,sy]=SP[i];if(k<3){const c=k===1?'#ffffff':G;px(sx,sy,1,1,c);if(k===1){px(sx-1,sy,1,1,'#fff0a0');px(sx+1,sy,1,1,'#fff0a0');px(sx,sy-1,1,1,'#fff0a0');px(sx,sy+1,1,1,'#fff0a0')}}}}return}   /* 둘레에서 번갈아 반짝이는 별빛 */
- {const B='#8a5a32',L='#e8d8b8',C='#5a3a20';   /* 참새: 작고 동글동글 */
-  px(-3,-1,6,3,B);px(-3,1,6,1,L);px(-1,1,3,1,L);px(2,-3,3,3,C);px(3,-2,1,1,'#f6f3ea');px(4,-1,1,1,'#1a1a1a');px(5,-2,1,1,'#3a3a3a');px(-6,-1,3,1,C);px(-6,0,2,1,B);if(w){px(-2,-2,4,1,C);px(-1,-3,3,1,C)}else{px(-2,2,4,1,C);px(-1,3,2,1,'#b08050')}}}
+ {const BD='#9a8f80',BK='#6a5f50',CH='#8a4a2a',HD='#1f6b3a',HS='#3fa060',WH='#f6f3ea',BI='#e8c040',SP='#3050c0';   /* 야생오리(청둥오리): 초록 머리·흰 목띠·밤색 가슴 */
+  px(-6,-1,10,4,BD);px(-5,-1,8,1,BK);px(2,0,3,3,CH);px(-6,2,10,1,'#c8c0b0');px(4,-1,1,2,WH);px(4,-4,3,3,HD);px(5,-4,1,1,HS);px(6,-3,1,1,'#101010');px(7,-3,3,1,BI);px(7,-2,2,1,'#c8a030');
+  px(-9,-1,3,2,'#2a2a2a');px(-10,-2,2,1,WH);px(-8,1,2,1,WH);   /* 꼬리 */
+  if(w){px(-3,-3,7,2,BK);px(-1,-5,4,2,BK);px(0,-3,3,1,SP)}else{px(-3,2,7,2,BK);px(-2,2,4,1,SP)}}}
 function drawArch(){const A=AR,cw=LW,ch=LH,f=frame;
  const g=ctx.createLinearGradient(0,0,0,ch);g.addColorStop(0,'#7cc2ec');g.addColorStop(.6,'#cde9f5');g.addColorStop(.61,'#8fc069');g.addColorStop(1,'#6fa64e');ctx.fillStyle=g;ctx.fillRect(0,0,cw,ch);
  ctx.fillStyle='rgba(255,240,180,.8)';ctx.beginPath();ctx.arc(cw-30,22,8,0,7);ctx.fill();
@@ -2499,7 +2505,7 @@ function say(who,text,{q=false,act=null,choice=null,pick=null}={}){
  const fin=()=>{clearInterval(typing);tx.textContent=text;cur.done=true;cur.doneAt=performance.now();if(pick)showPick(pick);if(q){const d=choice||area.def;$('ay').textContent=(d.yesLabel||'예');$('an').textContent=(d.noLabel||'아니오');const L=Math.max((d.yesLabel||'').length,(d.noLabel||'').length);$('ans').classList.toggle('long',L>6);$('ans').classList.toggle('stack',L>14||!choice);$('ans').classList.add('on')}else if(mode==='talk'&&!pick)$('more').hidden=false};
  cur.fin=fin;
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){fin();return}
- const vb=(who&&who!=='안내'&&who!=='나레이션'&&who!=='대련'&&who!==heroName&&!NOVOICE.includes(text))?voicePitch(who):0;   // 의성어 나레이션엔 목소리 없음
+ const vb=(who&&who!=='대련'&&who!==heroName&&!NOVOICE.includes(text))?(who==='안내'||who==='나레이션'?220:voicePitch(who)):0;   /* 나레이션은 차분한 낮은 목소리 */   // 의성어 나레이션엔 목소리 없음
  const mute=Math.min(...['\n\n* ','\n중학생 남'].map(m=>{const k=text.indexOf(m);return k<0?1e9:k}));   // 사소의 독로국 설명, 걸루의 키 기준표는 소리 없이
  typing=setInterval(()=>{i++;tx.textContent=text.slice(0,i);if(vb&&i%2===1&&i<=mute)blip(text[i-1],vb);if(i>=text.length)fin()},26);
 }
@@ -2663,6 +2669,49 @@ function arriveMsg(){
  say('안내',(area.isEnd&&area.def.arrive?area.def.arrive:area.isEnd?(area.th.tall?`${area.def.mapName||area.def.name}에 도착했습니다! 머리 위에 말풍선(...)이 있는 사람들에게 말을 걸어 이 나라의 풍습을 둘러보세요. 말풍선이 있는 사람들과 모두 이야기를 나누면 국왕을 만날 수 있어요.`:'새 나라에 도착했습니다. 길 끝에 서 있는 사람에게 말을 걸어 보세요.'):'머리 위에 말풍선(...)이 있는 사람에게 말을 걸어 보세요.'));
 }
 let SUBRET=null;
+window.__mgl96=()=>{   /* [연습장 시험] 덩이쇠: 약 37초짜리 새 노래 6곡 (80박 = 20마디 + 마무리 1마디) */
+ if(window.__mgl96done)return;window.__mgl96done=true;
+ const MAP=[0, 1,2,3,2, 4,5,6,7,6, 8,9,10,11,10, 12,13,14,13,15, 16];   /* 80박 = 20마디(준비 1 + 4·5·5·5) + 마무리 */   // 새 마디 → 장단(북·하이햇) 규칙을 따를 원래 마디
+ const O=BGM.SONGS.forge2,NB=21;
+ const MP=[0,3,5,7,10],MJ=[0,2,4,7,9];
+ function rnd(seed){let x=seed*9301+49297;return()=>((x=(x*9301+49297)%233280)/233280)}
+ function song(c){   // c: {title,e8,root,scale,roots,lead,lead2,soft,seed}
+  const R=rnd(c.seed),sc=c.scale,nt=d=>c.root+sc[((d%5)+5)%5]+12*Math.floor(d/5),at=(bar,list)=>list.map(([st,l,d])=>[bar*12+st,l,nt(d)]);
+  const RH={calm:[[[0,6],[6,6]],[[0,12]],[[0,3],[3,3],[6,6]]],mid:[[[0,3],[3,3],[6,6]],[[0,3],[3,3],[6,3],[9,3]],[[0,6],[6,3],[9,3]],[[0,9],[9,3]]],off:[[[2,1],[5,1],[8,2],[11,1]],[[0,2],[2,1],[5,3],[8,2],[11,1]],[[2,2],[5,1],[8,1],[11,1]]],fast:[[[0,3],[3,3],[6,3],[9,3]],[[0,2],[2,1],[3,3],[6,2],[8,1],[9,3]],[[0,6],[6,3],[9,3]]]};
+  let d=2;const phrase=(bar,kind,lo,hi,end)=>{const r=RH[kind][Math.floor(R()*RH[kind].length)];return at(bar,r.map(([st,l],k)=>{d=Math.max(lo,Math.min(hi,d+[-2,-1,-1,1,1,2,0][Math.floor(R()*7)]));if(end&&k===r.length-1)d=end;return[st,l,d]}))};
+  const V={pl:[],fl:[],ld:[],l2:[],bs:[],bl:[]};
+  for(let b=0;b<=4;b++)for(let k=0;k<4;k++)V.pl.push([b*12+k*3,3,nt([0,2,4,2,0,1,3,1][(k+(b>=3?4:0))%8]+c.ost)]);   // 느긋하게: 가야금 장단
+  for(let b=2;b<=4;b++)V.fl.push(...phrase(b,'calm',1,6,b===4?4:0));
+  for(let b=5;b<=9;b++)V.ld.push(...phrase(b,'mid',2,8,b===8?2:b===9?4:0));   // 장단 맞춰
+  for(let b=10;b<=14;b++){V.l2.push(...phrase(b,'off',4,10,0));V.ld.push(...at(b,[[0,12,[2,3,1,4,2][b-10]]]))}   // 엇박 주의
+  for(let b=15;b<=19;b++){const p=phrase(b,'fast',6,12,b===19?5:0);V.ld.push(...p);V.l2.push(...p.map(([st,l,n])=>[st,Math.min(l,2),n+12]))}   // 몰아쳐라
+  for(let b=1;b<20;b++){const r=c.roots[b%8],beats=b<5?[0]:b<15?[0,6]:[0,3,6,9];for(const st of beats)V.bs.push([b*12+st,st===0?4:2,r+(st===6&&b>=6?7:0)])}
+  for(let b=10;b<15;b++)for(const st of[1,4,7,10])V.pl.push([b*12+st,1,nt(5+[0,2,4,3][(st/3|0)])]);
+  V.bl.push([0,6,nt(5)],[6,6,nt(7)],[20*12,6,nt(5)]);V.fl.push([20*12,12,nt(5)]);
+  return{title:c.title,e8:c.e8,bars:NB,pad:{roots:Array.from({length:NB},(_,b)=>c.roots[b%8]),vol:.035},drums:O.drums,drumVol:.85,drumSkip:(bar,st)=>O.drumSkip(MAP[bar]??16,st),
+   voices:[{inst:'pluck',vol:.11,notes:V.pl},{inst:'flute',vol:.07*(c.soft||1),notes:V.fl},{inst:c.lead,vol:c.lead==='saw'?.04:.065,notes:V.ld},{inst:c.lead2,vol:c.lead2==='saw'?.03:.05,notes:V.l2},{inst:'bass',vol:.15,notes:V.bs},{inst:'bell',vol:.06,notes:V.bl}]}}
+ const LIST=[
+  ['forge',{title:'쇳물이 끓는 장단',e8:.156,root:57,scale:MP,roots:[45,45,43,40,45,48,43,45],lead:'horn',lead2:'saw',ost:0,seed:11}],
+  ['forge2',{title:'모루 위의 천둥',e8:.152,root:52,scale:MP,roots:[40,40,43,38,40,45,43,40],lead:'saw',lead2:'horn',ost:0,seed:23}],
+  ['forge3',{title:'풀무가 부는 노래',e8:.16,root:62,scale:MJ,roots:[38,38,43,45,38,43,45,38],lead:'flute',lead2:'bell',ost:1,seed:37,soft:.8}],
+  ['forge4',{title:'덩이쇠 실은 뱃길',e8:.158,root:55,scale:MJ,roots:[43,43,40,38,43,48,38,43],lead:'horn',lead2:'pluck',ost:0,seed:41}],
+  ['forge5',{title:'화덕의 붉은 달',e8:.154,root:60,scale:MP,roots:[48,48,46,43,48,51,46,48],lead:'bell',lead2:'saw',ost:1,seed:53}],
+  ['forge6',{title:'철의 나라 변한',e8:.157,root:53,scale:MP,roots:[41,41,44,39,41,46,44,41],lead:'horn',lead2:'saw',ost:0,seed:67}]];
+ FORGE_SONGS.length=0;for(const[k,c]of LIST){BGM.SONGS[k]=song(c);FORGE_SONGS.push([k,c.title,c.e8])}
+ rhBuild=function(R){R.endB=80;const o=forgeChart(R.si),n=[];MAP.forEach((ob,nb)=>{if(nb>=20)return;for(const x of o)if(x.b>=ob*4&&x.b<ob*4+4)n.push({b:x.b-ob*4+nb*4,hit:0})});n.sort((a,b)=>a.b-b.b);R.notes=forgeLongs(n,80)};
+}
+window.__mglInv=()=>{   /* [연습장 시험] 덩이쇠 피버 무적: 20번 연속 명중 → 1마디(4박) 동안 놓침·헛방 없음 */
+ if(window.__mglInvDone)return;window.__mglInvDone=true;
+ FEV.smith=24;
+ const inv=()=>MGX.kind==='smith'&&RH&&RH.inv&&rhNow()<RH.inv;
+ const _mh=mgHit;mgHit=function(){const was=MGX.fever;_mh();if(MGX.kind==='smith'&&!was&&MGX.fever&&RH){RH.inv0=rhNow();RH.inv=RH.inv0+4}};
+ const _mm=mgMiss;mgMiss=function(){if(inv())return;_mm()};
+ const _rh=rhythmHit;rhythmHit=function(){const R=RH;if(R&&inv()){const w=R.wn||0,c=R.combo;_rh();if((R.wn||0)>w){R.wn=w;R.combo=c;R.judge='무적!';R.jT=20}return}_rh()};
+ const _sr=stepRhythm;stepRhythm=function(){const R=RH;const c=R?R.combo:0;_sr();if(!R||R!==RH)return;
+  if(R.inv){let fixed=0;for(const n of R.notes)if(n.hit===-1&&n.b>=R.inv0-.3&&n.b<=R.inv+.3&&!n._inv){n._inv=1;n.hit=1;R.hits++;fixed++}if(fixed){R.combo=Math.max(R.combo,c)+fixed;R.best=Math.max(R.best,R.combo);R.judge='무적!';R.jT=20}
+   if(rhNow()>=R.inv){R.inv=0;MGX.fever=0;MGX.combo=0}}};
+};
+
 function usePortal(pt){   // 성벽 포털 ↔ 소도
  mode='fade';fadeDir=1;fadeCb=()=>{
   if(pt.to){SUBRET={area,x:pt.rx??P.x-1,y:pt.ry??P.y,dir:pt.rd??1,bgm:BGM.name};try{BGM.play(pt.to==='SODO'?'sodo':'A')}catch(_){};area=buildArea(pt.to);const[sx,sy]=area.th.spawn;P.x=P.fx=sx;P.y=P.fy=sy;P.dir=2;$('place').firstChild.textContent=area.def.name}
@@ -3718,6 +3767,7 @@ cv.addEventListener('pointerdown',e=>{if(!['smith','bubble','duel','arch'].inclu
  if(mode==='smith')return;
  if(mode==='bubble'){const r0=cv.getBoundingClientRect();held=(e.clientX-r0.left)<r0.width/2?'left':'right';try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
 for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,()=>{if(mode==='bubble')held=null;if(mode==='smith')rhythmRelease()});   // 화면을 눌러도 조작: 망치질 / 바구니 좌우
+addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||PRE||!['smith','bubble','duel','arch'].includes(mode))return;const t=e.target;if(t===cv||(t.closest&&t.closest('#sbtn,#dsp,#datk,#dblk,.dpad button'))){e.preventDefault();e.stopImmediatePropagation()}},true);   /* PC: 미니게임은 마우스로 조작되지 않음 (키보드로만) */
 $('gostart').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();mgGo()});$('startbar').addEventListener('click',e=>e.stopPropagation());$('dsp').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();duelSp()});$('datk').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();duelAtk()});{const g=$('dblk');g.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{g.setPointerCapture(e.pointerId)}catch(_){}duelGuard(true)});for(const ev of['pointerup','pointercancel','lostpointercapture'])g.addEventListener(ev,()=>duelGuard(false))}
 $('duelbar').addEventListener('click',e=>e.stopPropagation());for(const ev of['pointerup','pointercancel','lostpointercapture'])$('sbtn').addEventListener(ev,()=>{if(mode==='smith')rhythmRelease()});$('sbtn').addEventListener('contextmenu',e=>e.preventDefault());
 $('sbtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(mode==='smith'){try{$('sbtn').setPointerCapture(e.pointerId)}catch(_){}rhythmHit()}else if(mode==='bubble')bubbleShoot();else if(mode==='arch')archShoot()});$('smeltbar').addEventListener('click',e=>e.stopPropagation());
@@ -3741,7 +3791,8 @@ function spatialNav(box,d){const L=navBtns(box);if(!L.length)return;const a=docu
   const sc=main+(ov?Math.abs(side)*.3:1000+Math.abs(side)*2.2);if(sc<bs){bs=sc;best=b}}
  if(best){best.focus();best.scrollIntoView({block:'nearest'})}}
 function pcKeys(t){return isTouch()?t:t.replace(/행동 버튼을 누르면/g,'스페이스바 또는 엔터키를 누르면')}   // PC: 행동 버튼 → 키보드 안내
-function redTxt(t){const el=$('txt'),esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;');el.innerHTML=t.split('\n').map(l=>l.startsWith('!!')?`<span style="color:#ff5a4a">${esc(l.slice(2))}</span>`:esc(l)).join('\n')}   /* !!로 시작하는 줄은 붉은 글씨 */
+function pcTxt(t){const re=/((?:◀▶ |망치질 |사격 |베기, 막기, 필살기 )?버튼(?:을|으로))\(PC의 경우, /;let m;while((m=re.exec(t))){let i=m.index+m[0].length,dep=1,j=i;for(;j<t.length&&dep;j++){if(t[j]==='(')dep++;else if(t[j]===')')dep--}const inner=t.slice(i,j-1);t=t.slice(0,m.index)+(isTouch()?m[1]:inner)+t.slice(j)}return t}   /* 폰: ‘○○ 버튼을’만 / 컴퓨터: ‘스페이스바를’처럼 키만 */
+function redTxt(t){t=pcTxt(t);const el=$('txt'),esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;');el.innerHTML=t.split('\n').map(l=>l.startsWith('!!')?`<span style="color:#ff5a4a">${esc(l.slice(2))}</span>`:esc(l)).join('\n')}   /* !!로 시작하는 줄은 붉은 글씨 */
 function devTxt(t){return t.split('\n').filter(l=>!(isTouch()?/컴퓨터로 플레이/.test(l):/스마트폰으로 플레이/.test(l))).join('\n')}   // 미니게임 설명: 지금 기기의 조작법 줄만
 function choiceBtns(){if($('ans').classList.contains('on'))return[$('ay'),$('an')];if($('pick').classList.contains('on'))return[...$('pick').querySelectorAll('button')];return null}
 addEventListener('keydown',e=>{
